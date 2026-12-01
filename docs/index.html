@@ -2,11 +2,11 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-<title>S5 Unlocker v1.7</title>
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 108 108'%3E%3Crect width='108' height='108' rx='24' fill='%23151515'/%3E%3Crect x='24' y='34' width='60' height='40' rx='3' fill='none' stroke='%23C1C1C1' stroke-width='4'/%3E%3Ccircle cx='54' cy='54' r='6.5' fill='%23B8212F'/%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>S5 Unlocker v2</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 108 108'%3E%3Crect width='108' height='108' rx='0' fill='%23151515'/%3E%3Crect x='24' y='34' width='60' height='40' rx='0' fill='none' stroke='%23C1C1C1' stroke-width='4'/%3E%3Ccircle cx='54' cy='54' r='6.5' fill='%23B8212F'/%3E%3C/svg%3E">
 <style>
-  /* BACKYARD family interface language — S5 Unlocker v1.7 */
+  /* Baxter Design Language — S5 Unlocker v2.1 */
   :root {
     --board:   #0B0B0B;
     --ground:  #0E0E0E;
@@ -22,864 +22,1485 @@
     --light:   #C1C1C1;
     --needle:  #E8E8E8;
     --signal:  #B8212F;
+    --signal-soft: rgba(184, 33, 47, 0.14);
+    --ease:    cubic-bezier(0.22, 1, 0.36, 1);
     --sans: "Geist", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Roboto, sans-serif;
     --mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   }
 
   * { box-sizing: border-box; }
   html, body {
-    margin: 0;
-    padding: 0;
-    min-height: 100%;
+    margin: 0; padding: 0; min-height: 100%;
     background: var(--board);
     color: var(--light);
     font-family: var(--sans);
+    text-wrap: pretty;
     -webkit-font-smoothing: antialiased;
   }
-  body { display: flex; justify-content: center; align-items: stretch; }
-  .app {
-    width: 100%;
-    max-width: 440px;
+  body {
     min-height: 100dvh;
-    background: var(--ground);
     display: flex;
     flex-direction: column;
+    background:
+      radial-gradient(900px 520px at 50% 42%, rgba(255,255,255,0.025), transparent 70%),
+      var(--board);
   }
-  @media (min-width: 520px) {
-    body { padding: 32px 16px; align-items: center; }
-    .app {
-      min-height: 760px;
-      border-radius: 20px;
-      overflow: hidden;
-      border: 1px solid var(--hover);
-    }
-  }
-
-  header {
-    background: var(--panel);
-    padding: 19px 24px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-  }
-  .brand {
-    font-size: 19px;
-    font-weight: 500;
-    color: var(--needle);
-    letter-spacing: -0.01em;
-    margin: 0;
-  }
-  .status { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--dim); }
-  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--edge); flex-shrink: 0; }
-  .dot.ready { background: var(--light); }
-  .dot.armed { background: var(--signal); }
-  .status.ready { color: var(--light); }
-  .status.armed { color: var(--needle); font-weight: 500; }
-
-  .stage { flex: 1; display: flex; flex-direction: column; }
   .hidden { display: none !important; }
+  p, li { text-wrap: pretty; }
 
-  .hero {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
-    padding: 36px 24px 20px;
+  /* Top Chrome */
+  .topbar {
+    width: 100%; max-width: 1040px; margin: 0 auto;
+    padding: 22px 28px 0;
+    display: flex; align-items: center; justify-content: space-between;
   }
-  .hero-title {
-    margin: 22px 0 0;
-    font-size: 20px;
-    font-weight: 500;
-    color: var(--needle);
-    letter-spacing: -0.01em;
+  .brand-wrap { display: flex; align-items: center; gap: 11px; }
+  .brand-mark { width: 28px; height: 20px; display: block; }
+  .brand {
+    margin: 0; font-size: 16px; font-weight: 500;
+    color: var(--needle); letter-spacing: -0.015em;
   }
-  .hero-sub {
-    margin: 8px 0 0;
-    font-size: 13px;
-    line-height: 1.45;
-    color: var(--dim);
+  .status {
+    display: flex; align-items: center; gap: 8px;
+    padding: 6px 12px; background: var(--surface); border: 1px solid var(--hover);
+    font-size: 12.5px; color: var(--dim);
+    transition: border-color 0.2s var(--ease), color 0.2s var(--ease);
   }
-  .hero-sub.bright { color: var(--light); font-size: 14px; }
+  .status.ready { color: var(--light); border-color: var(--open); }
+  .status.armed { color: var(--needle); font-weight: 500; border-color: rgba(184,33,47,0.45); }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--edge); flex-shrink: 0; }
+  .dot.ready { background: var(--light); }
+  .dot.armed { background: var(--signal); box-shadow: 0 0 0 3px var(--signal-soft); }
 
-  .surface-band {
-    background: var(--surface);
-    padding: 22px 24px;
+  /* Centered Viewport */
+  .viewport {
+    flex: 1; display: flex; align-items: center; justify-content: center;
+    padding: 24px 24px 36px;
   }
-  .surface-band h2 {
-    margin: 0 0 8px;
-    font-size: 20px;
-    font-weight: 500;
-    color: var(--needle);
-    letter-spacing: -0.01em;
+  .stage-card { width: 100%; max-width: 640px; position: relative; }
+  .stage-wide { width: 100%; max-width: 940px; position: relative; }
+  .screen-anim { animation: stepEnter 0.32s var(--ease) both; }
+  @keyframes stepEnter {
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 1; transform: translateY(0); }
   }
-  .surface-band p {
-    margin: 0;
-    font-size: 13px;
-    line-height: 1.5;
-    color: var(--light);
-  }
-  .surface-band .muted {
-    margin-top: 8px;
-    font-size: 12px;
-    color: var(--dim);
+  @keyframes pulseDot {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(184,33,47,0.45); }
+    50%      { box-shadow: 0 0 0 9px rgba(184,33,47,0); }
   }
 
-  .body-pad { padding: 18px 24px 16px; }
-  .section-label {
-    margin: 0 0 10px;
-    font-size: 14px;
-    font-weight: 500;
-    color: var(--needle);
+  /* Typography */
+  .kicker {
+    font-family: var(--mono); font-size: 11px; letter-spacing: 0.08em;
+    text-transform: uppercase; color: var(--dim); margin: 0 0 10px;
+  }
+  .headline {
+    margin: 0; font-size: 30px; font-weight: 500; line-height: 1.18;
+    color: var(--needle); letter-spacing: -0.025em; text-wrap: balance;
+  }
+  .lead {
+    margin: 12px 0 0; font-size: 15px; line-height: 1.55; color: var(--dim);
+    max-width: 600px;
+  }
+  .lead.bright { color: var(--light); }
+  .center { text-align: center; }
+  .center .lead { margin-left: auto; margin-right: auto; text-wrap: balance; }
+  .reticle-wrap { display: flex; justify-content: center; margin-bottom: 22px; }
+  .pulse-ring {
+    width: 12px; height: 12px; border-radius: 50%; background: var(--signal);
+    animation: pulseDot 2s infinite;
   }
 
-  .step-card {
-    background: var(--surface);
-    border-radius: 12px;
+  /* 3-Step Prep Grid (01 Connect) */
+  .prep-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 30px 0 28px; }
+  @media (max-width: 600px) { .prep-grid { grid-template-columns: 1fr; } }
+  .prep-item { background: var(--surface); border: 1px solid var(--hover); padding: 16px; text-align: left; }
+  .prep-num {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 24px; height: 24px; background: var(--hover); color: var(--needle);
+    font-family: var(--mono); font-size: 11.5px; font-weight: 500; margin-bottom: 12px;
+  }
+  .prep-title { margin: 0; font-size: 14px; font-weight: 500; color: var(--needle); }
+  .prep-desc { margin: 4px 0 0; font-size: 12.5px; line-height: 1.45; color: var(--dim); }
+
+  /* 02 Unlock — v2.0 Typeform Wizard Extended for v2.1 */
+  .progress-rail { width: 100%; margin: 0 auto 28px; }
+  .rail-meta {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 10px; font-size: 12px; color: var(--dim);
+  }
+  .back-link {
+    appearance: none; border: none; background: none; padding: 0;
+    color: var(--dim); font-family: var(--sans); font-size: 12.5px;
+    cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
+    transition: color 0.15s var(--ease);
+  }
+  .back-link:hover:not(:disabled) { color: var(--needle); }
+  .back-link:disabled { opacity: 0.35; cursor: not-allowed; }
+  .rail-track { height: 2px; background: var(--hover); overflow: hidden; }
+  .rail-fill { height: 100%; width: 20%; background: var(--needle); transition: width 0.38s var(--ease); }
+
+  .choice-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 24px 0 0; }
+  .choice-grid-2.compact { gap: 10px; margin: 8px 0 0; }
+  @media (max-width: 600px) { .choice-grid-2 { grid-template-columns: 1fr; } }
+  .mode-card, .seg-btn {
+    appearance: none; width: 100%; text-align: left;
+    background: var(--surface); border: 1px solid var(--hover);
+    padding: 20px; cursor: pointer; display: flex; flex-direction: column; gap: 8px;
+    transition: background 0.18s var(--ease), border-color 0.18s var(--ease), transform 0.18s var(--ease);
+  }
+  .seg-btn.compact { padding: 15px 16px; gap: 4px; }
+  .mode-card:hover:not(:disabled), .seg-btn:hover:not(:disabled) {
+    background: var(--panel); border-color: var(--on); transform: translateY(-1px);
+  }
+  .mode-card:disabled, .seg-btn:disabled { opacity: 0.65; cursor: default; transform: none; }
+  .mode-card.active-ram, .seg-btn.active { background: var(--panel); border-color: var(--light); }
+  .mode-card.active-perm, .seg-btn.active-signal { background: var(--panel); border-color: var(--signal); }
+
+  .choice-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; }
+  .choice-tag {
+    font-family: var(--mono); font-size: 10px; letter-spacing: 0.06em;
+    color: var(--dim); padding: 2px 6px; background: var(--well); border: 1px solid var(--hover);
+  }
+  .mode-card.active-ram .choice-tag, .seg-btn.active .choice-tag { color: var(--needle); border-color: var(--on); }
+  .mode-card.active-perm .choice-tag, .seg-btn.active-signal .choice-tag {
+    color: #F5B7BC; border-color: rgba(184,33,47,0.45); background: var(--signal-soft);
+  }
+  .choice-title { font-size: 16px; font-weight: 500; color: var(--needle); margin: 4px 0 0; }
+  .seg-btn.compact .choice-title { font-size: 15px; margin: 0; }
+  .choice-desc { font-size: 13px; line-height: 1.5; color: var(--dim); margin: 2px 0 0; }
+  .seg-btn.compact .choice-desc { font-size: 12.5px; line-height: 1.45; margin: 0; }
+
+  .field-kicker {
+    margin: 18px 0 0; font-family: var(--mono); font-size: 11px;
+    letter-spacing: 0.06em; text-transform: uppercase; color: var(--dim);
+  }
+
+  /* Region Toggle (NTSC / PAL) */
+  .region-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 22px 0 0; }
+  .region-btn {
+    appearance: none; border: 1px solid var(--hover);
+    background: var(--surface); color: var(--dim); font-family: var(--sans);
+    padding: 11px 14px; cursor: pointer; text-align: center;
+    font-size: 13px; font-weight: 500;
+    transition: background 0.16s var(--ease), border-color 0.16s var(--ease), color 0.16s var(--ease);
+  }
+  .region-btn:hover { color: var(--light); background: var(--panel); border-color: var(--on); }
+  .region-btn.active { background: var(--open); border-color: var(--light); color: var(--needle); }
+  .region-btn .r-sub {
+    display: block; font-family: var(--mono); font-size: 10.5px;
+    color: var(--dim); margin-top: 2px; font-weight: 400;
+  }
+  .region-btn.active .r-sub { color: var(--light); }
+
+  /* Open Gate Oversampled Size Strip + 3:2 Sensor Preview + File Size Strip */
+  .res-strip { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin: 24px 0 16px; }
+  @media (max-width: 520px) { .res-strip { grid-template-columns: repeat(3, 1fr); } }
+  .res-btn {
+    appearance: none; background: var(--surface); border: 1px solid var(--hover);
+    padding: 14px 8px; cursor: pointer; text-align: center; transition: all 0.16s var(--ease);
+  }
+  .res-btn:hover { background: var(--panel); border-color: var(--on); }
+  .res-btn.active { background: var(--open); border-color: var(--light); }
+  .res-btn-label { display: block; font-size: 15px; font-weight: 500; color: var(--needle); }
+  .res-btn-px { display: block; font-family: var(--mono); font-size: 10px; color: var(--dim); margin-top: 3px; }
+  .res-btn.active .res-btn-px { color: var(--light); }
+
+  .frame-preview {
+    background: var(--surface); border: 1px solid var(--hover); padding: 18px 20px;
+  }
+  .sv1-wrap { display: grid; grid-template-columns: 144px 1fr auto; gap: 22px; align-items: center; }
+  @media (max-width: 520px) { .sv1-wrap { grid-template-columns: 1fr; text-align: left; } }
+  .sensor-frame {
+    position: relative; width: 144px; height: 96px;
+    border: 1px solid var(--needle); background: var(--well); overflow: hidden;
+  }
+  .sensor-dots {
+    position: absolute; inset: 0;
+    background-image: radial-gradient(circle, var(--needle) var(--dot-r, 1.2px), transparent var(--dot-r, 1.2px));
+    background-size: var(--dot-s, 18px) var(--dot-s, 18px);
+    background-position: center; opacity: var(--dot-op, 0.32);
+    transition: background-size 0.25s var(--ease), opacity 0.25s var(--ease);
+  }
+  .sv1-meta h3 { margin: 0; font-size: 17px; font-weight: 500; color: var(--needle); letter-spacing: -0.015em; }
+  .sv1-sub { margin: 4px 0 0; font-family: var(--mono); font-size: 11px; color: var(--dim); }
+  .sv1-metric { text-align: right; padding-left: 20px; border-left: 1px solid var(--hover); }
+  @media (max-width: 520px) { .sv1-metric { text-align: left; padding-left: 0; border-left: none; } }
+  .sv1-num { margin: 0; font-family: var(--mono); font-size: 24px; font-weight: 500; color: var(--needle); line-height: 1.1; }
+  .sv1-lbl { margin: 4px 0 0; font-family: var(--mono); font-size: 10.5px; color: var(--dim); letter-spacing: 0.04em; text-transform: uppercase; }
+
+  .br-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 8px; }
+  .br-btn {
+    appearance: none; background: var(--surface); border: 1px solid var(--hover);
+    color: var(--dim); font-family: var(--sans); font-size: 13px; font-weight: 500;
+    padding: 10px 8px; cursor: pointer; text-align: center; transition: all 0.14s var(--ease);
+  }
+  .br-btn:hover { background: var(--panel); border-color: var(--on); color: var(--light); }
+  .br-btn.active { background: var(--open); border-color: var(--light); color: var(--needle); }
+
+  /* Step 4 Extras Sheet */
+  .sheet { margin-top: 22px; background: var(--surface); border: 1px solid var(--hover); }
+  .sheet-row { padding: 16px 20px; border-bottom: 1px solid var(--hover); }
+  .sheet-row:last-child { border-bottom: none; }
+  .row-head { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+  .row-info { min-width: 0; }
+  .row-title { margin: 0; font-size: 14.5px; font-weight: 500; color: var(--needle); }
+  .row-sub { margin: 3px 0 0; font-size: 12.5px; color: var(--dim); line-height: 1.4; }
+  .row-right { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
+
+  .edit-btn {
+    appearance: none; background: transparent; border: 1px solid var(--hover);
+    color: var(--dim); font-family: var(--sans); font-size: 12px; font-weight: 500;
+    padding: 5px 10px; cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
+    transition: color 0.14s var(--ease), border-color 0.14s var(--ease), background 0.14s var(--ease);
+  }
+  .edit-btn:hover, .edit-btn.open { color: var(--needle); border-color: var(--open); background: var(--panel); }
+  .edit-chev { display: inline-block; font-size: 10px; line-height: 1; transition: transform 0.18s var(--ease); }
+  .edit-btn.open .edit-chev { transform: rotate(180deg); }
+
+  .drawer {
+    margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--hover);
+    display: flex; flex-direction: column;
+  }
+  .ctrl-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    min-height: 38px; padding: 5px 0; border-bottom: 1px solid var(--hover);
+  }
+  .ctrl-row:last-child { border-bottom: none; padding-bottom: 0; }
+  .ctrl-lbl { font-size: 12.5px; color: var(--dim); white-space: nowrap; }
+  .ctrl-dim { font-family: var(--mono); font-size: 11px; color: var(--edge); margin-left: 6px; }
+  .pill-group { display: inline-flex; flex-wrap: wrap; justify-content: flex-end; gap: 5px; }
+  .pill {
+    appearance: none; background: var(--well); border: 1px solid var(--hover);
+    color: var(--dim); font-family: var(--sans); font-size: 12.5px; font-weight: 500;
+    padding: 5px 10px; cursor: pointer; transition: all 0.14s var(--ease);
+  }
+  .pill:hover:not(:disabled) { color: var(--light); border-color: var(--on); }
+  .pill.active { background: var(--open); border-color: var(--light); color: var(--needle); }
+
+  .switch {
+    appearance: none; padding: 0; cursor: pointer;
+    width: 36px; height: 20px; background: var(--well); border: 1px solid var(--open);
+    position: relative; flex-shrink: 0; transition: background 0.16s var(--ease), border-color 0.16s var(--ease);
+  }
+  .switch::after {
+    content: ""; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px;
+    background: var(--dim); transition: transform 0.16s var(--ease), background 0.16s var(--ease);
+  }
+  .switch.on { background: var(--needle); border-color: var(--needle); }
+  .switch.on::after { transform: translateX(16px); background: var(--board); }
+
+  /* Step 5 Review & Confirm */
+  .summary-box {
+    background: var(--surface); border: 1px solid var(--hover);
+    padding: 9px 20px; margin: 22px 0 18px;
+  }
+  .summary-row {
+    display: flex; justify-content: space-between; align-items: center; gap: 16px;
+    padding: 9px 0; border-top: 1px solid var(--hover); font-size: 13.5px;
+  }
+  .summary-row:first-child { border-top: none; }
+  .summary-k { color: var(--dim); white-space: nowrap; }
+  .summary-v { color: var(--needle); font-weight: 500; text-align: right; }
+  .summary-note { margin: 0 0 18px; color: var(--dim); font-size: 13px; line-height: 1.5; }
+
+  .save-box {
+    margin-top: 16px; background: var(--well); border: 1px solid rgba(184,33,47,0.45);
     padding: 18px 20px;
-    margin: 0 24px 20px;
   }
-  .step-row {
-    display: flex;
-    align-items: flex-start;
-    gap: 12px;
-  }
-  .step-row + .step-row { margin-top: 16px; }
-  .step-num {
-    width: 24px;
-    height: 24px;
-    border-radius: 50%;
-    background: var(--hover);
-    color: var(--needle);
-    font-family: var(--mono);
-    font-size: 12px;
-    font-weight: 500;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    margin-top: 1px;
-  }
-  .step-title {
-    margin: 0;
-    font-size: 14px;
-    font-weight: 500;
-    color: var(--needle);
-    line-height: 1.35;
-  }
-  .step-desc {
-    margin: 3px 0 0;
-    font-size: 12px;
-    color: var(--dim);
-    line-height: 1.4;
-  }
+  .save-box p { margin: 0; font-size: 13px; line-height: 1.5; color: var(--light); }
+  .save-box .ack-row { margin-top: 12px; }
+  .save-box .actions { margin-top: 16px; }
 
-  .list-card {
-    background: var(--surface);
-    border-radius: 12px;
-    padding: 18px 20px;
-    margin: 0 24px 18px;
-    text-align: left;
-  }
-  .list-card-title {
-    margin: 0 0 10px;
-    font-size: 13px;
-    font-weight: 500;
-    color: var(--needle);
-  }
-  .list-card ol {
-    margin: 0;
-    padding-left: 18px;
-    font-size: 13px;
-    line-height: 1.75;
-    color: var(--light);
-  }
+  /* Disclaimer, Finish & Risk Boxes (00, 05) */
+  .list-card { background: var(--surface); border: 1px solid var(--hover); padding: 20px 22px; margin: 22px 0 16px; text-align: left; }
+  .list-card-title { margin: 0 0 12px; font-size: 13.5px; font-weight: 500; color: var(--needle); }
+  .list-card ol { margin: 0; padding-left: 20px; font-size: 14px; line-height: 1.75; color: var(--light); }
+  .list-card strong { color: var(--needle); font-weight: 500; }
 
-  .menu-path-card {
-    background: var(--surface);
-    border-radius: 12px;
-    padding: 20px;
-    margin: 4px 24px 20px;
-    text-align: center;
+  .disc-list { list-style: none; margin: 0; padding: 0; counter-reset: disc; }
+  .disc-item {
+    counter-increment: disc; position: relative; padding: 0 0 14px 32px;
+    border-bottom: 1px solid var(--hover); margin-bottom: 14px;
   }
-  .menu-path {
-    margin: 0;
-    font-size: 16px;
-    font-weight: 500;
-    color: var(--needle);
-    letter-spacing: -0.01em;
+  .disc-item:last-child { border-bottom: none; padding-bottom: 0; margin-bottom: 0; }
+  .disc-item::before {
+    content: counter(disc); position: absolute; left: 0; top: 1px;
+    width: 20px; height: 20px; background: var(--hover); color: var(--needle);
+    font-family: var(--mono); font-size: 11px; font-weight: 500;
+    display: flex; align-items: center; justify-content: center;
   }
-  .menu-path-sub {
-    margin: 8px 0 0;
-    font-size: 12px;
-    color: var(--dim);
-  }
-  .center-note {
-    margin: 0 24px 18px;
-    font-size: 13px;
-    line-height: 1.5;
-    color: var(--dim);
-    text-align: center;
-  }
-  .center-note strong { color: var(--light); font-weight: 500; }
+  .disc-title { margin: 0; font-size: 14px; font-weight: 500; color: var(--needle); }
+  .disc-sub { margin: 3px 0 0; font-size: 13px; line-height: 1.5; color: var(--dim); }
 
-  .mode-card {
-    width: 100%;
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    padding: 14px 16px;
-    background: var(--surface);
-    border: 1px solid var(--hover);
-    border-radius: 10px;
-    text-align: left;
-    cursor: pointer;
-    transition: background 0.12s ease, border-color 0.12s ease;
-  }
-  .mode-card + .mode-card { margin-top: 10px; }
-  .mode-card:hover:not(:disabled) { background: var(--hover); }
-  .mode-card.active-ram {
-    background: var(--open);
-    border: 1.5px solid var(--light);
-  }
-  .mode-card.active-perm {
-    background: var(--open);
-    border: 1.5px solid var(--signal);
-  }
-  .radio {
-    width: 16px;
-    height: 16px;
-    border-radius: 50%;
-    border: 1.5px solid var(--edge);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-  }
-  .mode-card.active-ram .radio { border-color: var(--needle); }
-  .mode-card.active-ram .radio::after {
-    content: "";
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: var(--needle);
-  }
-  .mode-card.active-perm .radio { border-color: var(--signal); }
-  .mode-card.active-perm .radio::after {
-    content: "";
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: var(--signal);
-  }
-  .mode-card-body { flex: 1; min-width: 0; }
-  .mode-card-top {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-  }
-  .mode-card-title { font-size: 14px; font-weight: 500; color: var(--needle); }
-  .mode-card-tag {
-    font-family: var(--mono);
-    font-size: 10px;
-    letter-spacing: 0.04em;
-    color: var(--dim);
-  }
-  .mode-card.active-ram .mode-card-tag { color: var(--light); }
-  .mode-card-desc {
-    margin-top: 3px;
-    font-size: 12px;
-    color: var(--dim);
-    line-height: 1.35;
-  }
-  .mode-card.active-ram .mode-card-desc,
-  .mode-card.active-perm .mode-card-desc { color: var(--light); }
-
-  /* Optional Cinema Mode card */
-  .extra-card {
-    margin-top: 14px;
-    padding: 13px 15px;
-    background: var(--surface);
-    border: 1px solid var(--hover);
-    border-radius: 10px;
-    text-align: left;
-  }
-  .extra-card.checked {
-    border-color: var(--edge);
-    background: var(--panel);
-  }
-  .extra-top {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-  }
-  .extra-desc {
-    margin: 7px 0 0 27px;
-    font-size: 12px;
-    line-height: 1.45;
-    color: var(--dim);
-  }
-  .extra-card.checked .extra-desc { color: var(--light); }
-
-  .risk-box {
-    margin-top: 14px;
-    padding: 15px;
-    background: var(--well);
-    border: 1px solid var(--open);
-    border-radius: 10px;
-    text-align: left;
-  }
-  .risk-box.uninstall-box { margin: 0 24px 16px; }
-  .risk-title {
-    margin: 0 0 6px;
-    font-size: 13px;
-    font-weight: 500;
-    color: var(--needle);
-  }
-  .risk-copy {
-    margin: 0 0 12px;
-    font-size: 12px;
-    line-height: 1.5;
-    color: var(--light);
-  }
-  .risk-copy.dim { color: var(--dim); }
+  .risk-box { background: var(--well); border: 1px solid var(--open); padding: 18px 20px; margin: 18px 0 0; text-align: left; }
+  .risk-title { margin: 0 0 6px; font-size: 13.5px; font-weight: 500; color: var(--needle); }
+  .risk-copy { margin: 0; font-size: 13px; line-height: 1.55; color: var(--dim); }
   .ack-row {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    font-size: 13px;
-    font-weight: 500;
-    color: var(--needle);
-    cursor: pointer;
-    user-select: none;
+    display: flex; align-items: center; gap: 11px; margin-top: 14px;
+    cursor: pointer; font-size: 13.5px; font-weight: 500; color: var(--needle); user-select: none;
   }
-  .ack-row input {
-    width: 17px;
-    height: 17px;
-    margin: 0;
-    accent-color: var(--signal);
-    flex-shrink: 0;
-    cursor: pointer;
-  }
+  .ack-row input { width: 18px; height: 18px; accent-color: var(--signal); cursor: pointer; }
+  .reassure { margin: 14px 0 0; font-size: 13px; line-height: 1.5; color: var(--dim); }
 
-  .actions { padding: 0 24px 16px; text-align: center; }
-  .body-actions { margin-top: 14px; text-align: center; }
-  button {
-    width: 100%;
-    border: none;
-    border-radius: 8px;
-    font-family: var(--sans);
-    font-weight: 500;
-    cursor: pointer;
-    transition: opacity 0.12s ease, background 0.12s ease;
+  /* Buttons */
+  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 22px; }
+  .actions.center { justify-content: center; }
+  .btn-primary, .btn-signal, .btn-secondary, .btn-subtle {
+    appearance: none; border-radius: 0; font-family: var(--sans);
+    font-size: 14px; font-weight: 500; padding: 12px 22px;
+    cursor: pointer; transition: all 0.16s var(--ease);
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
   }
-  button:disabled { opacity: 0.42; cursor: not-allowed; }
-  .btn-primary {
-    background: var(--pressed);
-    color: var(--needle);
-    font-size: 14px;
-    padding: 15px 16px;
-  }
-  .btn-primary:hover:not(:disabled) { background: #5e5e5e; }
-  .btn-secondary {
-    background: var(--hover);
-    color: var(--light);
-    font-size: 13px;
-    padding: 13px 16px;
-  }
-  .btn-secondary:hover:not(:disabled) { background: var(--open); }
-  .btn-subtle {
-    margin-top: 10px;
-    background: transparent;
-    border: 1px solid var(--hover);
-    color: var(--dim);
-    font-size: 12px;
-    padding: 11px 14px;
-  }
-  .btn-subtle:hover:not(:disabled) { background: var(--well); color: var(--light); }
-  .stack-gap { margin-top: 10px; }
+  .btn-primary:disabled, .btn-signal:disabled, .btn-secondary:disabled { opacity: 0.38; cursor: not-allowed; }
+  .btn-primary { background: var(--needle); color: var(--board); border: 1px solid var(--needle); }
+  .btn-primary:hover:not(:disabled) { background: #FFFFFF; transform: translateY(-1px); }
+  .btn-signal { background: var(--signal); color: #FFFFFF; border: 1px solid var(--signal); }
+  .btn-signal:hover:not(:disabled) { background: #CE2837; transform: translateY(-1px); }
+  .btn-secondary { background: var(--panel); color: var(--light); border: 1px solid var(--open); }
+  .btn-secondary:hover:not(:disabled) { background: var(--open); color: var(--needle); }
+  .btn-subtle { background: transparent; color: var(--dim); border: 1px solid transparent; padding: 12px 14px; }
+  .btn-subtle:hover { color: var(--needle); }
 
-  .reassure {
-    margin: 12px 0 0;
-    font-size: 12px;
-    line-height: 1.5;
-    color: var(--dim);
-    text-align: center;
-  }
   .app-footer {
-    background: var(--panel);
-    border-top: 1px solid var(--hover);
-    padding: 13px 24px;
-    font-size: 11px;
-    color: var(--dim);
-    text-align: center;
+    text-align: center; padding: 14px 24px 20px; font-size: 11.5px; color: var(--dim);
+    border-top: 1px solid rgba(255,255,255,0.04);
   }
 
-  .progress-wrap {
-    margin-top: 12px;
-    height: 3px;
-    background: var(--well);
-    border-radius: 2px;
-    overflow: hidden;
+  /* Runtime progress, inline hints & collapsible diagnostics */
+  .prog { height: 4px; background: var(--well); border: 1px solid var(--hover); margin-top: 16px; overflow: hidden; }
+  .prog-bar { height: 100%; width: 0%; background: var(--signal); transition: width 0.12s linear; }
+  .hint-msg { margin: 14px 0 0; font-size: 13px; line-height: 1.5; color: var(--light); }
+  .hint-msg.err { color: #E57373; }
+  .log-wrap { width: 100%; max-width: 640px; margin: 0 auto 14px; padding: 0 24px; }
+  .log-details { background: var(--well); border: 1px solid var(--hover); }
+  .log-details summary {
+    padding: 8px 12px; font-size: 12px; color: var(--dim); cursor: pointer;
+    user-select: none; list-style: none;
   }
-  .progress-bar {
-    height: 100%;
-    width: 0%;
-    background: var(--signal);
-    transition: width 0.1s linear;
-  }
-
-  .log-bar { padding: 8px 24px 16px; margin-top: auto; }
-  .log-toggle {
-    width: 100%;
-    background: var(--well);
-    border: 1px solid var(--hover);
-    border-radius: 6px;
-    padding: 10px 14px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    font-size: 11px;
-    color: var(--dim);
-    font-weight: 400;
-  }
-  .log-toggle-title { font-family: var(--mono); }
-  .log-toggle-caret { color: var(--dim); font-family: var(--sans); }
+  .log-details summary:hover { color: var(--light); }
   .log-box {
-    margin: 6px 0 0;
-    background: var(--well);
-    border: 1px solid var(--hover);
-    border-radius: 6px;
-    padding: 10px 12px;
-    font-family: var(--mono);
-    font-size: 11px;
-    line-height: 1.5;
-    color: var(--dim);
-    max-height: 150px;
-    overflow-y: auto;
-    white-space: pre-wrap;
-    word-break: break-word;
+    margin: 0; padding: 10px 12px; border-top: 1px solid var(--hover);
+    font-family: var(--mono); font-size: 11px; line-height: 1.45;
+    color: var(--dim); max-height: 180px; overflow: auto; white-space: pre-wrap;
   }
 </style>
 </head>
 <body>
-<div class="app">
-  <header>
-    <h1 class="brand">S5 Unlocker</h1>
+
+  <header class="topbar">
+    <div class="brand-wrap">
+      <svg class="brand-mark" viewBox="0 0 28 20" aria-hidden="true">
+        <rect x="1" y="1" width="26" height="18" fill="none" stroke="#C1C1C1" stroke-width="1.5"/>
+        <circle cx="14" cy="10" r="2.6" fill="#B8212F"/>
+      </svg>
+      <h1 class="brand">S5 Unlocker</h1>
+    </div>
     <div id="statusWrap" class="status">
       <span id="statusDot" class="dot"></span>
       <span id="statusLabel">Waiting</span>
     </div>
   </header>
 
-  <main class="stage">
-    <!-- 01 · Connect -->
-    <section id="viewWaiting" class="stage">
-      <div class="hero">
-        <svg width="128" height="84" viewBox="0 0 128 84" aria-hidden="true">
-          <rect x="1" y="1" width="126" height="82" rx="4" fill="none" stroke="#2D2D2D" stroke-width="1.5"/>
-          <path d="M10 14 h10 M108 14 h10 M10 70 h10 M108 70 h10" fill="none" stroke="#242424" stroke-width="1"/>
-          <path d="M58 42 h12 M64 36 v12" fill="none" stroke="#3A3A3A" stroke-width="1"/>
-        </svg>
-        <h2 class="hero-title">Connect your Lumix S5</h2>
-        <p id="waitingHint" class="hero-sub">Original DC-S5 (Firmware 2.9) only</p>
-      </div>
+  <main class="viewport">
 
-      <div class="step-card">
-        <div class="step-row">
-          <span class="step-num">1</span>
-          <div>
-            <p class="step-title">Turn your camera off</p>
-            <p class="step-desc">Set the top dial to Single Shot</p>
-          </div>
-        </div>
-        <div class="step-row">
-          <span class="step-num">2</span>
-          <div>
-            <p class="step-title">Hold Playback + AF ON</p>
-            <p class="step-desc">Keep holding while turning power on</p>
-          </div>
-        </div>
-        <div class="step-row">
-          <span class="step-num">3</span>
-          <div>
-            <p class="step-title">Plug in your USB-C cable</p>
-            <p class="step-desc">Then click Connect camera below</p>
-          </div>
-        </div>
-      </div>
-
-      <div class="actions">
-        <button id="btnConnect" class="btn-primary">Connect camera</button>
-        <button id="btnCompat" class="btn-subtle">Just check if my camera is compatible</button>
-      </div>
-    </section>
-
-    <!-- 02 & 03 · Choose (Temporary default / Permanent opt-in + Optional Cinema Mode) -->
-    <section id="viewReady" class="stage hidden">
-      <div class="surface-band">
-        <h2 id="readyHeadline">Your S5 is ready</h2>
-        <p>Adds 6K Open Gate, 5.9K, live HDMI while recording, and removes recording time limits.</p>
-        <p id="readyUpgradeNote" class="muted">All your factory video modes stay untouched.</p>
-      </div>
-
-      <div class="body-pad">
-        <p class="section-label">How should it work?</p>
-
-        <div role="radiogroup" aria-label="Install method">
-          <button id="tabModeRam" class="mode-card active-ram" type="button" role="radio" aria-checked="true">
-            <span class="radio" aria-hidden="true"></span>
-            <div class="mode-card-body">
-              <div class="mode-card-top">
-                <span class="mode-card-title">Temporary unlock</span>
-                <span class="mode-card-tag">RECOMMENDED</span>
-              </div>
-              <div class="mode-card-desc">Resets when you take the battery out. Safest.</div>
-            </div>
-          </button>
-
-          <button id="tabModePersistent" class="mode-card" type="button" role="radio" aria-checked="false">
-            <span class="radio" aria-hidden="true"></span>
-            <div class="mode-card-body">
-              <div class="mode-card-top">
-                <span class="mode-card-title">Stay after battery swap</span>
-                <span class="mode-card-tag">ADVANCED</span>
-              </div>
-              <div class="mode-card-desc">Saves to camera memory so it stays installed.</div>
-            </div>
-          </button>
-        </div>
-
-        <!-- Optional Cinema Mode (Zero V-Log NR & Sharpening) -->
-        <div id="cinemaCard" class="extra-card">
-          <div class="extra-top">
-            <label class="ack-row" for="optCinemaMode" style="flex:1;">
-              <input id="optCinemaMode" type="checkbox" autocomplete="off">
-              <span>Cinema Mode (Zero V-Log NR &amp; Sharpening)</span>
-            </label>
-            <span class="mode-card-tag">OPTIONAL</span>
-          </div>
-          <p class="extra-desc">Sets V-Log sharpening and 2D/RAW noise reduction to true 0% when sliders are at 0 (turn sliders to +1 on-camera anytime for stock). Also turns off 3D temporal NR globally.</p>
-        </div>
-
-        <!-- Default: Temporary RAM panel -->
-        <div id="panelRam" class="body-actions">
-          <button id="btnUnlockRam" class="btn-primary">Unlock camera</button>
-          <p id="readyRamNote" class="reassure">Nothing is saved to camera memory.<br>Pull the battery anytime to go back to normal.</p>
-        </div>
-
-        <!-- Opt-in: Permanent panel -->
-        <div id="panelPersistent" class="hidden">
-          <div class="risk-box">
-            <p class="risk-title">Important &mdash; please read</p>
-            <p id="installFlashWarning" class="risk-copy">This writes to your camera&rsquo;s internal memory. Use a charged battery (50%+) and don&rsquo;t unplug until finished. If power cuts out mid-write, your camera may stop turning on. Original Lumix S5 (FW 2.9) only.</p>
-            <label class="ack-row" for="ackInstallFlash">
-              <input id="ackInstallFlash" type="checkbox" autocomplete="off" aria-describedby="installFlashWarning">
-              <span>I understand and want to continue</span>
-            </label>
-          </div>
-          <div class="body-actions">
-            <button id="btnInstallFlash" class="btn-primary" disabled>Install permanent unlock</button>
-            <div id="readyProgWrap" class="progress-wrap hidden"><div id="readyProgBar" class="progress-bar"></div></div>
-            <p id="readyFlashNote" class="reassure">Check the box above to continue</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 04 · Open Menu on Camera (Step 1 of 2) -->
-    <section id="viewCommit" class="stage hidden">
-      <div class="hero">
-        <svg width="128" height="84" viewBox="0 0 128 84" aria-hidden="true">
-          <rect x="1" y="1" width="126" height="82" rx="4" fill="none" stroke="#C1C1C1" stroke-width="1.5"/>
-          <path d="M10 14 h10 M108 14 h10 M10 70 h10 M108 70 h10" fill="none" stroke="#525252" stroke-width="1"/>
-          <circle cx="64" cy="42" r="6" fill="#B8212F"/>
-        </svg>
-        <h2 class="hero-title">Open one menu on your camera</h2>
-      </div>
-
-      <div class="menu-path-card">
-        <p class="menu-path">Menu &rarr; Video &rarr; Rec Quality</p>
-        <p class="menu-path-sub">Just open it once &mdash; don&rsquo;t unplug USB yet</p>
-      </div>
-
-      <p id="commitHint" class="center-note"><strong>Opening that menu finishes the save.</strong><br>When you see the Rec Quality list, click below.</p>
-
-      <div class="actions">
-        <button id="btnVerify" class="btn-primary">I opened the menu &mdash; Finish</button>
-        <button id="btnCancelCommit" class="btn-secondary stack-gap">Cancel and undo</button>
-        <div id="commitProgWrap" class="progress-wrap hidden"><div id="commitProgBar" class="progress-bar"></div></div>
-      </div>
-    </section>
-
-    <!-- 05 · Unlocked (Temporary) -->
-    <section id="viewRamArmed" class="stage hidden">
-      <div class="hero">
-        <svg width="128" height="84" viewBox="0 0 128 84" aria-hidden="true">
-          <rect x="1" y="1" width="126" height="82" rx="4" fill="none" stroke="#C1C1C1" stroke-width="1.5"/>
-          <path d="M10 14 h10 M108 14 h10 M10 70 h10 M108 70 h10" fill="none" stroke="#525252" stroke-width="1"/>
-          <circle cx="64" cy="42" r="6" fill="#B8212F"/>
-        </svg>
-        <h2 id="ramArmedHeadline" class="hero-title">You&rsquo;re all set!</h2>
-        <p id="ramArmedSub" class="hero-sub bright">Safe to unplug your USB-C cable.</p>
-      </div>
+    <!-- 00 · BEFORE YOU START (Original) -->
+    <section id="viewDisclaimer" class="stage-card screen-anim">
+      <h2 class="headline">Before you start</h2>
+      <p class="lead">S5&nbsp;Unlocker is an unofficial, community&#8209;made tool.<br>It is not made by or affiliated with Panasonic.</p>
 
       <div class="list-card">
-        <p class="list-card-title">Where to find 6K Open Gate:</p>
-        <ol>
-          <li>Set <strong>Rec File Format</strong> to <strong>MOV</strong></li>
-          <li>Open <strong>Video &rarr; Rec Quality</strong></li>
-          <li>6K and 5.9K are right at the top</li>
+        <ol class="disc-list">
+          <li class="disc-item">
+            <p class="disc-title">Original Lumix S5 (Firmware&nbsp;2.9) only</p>
+            <p class="disc-sub">Does not work on the S5&nbsp;II, S5&nbsp;IIX, or any other camera.</p>
+          </li>
+          <li class="disc-item">
+            <p class="disc-title">Use at your own risk</p>
+            <p class="disc-sub">Panasonic does not support camera mods and they may void your warranty.</p>
+          </li>
         </ol>
       </div>
 
-      <p id="ramArmedCinemaNote" class="center-note hidden"><strong>Cinema Mode is active:</strong> keep V-Log Sharpness &amp; NR at 0 for true 0%, or raise to +1 for stock.</p>
-      <p class="center-note">Taking the battery out returns your camera to normal.</p>
+      <div class="risk-box">
+        <label class="ack-row" for="ackDisclaimer" style="margin-top:0;">
+          <input id="ackDisclaimer" type="checkbox">
+          <span>I understand and use this tool at my own risk</span>
+        </label>
+      </div>
 
       <div class="actions">
-        <button id="btnRestoreRam" class="btn-secondary">Remove temporary unlock</button>
-        <button id="btnSwitchToPersistent" class="btn-subtle">Make it stay after battery swaps&hellip;</button>
+        <button id="btnAcceptDisclaimer" class="btn-primary" type="button" disabled>Continue &rarr;</button>
       </div>
     </section>
 
-    <!-- 06 · Installed (Permanent) & Uninstall -->
-    <section id="viewPersistentArmed" class="stage hidden">
-      <div class="hero" style="padding-top:26px;padding-bottom:16px;">
-        <svg width="128" height="84" viewBox="0 0 128 84" aria-hidden="true">
-          <rect x="1" y="1" width="126" height="82" rx="4" fill="none" stroke="#C1C1C1" stroke-width="1.5"/>
-          <path d="M10 14 h10 M108 14 h10 M10 70 h10 M108 70 h10" fill="none" stroke="#525252" stroke-width="1"/>
-          <circle cx="64" cy="42" r="6" fill="#B8212F"/>
+    <!-- 01 · CONNECT (Original) -->
+    <section id="viewWaiting" class="stage-card hidden screen-anim center">
+      <div class="reticle-wrap">
+        <svg width="112" height="74" viewBox="0 0 112 74" aria-hidden="true">
+          <rect x="1" y="1" width="110" height="72" fill="none" stroke="#2D2D2D" stroke-width="1.5"/>
+          <path d="M10 13 h9 M93 13 h9 M10 61 h9 M93 61 h9" fill="none" stroke="#3A3A3A" stroke-width="1.2"/>
+          <path d="M50 37 h12 M56 31 v12" fill="none" stroke="#525252" stroke-width="1.2"/>
         </svg>
-        <h2 id="armedHeadline" class="hero-title">Permanent unlock is active</h2>
-        <p id="armedSub" class="hero-sub">Stays installed across battery swaps &mdash; open Rec Quality once after each battery swap.</p>
+      </div>
+      <h2 class="headline">Connect your Lumix S5</h2>
+      <p class="lead">Unlocks 6K Open&nbsp;Gate, CinemaScope&nbsp;24p, and 10&#8209;bit 1080p slow motion.</p>
+
+      <div class="prep-grid">
+        <div class="prep-item">
+          <span class="prep-num">1</span>
+          <p class="prep-title">Single Shot &amp; power off</p>
+          <p class="prep-desc">Turn the top&#8209;left dial to Single&nbsp;Shot, then switch the camera off.</p>
+        </div>
+        <div class="prep-item">
+          <span class="prep-num">2</span>
+          <p class="prep-title">Hold Playback + AF&nbsp;ON</p>
+          <p class="prep-desc">Hold both buttons down while turning the camera on.</p>
+        </div>
+        <div class="prep-item">
+          <span class="prep-num">3</span>
+          <p class="prep-title">Plug in USB&#8209;C</p>
+          <p class="prep-desc">Then click Connect camera below.</p>
+        </div>
       </div>
 
-      <!-- Shown right after a fresh install -->
-      <div id="freshInstallSteps" class="step-card hidden">
-        <div class="step-row">
-          <span class="step-num">1</span>
-          <div>
-            <p class="step-title">Unplug USB &amp; remove battery (5s)</p>
-            <p class="step-desc">Power switch alone won&rsquo;t finish setup</p>
-          </div>
+      <div class="actions center">
+        <button id="btnConnect" class="btn-primary" type="button">Connect camera</button>
+        <button id="btnCompat" class="btn-subtle" type="button">Check if my camera works</button>
+      </div>
+      <p id="waitingHint" class="hint-msg hidden"></p>
+    </section>
+
+    <!-- 02 · UNLOCK (v2.0 Typeform Wizard Extended for v2.1) -->
+    <section id="viewReady" class="stage-card hidden">
+      <div id="progressRail" class="progress-rail">
+        <div class="rail-meta">
+          <button id="btnWizardBack" class="back-link" type="button">&larr; Back</button>
+          <span id="stepCounter">Step 1 of 5</span>
         </div>
-        <div class="step-row">
-          <span class="step-num">2</span>
-          <div>
-            <p class="step-title">Turn on &amp; open Rec Quality once</p>
-            <p class="step-desc">6K &amp; 5.9K will appear at the top of MOV</p>
-          </div>
+        <div class="rail-track"><div id="railFill" class="rail-fill"></div></div>
+      </div>
+
+      <!-- Step 1: Temporary vs Always On -->
+      <div id="stepMethod" class="screen-anim">
+        <h2 class="headline">How should it work?</h2>
+        <p class="lead">All your normal camera video modes stay available.</p>
+
+        <div class="choice-grid-2" role="radiogroup" aria-label="Install mode">
+          <button id="tabModeRam" class="mode-card active-ram" type="button" role="radio" aria-checked="true">
+            <div class="choice-top"><span class="choice-tag">RECOMMENDED</span></div>
+            <p class="choice-title">Temporary</p>
+            <p class="choice-desc">Goes back to normal when you take the battery out. Nothing is saved to your camera.</p>
+          </button>
+
+          <button id="tabModePersistent" class="mode-card" type="button" role="radio" aria-checked="false">
+            <div class="choice-top"><span class="choice-tag">ADVANCED</span></div>
+            <p class="choice-title">Always On</p>
+            <p class="choice-desc">Stays on when you change the battery. You can remove it anytime.</p>
+          </button>
+        </div>
+
+        <div class="actions">
+          <button id="btnNextLook" class="btn-primary" type="button">Continue &rarr;</button>
         </div>
       </div>
 
-      <div class="risk-box uninstall-box">
-        <p class="risk-title">Restore camera to factory stock</p>
-        <p id="uninstallFlashWarning" class="risk-copy dim">Removing also writes to internal memory. Keep your battery over 50% and don&rsquo;t unplug until finished.</p>
-        <label class="ack-row" for="ackUninstallFlash">
-          <input id="ackUninstallFlash" type="checkbox" autocomplete="off" aria-describedby="uninstallFlashWarning">
-          <span>I understand &mdash; restore factory stock</span>
-        </label>
-        <div class="body-actions" style="margin-top:14px;">
-          <button id="btnUninstallFlash" class="btn-secondary" disabled>Uninstall permanent unlock</button>
-          <button id="btnChangePermOptions" class="btn-subtle">Change Cinema Mode setting&hellip;</button>
-          <div id="armedProgWrap" class="progress-wrap hidden"><div id="armedProgBar" class="progress-bar"></div></div>
+      <!-- Step 2: Open Gate Region, Frame Rate & V-Log Look -->
+      <div id="stepLook" class="hidden screen-anim">
+        <h2 class="headline">Open Gate frame rate &amp; look</h2>
+        <p class="lead">Pick your region, frame rate, and V&#8209;Log look.</p>
+
+        <div class="region-tabs" role="radiogroup" aria-label="Region">
+          <button id="btnRegionNtsc" class="region-btn active" type="button" role="radio" aria-checked="true">
+            NTSC (59.94&nbsp;Hz)<span class="r-sub">23.98p or 24.00p</span>
+          </button>
+          <button id="btnRegionPal" class="region-btn" type="button" role="radio" aria-checked="false">
+            PAL (50.00&nbsp;Hz)<span class="r-sub">25p Open Gate</span>
+          </button>
+        </div>
+
+        <p class="field-kicker">Frame rate</p>
+        <div id="ogFpsNtsc" class="choice-grid-2 compact" role="radiogroup" aria-label="Open Gate frame rate">
+          <button id="btnOg2398" class="seg-btn compact active" type="button" role="radio" aria-checked="true">
+            <p class="choice-title">23.98p</p>
+            <p class="choice-desc">Standard film frame rate.</p>
+          </button>
+          <button id="btnOg2400" class="seg-btn compact" type="button" role="radio" aria-checked="false">
+            <p class="choice-title">24.00p</p>
+            <p class="choice-desc">True 24p in Open Gate.</p>
+          </button>
+        </div>
+        <div id="ogFpsPal" class="choice-grid-2 compact hidden">
+          <button class="seg-btn compact active" type="button" disabled>
+            <p class="choice-title">25p</p>
+            <p class="choice-desc">PAL Open Gate frame rate.</p>
+          </button>
+        </div>
+
+        <p class="field-kicker">V&#8209;Log look</p>
+        <div class="choice-grid-2 compact" role="radiogroup" aria-label="V-Log look">
+          <button id="btnLookStd" class="seg-btn compact active" type="button" role="radio" aria-checked="true">
+            <p class="choice-title">Standard</p>
+            <p class="choice-desc">Normal Panasonic V&#8209;Log.</p>
+          </button>
+          <button id="btnLookNr0" class="seg-btn compact" type="button" role="radio" aria-checked="false">
+            <p class="choice-title">0% NR</p>
+            <p class="choice-desc">Turns off V&#8209;Log noise reduction when set to&nbsp;0.</p>
+          </button>
+        </div>
+
+        <div class="actions">
+          <button id="btnNextSize" class="btn-primary" type="button">Continue &rarr;</button>
+        </div>
+      </div>
+
+      <!-- Step 3: Open Gate Oversampled Size & File Size -->
+      <div id="stepSize" class="hidden screen-anim">
+        <h2 class="headline">Pick your Open Gate oversampled size</h2>
+        <p class="lead">Zero crop &mdash; every option reads the full 6K sensor and oversamples in&#8209;camera.</p>
+
+        <div class="res-strip" role="radiogroup" aria-label="Open Gate oversampled size">
+          <button id="btnRes6k" class="res-btn active" type="button" role="radio" aria-checked="true">
+            <span class="res-btn-label">6K</span><span class="res-btn-px">5952&times;3968</span>
+          </button>
+          <button id="btnRes46k" class="res-btn" type="button" role="radio" aria-checked="false">
+            <span class="res-btn-label">4.6K</span><span class="res-btn-px">4608&times;3072</span>
+          </button>
+          <button id="btnRes42k" class="res-btn" type="button" role="radio" aria-checked="false">
+            <span class="res-btn-label">4.2K</span><span class="res-btn-px">4224&times;2816</span>
+          </button>
+          <button id="btnRes384k" class="res-btn" type="button" role="radio" aria-checked="false">
+            <span class="res-btn-label">3.84K</span><span class="res-btn-px">3840&times;2560</span>
+          </button>
+          <button id="btnRes288k" class="res-btn" type="button" role="radio" aria-checked="false">
+            <span class="res-btn-label">2.88K</span><span class="res-btn-px">2880&times;1920</span>
+          </button>
+        </div>
+
+        <div class="frame-preview">
+          <div class="sv1-wrap">
+            <div class="sensor-frame">
+              <div id="sensorDots" class="sensor-dots"></div>
+            </div>
+            <div class="sv1-meta">
+              <h3 id="resTitle">6K Open Gate</h3>
+              <p id="ogDim" class="sv1-sub">5952&times;3968 &middot; Full sensor</p>
+            </div>
+            <div class="sv1-metric">
+              <p id="densityVal" class="sv1-num">1.0&times;</p>
+              <p class="sv1-lbl">data per pixel</p>
+            </div>
+          </div>
+        </div>
+
+        <p class="field-kicker">File size</p>
+        <div class="br-strip" role="radiogroup" aria-label="Open Gate file size">
+          <button id="ogBr200" class="br-btn active" type="button">200M</button>
+          <button id="ogBr150" class="br-btn" type="button">150M</button>
+          <button id="ogBr100" class="br-btn" type="button">100M</button>
+          <button id="ogBr72" class="br-btn" type="button">72M</button>
+        </div>
+
+        <div class="actions">
+          <button id="btnNextExtras" class="btn-primary" type="button">Continue &rarr;</button>
+        </div>
+      </div>
+
+      <!-- Step 4: CinemaScope & Extras -->
+      <div id="stepExtras" class="hidden screen-anim">
+        <h2 class="headline">CinemaScope &amp; extras</h2>
+        <p class="lead" id="extrasLead">CinemaScope 24p is ready to go. Turn on extra options below if you want them.</p>
+
+        <div class="sheet">
+          <!-- CinemaScope 24p -->
+          <div id="rowScope24" class="sheet-row">
+            <div class="row-head">
+              <div class="row-info">
+                <p class="row-title">CinemaScope 24p</p>
+                <p id="sc24Summary" class="row-sub">Full width &middot; CS6K &middot; 23.98p &middot; 200M</p>
+              </div>
+              <div class="row-right">
+                <button id="btnEditScope24" class="edit-btn" type="button" aria-expanded="false">Customize <span class="edit-chev">&#9662;</span></button>
+                <button id="btnToggleScope24" class="switch on" type="button" aria-label="Toggle CinemaScope 24p"></button>
+              </div>
+            </div>
+
+            <div id="bodyScope24" class="drawer hidden">
+              <div class="ctrl-row">
+                <span class="ctrl-lbl">Frame rate</span>
+                <div class="pill-group">
+                  <button id="sc24_2398" class="pill active" type="button">23.98p</button>
+                  <button id="sc24_2400" class="pill" type="button">24.00p</button>
+                </div>
+              </div>
+
+              <div class="ctrl-row">
+                <span class="ctrl-lbl">Oversampled size <span id="sc24Dim" class="ctrl-dim">5952&times;2432</span></span>
+                <div class="pill-group">
+                  <button id="scRes6k" class="pill active" type="button">CS6K</button>
+                  <button id="scRes4k" class="pill" type="button">CS4K</button>
+                  <button id="scResUhd" class="pill" type="button">UHD Wide</button>
+                  <button id="scRes288k" class="pill" type="button">CS3K</button>
+                </div>
+              </div>
+
+              <div class="ctrl-row">
+                <span class="ctrl-lbl">File size</span>
+                <div class="pill-group">
+                  <button id="sc24Br200" class="pill active" type="button">200M</button>
+                  <button id="sc24Br150" class="pill" type="button">150M</button>
+                  <button id="sc24Br100" class="pill" type="button">100M</button>
+                  <button id="sc24Br72" class="pill" type="button">72M</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- CinemaScope 48p -->
+          <div id="rowScope48" class="sheet-row">
+            <div class="row-head">
+              <div class="row-info">
+                <p class="row-title">CinemaScope 48p</p>
+                <p id="sc48Summary" class="row-sub">3840&times;1600 &middot; Replaces 4K 60p</p>
+              </div>
+              <button id="btnToggleScope48" class="switch" type="button" aria-label="Toggle CinemaScope 48p"></button>
+            </div>
+            <div id="bodyScope48" class="drawer hidden">
+              <div class="ctrl-row">
+                <span class="ctrl-lbl">Frame rate</span>
+                <div class="pill-group" role="group" aria-label="CinemaScope 48p frame rate">
+                  <button id="sc48_4795" class="pill active" type="button" aria-pressed="true">47.95p</button>
+                  <button id="sc48_4800" class="pill" type="button" aria-pressed="false">48.00p</button>
+                </div>
+              </div>
+              <div class="ctrl-row">
+                <span class="ctrl-lbl">File size</span>
+                <div class="pill-group">
+                  <button id="sc48Br200" class="pill active" type="button">200M</button>
+                  <button id="sc48Br150" class="pill" type="button">150M</button>
+                  <button id="sc48Br100" class="pill" type="button">100M</button>
+                  <button id="sc48Br72" class="pill" type="button">72M</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 1080p HDMI -->
+          <div class="sheet-row">
+            <div class="row-head">
+              <div class="row-info">
+                <p class="row-title">1080p HDMI output</p>
+                <p class="row-sub">While shooting. Playback stays 4K.</p>
+              </div>
+              <button id="btnToggleHdmi" class="switch" type="button" aria-label="Toggle 1080p HDMI output"></button>
+            </div>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button id="btnNextConfirm" class="btn-primary" type="button">Review &amp; continue &rarr;</button>
+        </div>
+      </div>
+
+      <!-- Step 5: Review & Confirm -->
+      <div id="stepConfirm" class="hidden screen-anim">
+        <h2 class="headline">Ready to apply</h2>
+        <p class="lead">Check your setup below.</p>
+
+        <div class="summary-box">
+          <div class="summary-row">
+            <span class="summary-k">Install mode</span>
+            <span id="sumMethod" class="summary-v">Temporary</span>
+          </div>
+          <div class="summary-row">
+            <span class="summary-k">Open Gate</span>
+            <span id="sumOpenGate" class="summary-v">6K (5952&times;3968) &middot; 23.98p &middot; Standard &middot; 200M</span>
+          </div>
+          <div id="sumRowScope24" class="summary-row">
+            <span class="summary-k">CinemaScope 24p</span>
+            <span id="sumScope24" class="summary-v">CS6K (5952&times;2432) &middot; 23.98p &middot; 200M</span>
+          </div>
+          <div id="sumRowSlowMotion" class="summary-row">
+            <span class="summary-k">Slow motion</span>
+            <span class="summary-v">10&#8209;bit 1080p at 120 fps</span>
+          </div>
+          <div id="sumRowScope48" class="summary-row hidden">
+            <span class="summary-k">CinemaScope 48p</span>
+            <span id="sumScope48" class="summary-v">3840&times;1600 &middot; 47.95p &middot; 200M (replaces 4K 60p)</span>
+          </div>
+          <div id="sumRowHdmi" class="summary-row hidden">
+            <span class="summary-k">HDMI output</span>
+            <span class="summary-v">1080p while shooting</span>
+          </div>
+        </div>
+
+        <p id="cameraBadgeNote" class="summary-note">The small badges may still show the old settings. In Menu &rarr; Video &rarr; Rec Quality, read the line below the badge for your actual settings.</p>
+
+        <!-- Temporary Action -->
+        <div id="panelTemp">
+          <p class="reassure">Nothing is saved to your camera. Take the battery out anytime to go back to normal.</p>
+          <div class="actions">
+            <button id="btnUnlockRam" class="btn-primary" type="button">Unlock camera</button>
+          </div>
+          <div id="readyRamProgWrap" class="prog hidden"><div id="readyRamProgBar" class="prog-bar"></div></div>
+          <p id="readyRamNote" class="hint-msg hidden"></p>
+        </div>
+
+        <!-- Always On Save Section -->
+        <div id="panelPersistent" class="save-box hidden">
+          <p>Use a battery above 50%. Keep USB&#8209;C plugged in until the save is done. Losing power during the save can stop the camera from turning on.</p>
+          <label class="ack-row" for="ackInstallFlash">
+            <input id="ackInstallFlash" type="checkbox">
+            <span>I understand the risk</span>
+          </label>
+          <div class="actions">
+            <button id="btnInstallFlash" class="btn-signal" type="button" disabled>Save to camera</button>
+          </div>
+          <div id="readyProgWrap" class="prog hidden"><div id="readyProgBar" class="prog-bar"></div></div>
+          <p id="readyPermNote" class="hint-msg hidden"></p>
         </div>
       </div>
     </section>
 
-    <!-- Collapsible technical log -->
-    <div id="logBar" class="log-bar hidden">
-      <button id="btnLogToggle" class="log-toggle" type="button">
-        <span id="logBarTitle" class="log-toggle-title">Technical log</span>
-        <span id="logBarCaret" class="log-toggle-caret">Show &#9662;</span>
-      </button>
-      <pre id="logBox" class="log-box hidden">ready</pre>
-    </div>
+    <!-- 03 · OPEN MENU ON CAMERA (Original) -->
+    <section id="viewCommit" class="stage-card hidden screen-anim center">
+      <div class="reticle-wrap"><div class="pulse-ring"></div></div>
+      <p id="commitKicker" class="kicker">Step 1 of 2</p>
+      <h2 class="headline">Open Menu &rarr; Video &rarr; Rec&nbsp;Quality</h2>
+      <p id="commitLead" class="lead">Opening that list finishes the save &mdash; you don&rsquo;t need to pick anything yet. Keep USB&#8209;C plugged in, then click below.</p>
+      <div class="actions center">
+        <button id="btnVerify" class="btn-primary" type="button">I opened the menu &mdash; Finish</button>
+        <button id="btnCancelCommit" class="btn-secondary" type="button">Cancel and undo</button>
+      </div>
+      <div id="commitProgWrap" class="prog hidden"><div id="commitProgBar" class="prog-bar"></div></div>
+      <p id="commitHint" class="hint-msg hidden"></p>
+    </section>
+
+    <!-- 04 · DONE (Temporary — Original) -->
+    <section id="viewRamArmed" class="stage-card hidden screen-anim center">
+      <div class="reticle-wrap">
+        <svg width="96" height="64" viewBox="0 0 96 64" aria-hidden="true">
+          <rect x="1" y="1" width="94" height="62" fill="none" stroke="#C1C1C1" stroke-width="1.5"/>
+          <circle cx="48" cy="32" r="5.5" fill="#B8212F"/>
+        </svg>
+      </div>
+      <h2 class="headline">You&rsquo;re all set!</h2>
+      <p class="lead bright">Safe to unplug your USB&#8209;C cable.</p>
+      <p class="reassure">Taking the battery out returns your camera to normal.</p>
+      <div class="actions center">
+        <button id="btnRestoreRam" class="btn-secondary" type="button">Remove Temporary unlock</button>
+        <button id="btnSwitchToPersistent" class="btn-subtle" type="button">Switch to Always On&hellip;</button>
+        <button id="btnDoneStartOverRam" class="btn-primary hidden" type="button">Connect another camera</button>
+      </div>
+      <p id="ramArmedNote" class="hint-msg hidden"></p>
+    </section>
+
+    <!-- 05 · DONE (Always On — Original) -->
+    <section id="viewPersistentArmed" class="stage-card hidden screen-anim center">
+      <div class="reticle-wrap">
+        <svg width="96" height="64" viewBox="0 0 96 64" aria-hidden="true">
+          <rect x="1" y="1" width="94" height="62" fill="none" stroke="#C1C1C1" stroke-width="1.5"/>
+          <circle cx="48" cy="32" r="5.5" fill="#B8212F"/>
+        </svg>
+      </div>
+      <h2 id="armedHeadline" class="headline">Saved &mdash; 2 quick steps left</h2>
+      <p id="armedSub" class="lead bright">Your setup now stays on the camera across battery swaps.</p>
+
+      <div class="list-card">
+        <p class="list-card-title">Finish setup on your camera:</p>
+        <ol id="permCameraGuide"></ol>
+      </div>
+
+      <div class="risk-box">
+        <p class="risk-title">Return camera to factory stock</p>
+        <p class="risk-copy">Keep your battery above 50% and keep USB&#8209;C plugged in until finished.</p>
+        <label class="ack-row" for="ackUninstallFlash">
+          <input id="ackUninstallFlash" type="checkbox">
+          <span>I understand &mdash; return to factory stock</span>
+        </label>
+        <div class="actions" style="margin-top:16px;">
+          <button id="btnUninstallFlash" class="btn-secondary" type="button" disabled>Remove Always On unlock</button>
+          <button id="btnChangePermOptions" class="btn-subtle" type="button">Change my setup&hellip;</button>
+        </div>
+        <div id="armedProgWrap" class="prog hidden"><div id="armedProgBar" class="prog-bar"></div></div>
+        <p id="armedNote" class="hint-msg hidden"></p>
+      </div>
+    </section>
+
+    <!-- 06 · UNINSTALLED -->
+    <section id="viewUninstalled" class="stage-card hidden screen-anim center">
+      <div class="reticle-wrap">
+        <svg width="96" height="64" viewBox="0 0 96 64" aria-hidden="true">
+          <rect x="1" y="1" width="94" height="62" fill="none" stroke="#C1C1C1" stroke-width="1.5"/>
+          <circle cx="48" cy="32" r="5.5" fill="#989898"/>
+        </svg>
+      </div>
+      <h2 class="headline">Back to factory stock</h2>
+      <p class="lead bright">Your camera is back to normal.</p>
+      <p class="reassure">Unplug USB&#8209;C and take the battery out for 5&nbsp;seconds, then turn the camera back on.</p>
+      <div class="actions center">
+        <button id="btnDoneStartOverUninstall" class="btn-primary" type="button">Connect another camera</button>
+      </div>
+    </section>
+
+    <!-- 07 · RECOVERY -->
+    <section id="viewRecovery" class="stage-card hidden screen-anim center">
+      <div class="reticle-wrap"><div class="pulse-ring"></div></div>
+      <h2 id="recoveryHeadline" class="headline">Check your camera</h2>
+      <p id="recoveryLead" class="lead">Keep the battery in until the camera finishes what it was doing, then click below to check its status.</p>
+      <div class="actions center">
+        <button id="btnRecoveryReconnect" class="btn-primary" type="button">Recheck camera</button>
+      </div>
+    </section>
   </main>
 
+  <div id="logBar" class="log-wrap hidden">
+    <details class="log-details">
+      <summary>Details</summary>
+      <pre id="logBox" class="log-box">ready</pre>
+    </details>
+  </div>
+
   <footer class="app-footer">Unofficial tool, not affiliated with Panasonic.</footer>
-</div>
 
 <script>
 (() => {
   const VID = 0x04DA, PID = 0x2370;
   const SRC_RAM = 0x870F0000, RB_RAM = 0x870F2000;
+  const DIRTY_MARKER_ADDR = 0x870F1000, DIRTY_MARKER_VAL = 0x53354449;
   const PB2_RAM_BASE = 0x876E7000, PB2_SIZE = 0x20000;
+  const V21_IMG_SIZE = 0x1000;
+  const V21_OFF_HOOK_WIN = 0x01F0;
+  const V21_OFF_U32 = 0x0200, MAX_U32_ENTRIES = 113;
+  const V21_OFF_U16 = 0x0750, MAX_U16_ENTRIES = 131;
+  const V21_OFF_COPY = 0x0B70, COPY_BLOB_LEN = 0x0430;
+  const COPY_DST_UNCACHED = 0x870DD200;
+  const HOOKS_OFF_IN_BLOB = 0x0310, HOOKS_MAX_LEN = 0x0120, HOOKS_CACHED_BASE = 0x070DD510;
+  const V21_OFF_META = 0x0FC0, V21_OFF_DIGEST = 0x0FD0, V21_OFF_TELEM = 0x0FE0;
+  const V21_MAGIC = 0x31323553, V21_SCHEMA = 2;
+  const RAM_MAGIC = 1380011314, RAM_CMD_U32_OFF = 16, RAM_CMD_U16_OFF = 1024;
+  const RAM_CMD_COPY_OFF = 2176, RAM_CMD_TOTAL_LEN = 3248;
   const STOCK_PB2_SHA256 = '76a627dc813626668f242f3da0001e9c7df6cb6983a68093951b42d4b8a81284';
+  const STOCK_HOOK_SHA256 = '5063cc1595c737725b3748669af77d350189a201042fb400115da9b67d95d21b';
   const BLOCK_BYTES = 1024, BLOCK_FRAME = 1030;
   const LOADER_ADDR = 0x870DD000, STATUS_ADDR = 0x870DD100;
-  const HOOK_ADDR = 0x866930EA;
+  const HOOK_ADDR = 0x866930EA, REC_FLAGS_ADDR = 0x08AF70D8;
   const HOOK_STOCK = [0xF021, 0xFBF6], HOOK_PATCH = [0xF249, 0xDF89];
 
-  // Volatile RAM-only tables & patches (identical to public v1.5/v1.6)
-  const NEW_NTSC_UI = 0x870DD200;
-  const NEW_PAL_UI  = 0x870DD360;
-  const NEW_NTSC_WL = 0x870DD440;
-  const NEW_PAL_WL  = 0x870DD4C0;
-  const LIVE_UI_BASE = 0x08A6836C;
+  const NEW_NTSC_UI = 0x870DD200, NEW_PAL_UI = 0x870DD360;
+  const NEW_NTSC_WL = 0x870DD440, NEW_PAL_WL = 0x870DD4C0, NEW_PAL_WL_PAL25 = 0x870DD4BC;
 
-  const NTSC_UI_STK = [
-    0x0092, 0x8092, 0x0094, 0x8094, 0x0095, 0x8095, 0x0096, 0x8096,
-    0x0097, 0x8097, 0x009B, 0x809B, 0x009F, 0x809F, 0x00A1, 0x80A1,
-    0x00A5, 0x80A5, 0x00A8, 0x80A8, 0x00A7, 0x80A7, 0x00BE, 0x80BE,
-    0x00C0, 0x80C0, 0x00CC, 0x80CC, 0x00CE, 0x80CE, 0x00D1, 0x80D1,
-    0x00D2, 0x80D2
-  ];
-  const NTSC_UI_NEW = [0x00ED, 0x80ED, 0x00F4, 0x80F4, 0x00F1, 0x80F1, ...NTSC_UI_STK];
+  // Project-authored Thumb-16 4 KiB loader code (+0x028..+0x1EF); 8-byte hook window captured live into +0x1F0
+  const V21_LOADER_CODE_B64 = "8LRGTCBoRkmIQgDQaOBNTCBoASgA0XLgACgA0GDgPUw9Tj9IIWhCAYAYSEAENLRC+NMxaIhCANBS4DpMOk4gaAAoFtC0QgDTSuCBBwDQR+ABDkkGSQ4GOQcpANNA4ANoYWiLQgPQomiTQgDQOOAMNOXnLkwuTiBoACgW0LRCANMu4MEHANAr4AEOSQZJDgY5BykA0yTgA4ihiItCA9DiiJNCANAc4Ag05eciSCJJI0oDaAtgBDAEMQQ6+dEZTCBoACgD0KJoAmAMNPjnF0wgaAAoA9DiiAKACDT45wAlAOAXTRlIGUsZaFpoAWBCYBVMASAgYGVgFkuYRxZLmEfwvAAgFUuYRwAoAdEUSxhHFEsYRwC/AHBuh9B/bofAf26HUzUyMQBybodMd26HUHduh2h7bodwe26HANINhzAEAAAAIdW64H9uh+gwaYbwcW6Hd/9ABicAQQbbSGsGFTFpBvEwaQY=";
 
-  const PAL_UI_STK = [
-    0x0093, 0x8093, 0x00FE, 0x80FE, 0x00FF, 0x80FF, 0x009C, 0x809C,
-    0x00A0, 0x80A0, 0x00A2, 0x80A2, 0x00A6, 0x80A6, 0x00BF, 0x80BF,
-    0x00C1, 0x80C1, 0x00CD, 0x80CD, 0x00CF, 0x80CF
-  ];
-  const PAL_UI_NEW = [0x00F3, 0x80F3, ...PAL_UI_STK];
+  // Volatile on-camera cache-coherent RAM apply/restore stub @ 0x070DD000 (zero flash writes)
+  const RAM_STUB_HWS = [46591, 19504, 26656, 10240, 53561, 19759, 26664, 18735, 17032, 53543, 8193, 24608, 62447, 34560, 61511, 1664, 62342, 33024, 26728, 10240, 53510, 61440, 63532, 61440, 63542, 61440, 63549, 57349, 61440, 63546, 61440, 63535, 61440, 63521, 18467, 18724, 32769, 3081, 32833, 19235, 18328, 19235, 18328, 62343, 33024, 8192, 24672, 18459, 24736, 57356, 8193, 24608, 18457, 24672, 18457, 18714, 32769, 3081, 32833, 19225, 18328, 19225, 18328, 59581, 16639, 62935, 39978, 26794, 10752, 53255, 18453, 18710, 26627, 24587, 12292, 12548, 14852, 53753, 18288, 18451, 26625, 10496, 53251, 26690, 24586, 12296, 59384, 18288, 18447, 26625, 10496, 53251, 34946, 32778, 12296, 59384, 18288, 48896, 53504, 34573, 0, 34575, 19762, 21057, 8449, 47829, 12522, 34409, 61473, 64502, 65399, 1600, 39, 1601, 2176, 34575, 53760, 34573, 16, 34575, 1024, 34575];
 
-  const NTSC_WL_NEW = [
-    0x00ED, 0x80ED, 0x00F4, 0x80F4, 0x00F1, 0x80F1,
-    0x0021, 0x8021, 0x0023, 0x8023, 0x0026, 0x8026, 0x001C, 0x801C,
-    0x001F, 0x801F, 0x00F9, 0x80F9, 0x00FB, 0x80FB, 0x00FD, 0x80FD,
-    0x008B, 0x808B, 0x0092, 0x8092, 0x0094, 0x8094, 0x0095, 0x8095,
-    0x0096, 0x8096, 0x0097, 0x8097, 0x009F, 0x809F, 0x00A5, 0x80A5,
-    0x00A7, 0x80A7, 0x009B, 0x809B, 0x00A1, 0x80A1, 0x00A8, 0x80A8,
-    0x00BE, 0x80BE, 0x00C0, 0x80C0, 0x00CC, 0x80CC, 0x00CE, 0x80CE,
-    0x00D1, 0x80D1, 0x00D2, 0x80D2
-  ];
-  const PAL_WL_NEW = [
-    0x00F3, 0x80F3,
-    0x0022, 0x8022, 0x0024, 0x8024, 0x001D, 0x801D, 0x00FA, 0x80FA,
-    0x00FC, 0x80FC, 0x008C, 0x808C, 0x0093, 0x8093, 0x00FF, 0x80FF,
-    0x00FE, 0x80FE, 0x00A0, 0x80A0, 0x00A6, 0x80A6, 0x009C, 0x809C,
-    0x00A2, 0x80A2, 0x00BF, 0x80BF, 0x00C1, 0x80C1, 0x00CD, 0x80CD,
-    0x00CF, 0x80CF
-  ];
-
-  const RAM_PATCHES = [
-    [0x86462C34, 0xD440, 0x5E30, 'ptr_ntsc_wl_lo'],
-    [0x86462C36, 0x870D, 0x06F1, 'ptr_ntsc_wl_hi'],
-    [0x86462C40, 0xD4C0, 0x5E9A, 'ptr_pal_wl_lo'],
-    [0x86462C42, 0x870D, 0x06F1, 'ptr_pal_wl_hi'],
-    [0x866931B8, 0xD200, 0x8B6C, 'ptr_ntsc_ui_lo'],
-    [0x866931BA, 0x870D, 0x08A6, 'ptr_ntsc_ui_hi'],
-    [0x866931D4, 0xD360, 0x8C84, 'ptr_pal_ui_lo'],
-    [0x866931D6, 0x870D, 0x08A6, 'ptr_pal_ui_hi'],
-    [0x868261B6, 0x2000, 0x4628, 'unlimited_all'],
-    [0x866ACC9C, 0xBF00, 0xD1E7, 'hdmi_live_6k_1'],
-    [0x8664425C, 0xBF00, 0xD17B, 'hdmi_live_6k_2'],
-  ];
-
-  // Cinema Mode: 12 verified halfwords (John Druzbik — Raw-Lite V-Log, MC801 FW 2.9)
-  // Format: [addr, unlock_u16, stock_u16, name]
-  // - 11 halfwords zero V-Log sharpening & 2D/RAW NR at slider 0.0 (+0.5..+10.0 stays stock)
-  // - 1 atomic 16-bit halfword (0x86514FBC) bypasses hardware 3D temporal NR globally
-  const CINEMA_PATCHES = [
-    [0x86514FBC, 0xE006, 0xD006, 'yctdnr_hw_bypass'],
-    [0x8652DA84, 0x200B, 0x201D, 'vlog_main_yc_sharp'],
-    [0x867CD284, 0x200B, 0x201E, 'vlog_sec_edge_sharp'],
-    [0x865256B4, 0x2301, 0x4879, 'vlog_nr_55c6_0'],
-    [0x865256B6, 0xE7F9, 0xF24D, 'vlog_nr_55c6_1'],
-    [0x865256B8, 0xBF00, 0x433C, 'vlog_nr_55c6_2'],
-    [0x867C936A, 0x2001, 0x488B, 'vlog_nr_9332_0'],
-    [0x867C936C, 0xE0B5, 0xF64D, 'vlog_nr_9332_1'],
-    [0x867C936E, 0xBF00, 0x734E, 'vlog_nr_9332_2'],
-    [0x86524AA8, 0x2001, 0x4891, 'vlog_nr_4572_0'],
-    [0x86524AAA, 0xE006, 0xF64E, 'vlog_nr_4572_1'],
-    [0x86524AAC, 0xBF00, 0x61F4, 'vlog_nr_4572_2'],
-  ];
-
-  // 47 static MC801 FW 2.9 anchors
-  const SIG_CHECKS = [
-    [0x866B493A, [0x2801], 'rtos_sig1'],
-    [0x866B493E, [0xB2E0], 'rtos_sig2'],
-    [0x866B4952, [0x486B], 'rtos_sig3'],
-    [0x866B4956, [0xBD10], 'rtos_sig4'],
-    [0x868261B4, [0x460D], 'cap_prev'],
-    [0x868261B6, [0x4628, 0x2000], 'cap_ret'],
-    [0x868261B8, [0xE8BD], 'cap_pop'],
-    [0x866ACC9C, [0xD1E7, 0xBF00], 'hdmi_6k_rec1'],
-    [0x8664425C, [0xD17B, 0xBF00], 'hdmi_6k_rec2'],
-    [0x86462C34, [0x5E30, 0xD440], 'ptr_ntsc_wl_lo'],
-    [0x86462C36, [0x06F1, 0x870D], 'ptr_ntsc_wl_hi'],
-    [0x86462C40, [0x5E9A, 0xD4C0], 'ptr_pal_wl_lo'],
-    [0x86462C42, [0x06F1, 0x870D], 'ptr_pal_wl_hi'],
-    [0x866931B8, [0x8B6C, 0xD200], 'ptr_ntsc_ui_lo'],
-    [0x866931BA, [0x08A6, 0x870D], 'ptr_ntsc_ui_hi'],
-    [0x866931D4, [0x8C84, 0xD360], 'ptr_pal_ui_lo'],
-    [0x866931D6, [0x08A6, 0x870D], 'ptr_pal_ui_hi'],
-    [0x86F15E84, [0x00C0], 'ntsc_wl_anchor'],
-    [0x86F15E98, [0xFFFF], 'ntsc_wl_sentinel'],
-    [0x86F15ED2, [0x00C1], 'pal_wl_anchor'],
-    [0x86F15EDE, [0xFFFF], 'pal_wl_sentinel'],
-    [0x870895E4, [0x00C0], 'ntsc_rom_anchor'],
-    [0x87089634, [0xFFFF], 'ntsc_rom_sentinel'],
-    [0x870896BC, [0x00C1], 'pal_rom_anchor'],
-    [0x870896EC, [0xFFFF], 'pal_rom_sentinel'],
-    [0x86809784, [0xE92D], 'flash_write'],
-    [0x86809992, [0xB570], 'flash_read'],
-    [0x86860964, [0x2801], 'flash_lock'],
-    [0x86860990, [0x2008], 'flash_unlock'],
-    [0x8640FF76, [0xB5F8], 'dcache_clean'],
-    [0x86410026, [0xB508], 'icache_inval'],
-    [0x877C20BE, [0xF241, 0xF640], 'vcl_w_hw0'],
-    [0x877C20C0, [0x7040, 0x4000], 'vcl_w_hw1'],
-    [0x877C20C4, [0xF640], 'vcl_h_hw0'],
-    [0x877C20C6, [0x7080, 0x0000], 'vcl_h_hw1'],
-    [0x8656E0F0, [0xF241, 0xF640], 's3_w_hw0'],
-    [0x8656E0F2, [0x7040, 0x4000], 's3_w_hw1'],
-    [0x8656E0F6, [0xF640], 's3_h_hw0'],
-    [0x8656E0F8, [0x7080, 0x0000], 's3_h_hw1'],
-    [0x866DF88A, [0xF241, 0xF640], 's4_w_hw0'],
-    [0x866DF88C, [0x7140, 0x4100], 's4_w_hw1'],
-    [0x866DF890, [0xF640], 's4_h_hw0'],
-    [0x866DF892, [0x7180, 0x0100], 's4_h_hw1'],
-    [0x86A08AF8, [0x1740, 0x0C00], 'enc_w'],
-    [0x86A08B24, [0x03E9], 'enc_den'],
-    [0x86A10CC0, [0x0002], 'tile1_cores'],
-    [0x86A10E40, [0x0002], 'tile2_cores'],
-  ];
-
-  // Verified 88-byte flash-commit + readback stub @ 0x870DD000
-  const FLASH_STUB = [
+  const FLASH_STUB_4K = [
     0xB57F,0x4C0F,0x6820,0xB9B0,0x2001,0x6020,0xF732,0xD7B3,
     0x480C,0x490D,0x4A0D,0xF72C,0xDBB5,0x6060,0x480A,0x490C,
     0x4A0A,0xF72C,0xDCB6,0x60A0,0xF732,0xD7A5,0x4D09,0x6828,
     0x60E0,0x68E8,0x6120,0xE8BD,0x407F,0xF5D7,0x9C4E,0xBF00,
-    0xD100,0x870D,0x0000,0x070F,0x0000,0x4048,0x0800,0x0000,
+    0xD100,0x870D,0x0000,0x070F,0x0000,0x4048,0x1000,0x0000,
     0x2000,0x070F,0x2000,0x870F
   ];
+  const STUB_ERASE_HWS = Math.max(FLASH_STUB_4K.length, RAM_STUB_HWS.length);
 
-  // Frozen 2048-byte Option B postboot2 v2.0 base image (128 KiB padded SHA-256: bbb37062...)
-  const OPTB_B64 = "TE9BRABwPAsAcDwL6DBpBvAwaQYgcG4HKHBuB//////f+ADwKXBuB/C0JkgmSSdKAWBCYDCkIGgAKAjQA2hhaItCAtCiaJNCKdEMNPPnN6QgaAAoCNADiGFoi0IC0KJok0Ic0Qw08+cZSBpJGkoDaAtgBDAEMQQ6+dEfpCBoACgD0KJoAmAMNPjnKKQgaAAoA9CiaAKADDT45wAlAOAPTQ9MASAgYGVgDkuYRw5LmEfwvAAgDUuYRwAoAdEMSxhHDEsYR+gwaYYAICHw9vuIsQBybocA0g2HEAMAAAAW1brgd26Hd/9ABicAQQbbSGsGFTFpBvEwaQY0LEaGMF7xBkDUDYdALEaGml7xBsDUDYe4MWmGbIumCADSDYfUMWmGhIymCGDTDYcAAAAAtmGChihGAAAAIAAAnMxqhufRAAAAvwAAXEJkhnvRAAAAvwAAAAAAAP/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////tAAEBAAAAAO2AAQEAAAAA9AABAQAAAAD0gAEBAAAAAPEAAQEAAAAA8YABAQAAAACSAAEBAAAAAJKAAQEAAAAAlAABAQAAAACUgAEBAAAAAJUAAQEAAAAAlYABAQAAAACWAAEBAAAAAJaAAQEAAAAAlwABAQAAAACXgAEBAAAAAJsAAQEAAAAAm4ABAQAAAACfAAEBAAAAAJ+AAQEAAAAAoQABAQAAAAChgAEBAAAAAKUAAQEAAAAApYABAQAAAACoAAEBAAAAAKiAAQEAAAAApwABAQAAAACngAEBAAAAAL4AAQEAAAAAvoABAQAAAADAAAEBAAAAAMCAAQEAAAAAzAABAQAAAADMgAEBAAAAAM4AAQEAAAAAzoABAQAAAADRAAEBAAAAANGAAQEAAAAA0gABAQAAAADSgAEBAAAAAP//AAAAAAAA////////////////////////////////8wABAQAAAADzgAEBAAAAAJMAAQEAAAAAk4ABAQAAAAD+AAEBAAAAAP6AAQEAAAAA/wABAQAAAAD/gAEBAAAAAJwAAQEAAAAAnIABAQAAAACgAAEBAAAAAKCAAQEAAAAAogABAQAAAACigAEBAAAAAKYAAQEAAAAApoABAQAAAAC/AAEBAAAAAL+AAQEAAAAAwQABAQAAAADBgAEBAAAAAM0AAQEAAAAAzYABAQAAAADPAAEBAAAAAM+AAQEAAAAA//8AAAAAAAD////////////////////////////////tAO2A9AD0gPEA8YAhACGAIwAjgCYAJoAcAByAHwAfgPkA+YD7APuA/QD9gIsAi4CSAJKAlACUgJUAlYCWAJaAlwCXgJ8An4ClAKWApwCngJsAm4ChAKGAqACogL4AvoDAAMCAzADMgM4AzoDRANGA0gDSgP////////////////MA84AiACKAJAAkgB0AHYD6APqA/AD8gIwAjICTAJOA/wD/gP4A/oCgAKCApgCmgJwAnICiAKKAvwC/gMEAwYDNAM2AzwDPgP//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////AQAAAAAAAAAAAAAAAAAAAP////////////////////8=";
+  const NTSC_UI_STK = [
+    0x0092,0x8092,0x0094,0x8094,0x0095,0x8095,0x0096,0x8096,
+    0x0097,0x8097,0x009B,0x809B,0x009F,0x809F,0x00A1,0x80A1,
+    0x00A5,0x80A5,0x00A8,0x80A8,0x00A7,0x80A7,0x00BE,0x80BE,
+    0x00C0,0x80C0,0x00CC,0x80CC,0x00CE,0x80CE,0x00D1,0x80D1,
+    0x00D2,0x80D2
+  ];
+  const NTSC_UI_NEW = [0x00ED,0x80ED,0x00F4,0x80F4,0x00F1,0x80F1,...NTSC_UI_STK];
+  const PAL_UI_STK = [
+    0x0093,0x8093,0x00FE,0x80FE,0x00FF,0x80FF,0x009C,0x809C,
+    0x00A0,0x80A0,0x00A2,0x80A2,0x00A6,0x80A6,0x00BF,0x80BF,
+    0x00C1,0x80C1,0x00CD,0x80CD,0x00CF,0x80CF
+  ];
+  const PAL_UI_NEW = [0x00F3,0x80F3,...PAL_UI_STK];
+  const PAL_UI_PAL25 = [0x00ED,0x80ED,...PAL_UI_NEW];
+  const NTSC_WL_NEW = [
+    0x00ED,0x80ED,0x00F4,0x80F4,0x00F1,0x80F1,
+    0x0021,0x8021,0x0023,0x8023,0x0026,0x8026,0x001C,0x801C,
+    0x001F,0x801F,0x00F9,0x80F9,0x00FB,0x80FB,0x00FD,0x80FD,
+    0x008B,0x808B,0x0092,0x8092,0x0094,0x8094,0x0095,0x8095,
+    0x0096,0x8096,0x0097,0x8097,0x009F,0x809F,0x00A5,0x80A5,
+    0x00A7,0x80A7,0x009B,0x809B,0x00A1,0x80A1,0x00A8,0x80A8,
+    0x00BE,0x80BE,0x00C0,0x80C0,0x00CC,0x80CC,0x00CE,0x80CE,
+    0x00D1,0x80D1,0x00D2,0x80D2
+  ];
+  const PAL_WL_NEW = [
+    0x00F3,0x80F3,0x0022,0x8022,0x0024,0x8024,0x001D,0x801D,
+    0x00FA,0x80FA,0x00FC,0x80FC,0x008C,0x808C,0x0093,0x8093,
+    0x00FF,0x80FF,0x00FE,0x80FE,0x00A0,0x80A0,0x00A6,0x80A6,
+    0x009C,0x809C,0x00A2,0x80A2,0x00BF,0x80BF,0x00C1,0x80C1,
+    0x00CD,0x80CD,0x00CF,0x80CF
+  ];
+  const PAL_WL_PAL25 = [0x00ED,0x80ED,...PAL_WL_NEW];
+
+  const BASE_U32 = [
+    [0x86462C34, 0x06F15E30, NEW_NTSC_WL], [0x86462C40, 0x06F15E9A, NEW_PAL_WL],
+    [0x866931B8, 0x08A68B6C, NEW_NTSC_UI], [0x866931D4, 0x08A68C84, NEW_PAL_UI],
+  ];
+  const BASE_U16 = [
+    [0x868261B6, 0x4628, 0x2000], [0x866ACC9C, 0xD1E7, 0xBF00], [0x8664425C, 0xD17B, 0xBF00],
+  ];
+  const CINEMA_U16 = [
+    [0x86514FBC, 0xD006, 0xE006], [0x8652DA84, 0x201D, 0x200B], [0x867CD284, 0x201E, 0x200B],
+    [0x865256B4, 0x4879, 0x2301], [0x865256B6, 0xF24D, 0xE7F9], [0x865256B8, 0x433C, 0xBF00],
+    [0x867C936A, 0x488B, 0x2001], [0x867C936C, 0xF64D, 0xE0B5], [0x867C936E, 0x734E, 0xBF00],
+    [0x86524AA8, 0x4891, 0x2001], [0x86524AAA, 0xF64E, 0xE006], [0x86524AAC, 0x61F4, 0xBF00],
+  ];
+  const TRUE24_U16 = [[0x86825ABE, 0x20A9, 0x20AA], [0x86FC02A4, 0x671C, 0x6758], [0x0B3C9954, 0x0000, 0x0001]];
+  const PAL25_U16 = [
+    [0x86825ABE, 0x20A9, 0x20AA], [0x86FC02A4, 0x671C, 0x66E0],
+    [0x8745264C, 0x3535, 0x1A1B], [0x8746F3C4, 0x3535, 0x1349],
+  ];
+  const PAL25_U32 = [
+    [0x86A08A8C, 0x00000008, 0x00000007], [0x86E3DA50, 0x00000008, 0x00000001],
+    [0x86E3DA54, 0x0000000A, 0x00000005], [0x08AA65A4, 0x00000000, 0x00000002],
+    [0x87452BFC, 0x00003535, 0x00002F99], [0x874538E4, 0x00003535, 0x00001780],
+    [0x87453FD4, 0x00003535, 0x00001349],
+  ];
+  const HDMI1080_U16 = [[0x866BF65E, 0xD109, 0xE02C]];
+  const FHD120_U16 = [
+    [0x86825A10, 0x20E9, 0x20DA],
+    [0x874524FA, 0x1A3E, 0x1A3D],
+    [0x874524FC, 0x1A3E, 0x1A3D],
+    [0x87452AAA, 0x2FBB, 0x2FBA],
+    [0x87452AAC, 0x2FBB, 0x2FBA],
+  ];
+
+  const OG_RES = {
+    '6k':[5952,3968,3072,2880], '46k':[4608,3072,2304,2304], '42k':[4224,2816,2176,2048],
+    '384k':[3840,2560,1920,1920], '288k':[2880,1920,1536,1344],
+  };
+  const SCOPE24_RES = {
+    '6k_scope':[5952,2432,3072,2880,93,38,'CS6K'],
+    '4k_scope':[4096,1664,2048,2048,32,13,'CS4K'],
+    'uhd_scope':[3840,1536,1920,1920,5,2,'CS4K'],
+    '288k_scope':[2880,1152,1408,1472,5,2,'CS3K'],
+  };
+  const HEVC_BITRATES = {
+    '200m':[200000000,200000000,192000000], '150m':[150000000,150000000,144000000],
+    '100m':[100000000,100000000,96000000],  '72m':[72000000,72000000,69120000],
+  };
+
+  const T4_STR_6K_ADDR = 0x874DBE96, T4_STR_6K_STOCK = '5952x3968(3:2),23.98p';
+  const T4_STR_59K_ADDR = 0x874DBF1C, T4_STR_59K_STOCK = '5888x3312(16:9),23.98p';
+  const T4_STR_4K60_ADDR = 0x874DBD54, T4_STR_4K60_STOCK = '3840x2160(16:9),59.94p';
+
+  const DESC24_BASE = 0x86A08A64, DESC2398_BASE = 0x86A08AD8;
+  const TILE1_BASE = 0x86A10BD4, TILE2_BASE = 0x86A10D54;
+  const DESC59K_2398_BASE = 0x86A08D90, DESC59K_2400_BASE = 0x86A08D1C;
+  const TILE59K_2398_BASE = 0x86A11654, TILE59K_2400_BASE = 0x86A114D4;
+  const DESC4K_4795_BASE = 0x86A09130, TILE4K_4795_BASE = 0x86A12254;
+  const DESC4K_4800_BASE = 0x86A090BC, TILE4K_4800_BASE = 0x86A120D4;
+
+  // Full 50 static MC801 FW 2.9 anchors (parity with v2.0)
+  const SIG_CHECKS = [
+    [0x8647F5DC,[0x434D],'model_mc801_0'], [0x8647F5DE,[0x3038],'model_mc801_1'], [0x8647F5E0,[0x0031],'model_mc801_2'],
+    [0x866B493A,[0x2801],'rtos_sig1'], [0x866B493E,[0xB2E0],'rtos_sig2'], [0x866B4952,[0x486B],'rtos_sig3'], [0x866B4956,[0xBD10],'rtos_sig4'],
+    [0x868261B4,[0x460D],'cap_prev'], [0x868261B6,[0x4628,0x2000],'cap_ret'], [0x868261B8,[0xE8BD],'cap_pop'],
+    [0x866ACC9C,[0xD1E7,0xBF00],'hdmi_6k_rec1'], [0x8664425C,[0xD17B,0xBF00],'hdmi_6k_rec2'],
+    [0x86462C34,[0x5E30,0xD440],'ptr_ntsc_wl_lo'], [0x86462C36,[0x06F1,0x870D],'ptr_ntsc_wl_hi'],
+    [0x86462C40,[0x5E9A,0xD4C0,0xD4BC],'ptr_pal_wl_lo'], [0x86462C42,[0x06F1,0x870D],'ptr_pal_wl_hi'],
+    [0x866931B8,[0x8B6C,0xD200],'ptr_ntsc_ui_lo'], [0x866931BA,[0x08A6,0x870D],'ptr_ntsc_ui_hi'],
+    [0x866931D4,[0x8C84,0xD360],'ptr_pal_ui_lo'], [0x866931D6,[0x08A6,0x870D],'ptr_pal_ui_hi'],
+    [0x86F15E84,[0x00C0],'ntsc_wl_anchor'], [0x86F15E98,[0xFFFF],'ntsc_wl_sentinel'],
+    [0x86F15ED2,[0x00C1],'pal_wl_anchor'], [0x86F15EDE,[0xFFFF],'pal_wl_sentinel'],
+    [0x870895E4,[0x00C0],'ntsc_rom_anchor'], [0x87089634,[0xFFFF],'ntsc_rom_sentinel'],
+    [0x870896BC,[0x00C1],'pal_rom_anchor'], [0x870896EC,[0xFFFF],'pal_rom_sentinel'],
+    [0x86809784,[0xE92D],'flash_write'], [0x86809992,[0xB570],'flash_read'],
+    [0x86860964,[0x2801],'flash_lock'], [0x86860990,[0x2008],'flash_unlock'],
+    [0x8640FF76,[0xB5F8],'dcache_clean'], [0x86410026,[0xB508],'icache_inval'],
+    [0x877C20BE,[0xF241,0xF640],'vcl_w_hw0'], [0x877C20C0,[0x7040,0x2000,0x0080,0x7000,0x4000,0x3040],'vcl_w_hw1'],
+    [0x877C20C4,[0xF640,0xF240],'vcl_h_hw0'], [0x877C20C6,[0x7080,0x4000,0x3000,0x2000,0x0000],'vcl_h_hw1'],
+    [0x8656E0F0,[0xF241,0xF640],'s3_w_hw0'], [0x8656E0F2,[0x7040,0x2000,0x0080,0x7000,0x4000,0x3040],'s3_w_hw1'],
+    [0x8656E0F6,[0xF640,0xF240],'s3_h_hw0'], [0x8656E0F8,[0x7080,0x4000,0x3000,0x2000,0x0000],'s3_h_hw1'],
+    [0x866DF88A,[0xF241,0xF640],'s4_w_hw0'], [0x866DF88C,[0x7140,0x2100,0x0180,0x7100,0x4100,0x3140],'s4_w_hw1'],
+    [0x866DF890,[0xF640,0xF240],'s4_h_hw0'], [0x866DF892,[0x7180,0x4100,0x3100,0x2100,0x0100],'s4_h_hw1'],
+    [0x86A08AF8,[0x1740,0x1200,0x1080,0x0F00,0x0C00,0x0B40],'enc_w'], [0x86A08B24,[0x03E9],'enc_den'],
+    [0x86A10CC0,[0x0002],'tile1_cores'], [0x86A10E40,[0x0002],'tile2_cores'],
+  ];
+
+  const OG_SPECS = {
+    '6k':   { label: '6K',    dim: '5952×3968', mult: '1.0×', dotS: '18px', dotR: '1.1px', op: '0.32' },
+    '46k':  { label: '4.6K',  dim: '4608×3072', mult: '1.7×', dotS: '14px', dotR: '1.3px', op: '0.48' },
+    '42k':  { label: '4.2K',  dim: '4224×2816', mult: '2.0×', dotS: '11px', dotR: '1.4px', op: '0.62' },
+    '384k': { label: '3.84K', dim: '3840×2560', mult: '2.4×', dotS: '9px',  dotR: '1.5px', op: '0.78' },
+    '288k': { label: '2.88K', dim: '2880×1920', mult: '4.3×', dotS: '6px',  dotR: '1.6px', op: '0.96' },
+  };
+  const SC24_SPECS = {
+    '6k_scope':   { label: 'CS6K',     dim: '5952×2432' },
+    '4k_scope':   { label: 'CS4K',     dim: '4096×1664' },
+    'uhd_scope':  { label: 'UHD Wide', dim: '3840×1536' },
+    '288k_scope': { label: 'CS3K',     dim: '2880×1152' },
+  };
 
   function decodeB64(s) {
     const bin = atob(s), out = new Uint8Array(bin.length);
     for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
     return out;
   }
-  function buildPostboot2Image(includeCinema) {
-    const img = decodeB64(OPTB_B64);
-    if (!includeCinema) return img;
-    const dv = new DataView(img.buffer);
-    if (dv.getUint32(0x150, true) !== 0) throw new Error('unexpected postboot2 table terminator');
-    let off = 0x150;
-    for (const [addr, unl, stk] of CINEMA_PATCHES) {
-      dv.setUint32(off, addr >>> 0, true);
-      dv.setUint32(off + 4, stk >>> 0, true);
-      dv.setUint32(off + 8, unl >>> 0, true);
-      off += 12;
+  function encodeMovw(rd, imm16) {
+    const imm4 = (imm16 >>> 12) & 0xF, i = (imm16 >>> 11) & 1;
+    const imm3 = (imm16 >>> 8) & 0x7, imm8 = imm16 & 0xFF;
+    return [0xF240 | (i << 10) | imm4, (imm3 << 12) | (rd << 8) | imm8];
+  }
+  function encodeBw(pcAddr, targetAddr) {
+    const imm = targetAddr - (pcAddr + 4);
+    if (imm < -16777216 || imm > 16777214 || (imm & 1) !== 0) throw new Error('B.W out of range');
+    const s = (imm >> 24) & 1;
+    const i1 = (imm >> 23) & 1;
+    const i2 = (imm >> 22) & 1;
+    const j1 = (~(i1 ^ s)) & 1;
+    const j2 = (~(i2 ^ s)) & 1;
+    const imm10 = (imm >> 12) & 0x3FF;
+    const imm11 = (imm >> 1) & 0x7FF;
+    return [0xF000 | (s << 10) | imm10, 0x9000 | (j1 << 13) | (1 << 12) | (j2 << 11) | imm11];
+  }
+  function encBcond(pc, target, cond) {
+    const off = target - (pc + 4);
+    if (off < -256 || off > 254 || (off & 1) !== 0) throw new Error('bcond range ' + off);
+    return 0xD000 | (cond << 8) | ((off >> 1) & 0xFF);
+  }
+  function encB(pc, target) {
+    const off = target - (pc + 4);
+    if (off < -2048 || off > 2046 || (off & 1) !== 0) throw new Error('b range ' + off);
+    return 0xE000 | ((off >> 1) & 0x7FF);
+  }
+  function encLdrPc(pc, target, rt) {
+    const base = (pc + 4) & ~3;
+    const off = target - base;
+    if (off < 0 || off > 1020 || (off & 3) !== 0) throw new Error('ldr_pc range ' + off);
+    return 0x4800 | (rt << 8) | (off >> 2);
+  }
+
+  function buildRuntimeHooks(scope24En, scope24Aspect, scope48En, scope48Aspect) {
+    const base = HOOKS_CACHED_BASE;
+    const labels = {};
+    let hws = [];
+    for (let pass = 0; pass < 2; pass++) {
+      hws = [];
+      const cur = () => base + hws.length * 2;
+      const mark = n => { labels[n] = cur(); };
+      const lbl = n => (n in labels) ? labels[n] : ((cur() + 8) & ~3);
+      const e16 = v => hws.push(v & 0xFFFF);
+      const e32 = (hw0, hw1) => hws.push(hw0 & 0xFFFF, hw1 & 0xFFFF);
+      const eu32 = v => hws.push(v & 0xFFFF, (v >>> 16) & 0xFFFF);
+
+      mark('hook_lut');
+      e16(encLdrPc(cur(), lbl('c_lut'), 1));
+      e32(0xF851, 0x0020);
+      e16(encLdrPc(cur(), lbl('c_qid'), 2));
+      e16(0x8812);
+      e16(0x0452);
+      e16(0x0C52);
+      if (scope24En) {
+        e16(0x2AF1);
+        e16(encBcond(cur(), lbl('lut_chk48'), 1));
+        e16(0x2801);
+        e16(encBcond(cur(), lbl('lut_ret'), 1));
+        e16(0x200B);
+        e16(0x4770);
+      }
+      mark('lut_chk48');
+      if (scope48En) {
+        e16(0x2A9B);
+        e16(encBcond(cur(), lbl('lut_ret'), 1));
+        e16(0x280D);
+        e16(encBcond(cur(), lbl('lut_ret'), 1));
+        e16(0x200B);
+      }
+      mark('lut_ret');
+      e16(0x4770);
+
+      mark('hook_lv');
+      e16(0xB40C);
+      e16(encLdrPc(cur(), lbl('c_uist'), 2));
+      e16(0x8812);
+      e16(encLdrPc(cur(), lbl('c_1001'), 3));
+      e16(0x429A);
+      e16(encBcond(cur(), lbl('lv_done'), 1));
+      e16(encLdrPc(cur(), lbl('c_qid'), 2));
+      e16(0x8812);
+      e16(0x0452);
+      e16(0x0C52);
+      if (scope24En && scope24Aspect) {
+        e16(0x2AF1);
+        e16(encBcond(cur(), lbl('lv_chk48'), 1));
+        e16(encLdrPc(cur(), lbl('c_asp24'), 1));
+        e16(encB(cur(), lbl('lv_done')));
+      }
+      mark('lv_chk48');
+      if (scope48En && scope48Aspect) {
+        e16(0x2A9B);
+        e16(encBcond(cur(), lbl('lv_done'), 1));
+        e16(encLdrPc(cur(), lbl('c_asp48'), 1));
+      }
+      mark('lv_done');
+      e16(0xBC0C);
+      e32(0xE92D, 0x41F0);
+      e32(...encodeBw(cur(), 0x0679FA9E));
+
+      if (scope48En) {
+        const emitCondMovw = (name, rd, stockVal, scopeVal, resumeAddr) => {
+          mark(name);
+          e16(0xB403);
+          e32(0xF3EF, 0x8100);
+          e16(encLdrPc(cur(), lbl('c_qid'), 0));
+          e16(0x8800);
+          e16(0x0440);
+          e16(0x0C40);
+          e16(0x289B);
+          e16(encBcond(cur(), lbl(name + '_stk'), 1));
+          e32(...encodeMovw(rd, scopeVal));
+          e16(encB(cur(), lbl(name + '_end')));
+          mark(name + '_stk');
+          e32(...encodeMovw(rd, stockVal));
+          mark(name + '_end');
+          e32(0xF381, 0x8800);
+          e16(0xBC03);
+          e32(...encodeBw(cur(), resumeAddr));
+        };
+        emitCondMovw('hook_s3_h',  7,  2160, 1600, 0x0656E02A);
+        emitCondMovw('hook_s4_h',  10, 2160, 1600, 0x066DF86A);
+        emitCondMovw('hook_sel_h', 11, 2160, 1600, 0x06794EB8);
+        emitCondMovw('hook_vcl_h', 2,  1080,  800, 0x077C1824);
+      }
+
+      if (cur() & 3) e16(0xBF00);
+      mark('c_lut');  eu32(0x06FB0820);
+      mark('c_qid');  eu32(0x08CC553A);
+      mark('c_uist'); eu32(0x08A9288C);
+      mark('c_1001'); eu32(0x00001001);
+      if (scope24En && scope24Aspect) { mark('c_asp24'); eu32(scope24Aspect); }
+      if (scope48En && scope48Aspect) { mark('c_asp48'); eu32(scope48Aspect); }
     }
-    dv.setUint32(off, 0, true); // NULL terminator at +0x1E0
+    const rawLen = hws.length * 2;
+    if (rawLen > HOOKS_MAX_LEN) throw new Error('Runtime hooks too large: ' + rawLen);
+    const out = new Uint8Array(HOOKS_MAX_LEN);
+    out.fill(0xFF);
+    const dv = new DataView(out.buffer);
+    for (let i = 0; i < hws.length; i++) dv.setUint16(i * 2, hws[i], true);
+    return { hooksBlob: out, labels };
+  }
+
+  function buildCopyBlob(pal25, hooksBlob = null) {
+    const cb = new Uint8Array(COPY_BLOB_LEN); cb.fill(0xFF);
+    const dv = new DataView(cb.buffer);
+    let off = 0x000;
+    for (const q of NTSC_UI_NEW) { dv.setUint16(off, q, true); dv.setUint16(off+2, 0x0101, true); dv.setUint32(off+4, 0, true); off += 8; }
+    dv.setUint16(off, 0xFFFF, true); dv.setUint16(off+2, 0, true); dv.setUint32(off+4, 0, true);
+    const palUi = pal25 ? PAL_UI_PAL25 : PAL_UI_NEW;
+    off = 0x160;
+    for (const q of palUi) { dv.setUint16(off, q, true); dv.setUint16(off+2, 0x0101, true); dv.setUint32(off+4, 0, true); off += 8; }
+    dv.setUint16(off, 0xFFFF, true); dv.setUint16(off+2, 0, true); dv.setUint32(off+4, 0, true);
+    off = 0x240;
+    for (const q of NTSC_WL_NEW) { dv.setUint16(off, q, true); off += 2; }
+    dv.setUint16(off, 0xFFFF, true);
+    const palWl = pal25 ? PAL_WL_PAL25 : PAL_WL_NEW;
+    off = pal25 ? 0x2BC : 0x2C0;
+    for (const q of palWl) { dv.setUint16(off, q, true); off += 2; }
+    dv.setUint16(off, 0xFFFF, true);
+    if (hooksBlob) {
+      if (hooksBlob.length !== HOOKS_MAX_LEN) throw new Error('Invalid hooksBlob length');
+      cb.set(hooksBlob, HOOKS_OFF_IN_BLOB);
+    }
+    return cb;
+  }
+
+  function buildRamCommandBuffer(direction, u32List, u16List, copyBytes) {
+    const buf = new Uint8Array(RAM_CMD_TOTAL_LEN);
+    const dv = new DataView(buf.buffer);
+    dv.setUint32(0, RAM_MAGIC, true);
+    dv.setUint32(4, direction ? 1 : 0, true);
+    dv.setUint32(8, copyBytes ? copyBytes.length : 0, true);
+    dv.setUint32(12, 0, true);
+    let off = RAM_CMD_U32_OFF;
+    for (const [a, v] of u32List) {
+      dv.setUint32(off, a >>> 0, true);
+      dv.setUint32(off + 4, v >>> 0, true);
+      off += 8;
+    }
+    dv.setUint32(off, 0, true);
+    off = RAM_CMD_U16_OFF;
+    for (const [a, v] of u16List) {
+      dv.setUint32(off, a >>> 0, true);
+      dv.setUint16(off + 4, v & 0xFFFF, true);
+      dv.setUint16(off + 6, 0, true);
+      off += 8;
+    }
+    dv.setUint32(off, 0, true);
+    if (copyBytes) buf.set(copyBytes, RAM_CMD_COPY_OFF);
+    return buf;
+  }
+
+  function utf16DiffU16(addr, stockStr, newStr) {
+    if (newStr.length > stockStr.length) throw new Error('T4 label too long: ' + newStr);
+    const out = [];
+    for (let i = 0; i <= newStr.length; i++) {
+      const sv = (i < stockStr.length) ? stockStr.charCodeAt(i) : 0;
+      const nv = (i < newStr.length) ? newStr.charCodeAt(i) : 0;
+      if (sv !== nv) out.push([addr + i * 2, sv, nv]);
+    }
+    return out;
+  }
+  function formatOgT4Label(resKey, bitrate, fps) {
+    const [fw, fh] = OG_RES[resKey];
+    return bitrate !== '200m' ? `${fw}x${fh},${bitrate.toUpperCase()},${fps}` : `${fw}x${fh}(3:2),${fps}`;
+  }
+  function formatScope24T4Label(mode, resKey, bitrate) {
+    const [fw, fh, , , , , tag] = SCOPE24_RES[resKey];
+    const fps = mode === 'scope_2400' ? '24.00p' : '23.98p';
+    return bitrate !== '200m' ? `${fw}x${fh},${bitrate.toUpperCase()},${fps}` : `${fw}x${fh}(${tag}),${fps}`;
+  }
+  function formatScope48T4Label(bitrate, exact) {
+    const fps = exact ? '48.00p' : '47.95p';
+    return bitrate !== '200m' ? `3840x1600,${bitrate.toUpperCase()},${fps}` : `3840x1600(CS4K),${fps}`;
+  }
+  function appendBitrate(p32, bases, br) {
+    if (br === '200m') return;
+    const [tgt, mx, avg] = HEVC_BITRATES[br];
+    for (const b of bases) p32.push([b+0x18,200000000,tgt],[b+0x1C,200000000,mx],[b+0x48,192000000,avg]);
+  }
+
+  function collectV21Patches(opts = {}) {
+    const mode = opts.mode || 'standard';
+    const resKey = opts.res_key || '6k';
+    const bitrate = opts.bitrate || '200m';
+    const cinema = !!opts.cinema;
+    const hdmi1080 = !!opts.hdmi1080;
+    const fhd120 = !!opts.fhd120;
+    const scope24 = !!opts.scope24;
+    const scope24Mode = opts.scope24_mode || 'scope_2398';
+    const scope24Res = opts.scope24_res || '6k_scope';
+    const scope24Bitrate = opts.scope24_bitrate || '200m';
+    const scope48 = !!opts.scope48;
+    const scope48Bitrate = opts.scope48_bitrate || '200m';
+    const scope48Exact = !!opts.scope48_exact;
+    const openGateTrue24 = !!opts.open_gate_true24;
+    const lvLetterbox = opts.lv_letterbox !== false;
+    const t4Labels = opts.t4_labels !== false;
+
+    const pal25 = (mode === 'pal_standard' || mode === 'pal_cinema');
+    if (scope48Exact && (!scope48 || pal25)) throw new Error('Exact 48p requires NTSC CinemaScope 48p');
+    if (openGateTrue24 && pal25) throw new Error('PAL Open Gate uses 25p');
+    const true24 = openGateTrue24 || (mode === 'true_cinema');
+    const wantCinema = cinema || (mode === 'cinema' || mode === 'true_cinema' || mode === 'pal_cinema');
+
+    const all32 = BASE_U32.map(([a, s, p]) => [a, s, (pal25 && a === 0x86462C40) ? NEW_PAL_WL_PAL25 : p]);
+    const all16 = BASE_U16.map(e => e.slice());
+    if (wantCinema) for (const e of CINEMA_U16) all16.push(e);
+    if (hdmi1080) for (const e of HDMI1080_U16) all16.push(e);
+    if (fhd120) for (const e of FHD120_U16) all16.push(e);
+
+    // 1. Open Gate
+    if (true24) {
+      for (const e of TRUE24_U16) all16.push(e);
+    } else if (pal25) {
+      for (const e of PAL25_U16) all16.push(e);
+      for (const e of PAL25_U32) all32.push(e);
+    }
+    if (resKey !== '6k') {
+      const [fw, fh, w0, w1] = OG_RES[resKey];
+      const h32 = fh >>> 5, mbs = ((fw >>> 4) * (fh >>> 4)) >>> 1;
+      const f00 = (((w0 >>> 5) << 16) | 2) >>> 0, qh = (fh >>> 5) >>> 2, f44 = ((qh << 16) | qh) >>> 0;
+      const sf00 = (((3072 >>> 5) << 16) | 2) >>> 0, sqh = (3968 >>> 5) >>> 2, sf44 = ((sqh << 16) | sqh) >>> 0;
+      for (const b of (pal25 ? [DESC24_BASE] : [DESC24_BASE, DESC2398_BASE]))
+        all32.push([b+0x20,5952,fw],[b+0x24,3968,fh],[b+0x54,124,h32],[b+0x5C,124,h32],[b+0x60,46128,mbs]);
+      for (const b of [TILE1_BASE, TILE2_BASE])
+        all32.push([b+0x000,sf00,f00],[b+0x044,sf44,f44],[b+0x048,sqh,qh],
+          [b+0x0D8,3072,w0],[b+0x0DC,3968,fh],[b+0x0E0,5952,fw],[b+0x0E4,3968,fh],
+          [b+0x0F8,3072,w0],[b+0x100,2880,w1],[b+0x104,3968,fh],[b+0x108,5952,fw],[b+0x10C,3968,fh],
+          [b+0x160,3072,w0],[b+0x164,3968,fh],[b+0x168,2880,w1],[b+0x16C,3968,fh]);
+      const [sw0r0,sw1r0]=encodeMovw(0,5952),[sh0r0,sh1r0]=encodeMovw(0,3968);
+      const [sw0r1,sw1r1]=encodeMovw(1,5952),[sh0r1,sh1r1]=encodeMovw(1,3968);
+      const [nw0r0,nw1r0]=encodeMovw(0,fw),[nh0r0,nh1r0]=encodeMovw(0,fh);
+      const [nw0r1,nw1r1]=encodeMovw(1,fw),[nh0r1,nh1r1]=encodeMovw(1,fh);
+      all16.push([0x877C20BE,sw0r0,nw0r0],[0x877C20C0,sw1r0,nw1r0],[0x877C20C4,sh0r0,nh0r0],[0x877C20C6,sh1r0,nh1r0],
+        [0x8656E0F0,sw0r0,nw0r0],[0x8656E0F2,sw1r0,nw1r0],[0x8656E0F6,sh0r0,nh0r0],[0x8656E0F8,sh1r0,nh1r0],
+        [0x866DF88A,sw0r1,nw0r1],[0x866DF88C,sw1r1,nw1r1],[0x866DF890,sh0r1,nh0r1],[0x866DF892,sh1r1,nh1r1]);
+    }
+    appendBitrate(all32, pal25 ? [DESC24_BASE] : [DESC24_BASE, DESC2398_BASE], bitrate);
+    if (t4Labels) {
+      const fps = true24 ? '24.00p' : (pal25 ? '25.00p' : '23.98p');
+      for (const e of utf16DiffU16(T4_STR_6K_ADDR, T4_STR_6K_STOCK, formatOgT4Label(resKey, bitrate, fps))) all16.push(e);
+    }
+
+    // 2. CinemaScope 24p
+    let scope24Aspect = 0;
+    if (scope24) {
+      const true24Sc = (scope24Mode === 'scope_2400');
+      const [fw, fh, w0, w1, aspW, aspH] = SCOPE24_RES[scope24Res];
+      const h32 = fh >>> 5, mbs = ((fw >>> 4) * (fh >>> 4)) >>> 1;
+      const f00 = (((w0 >>> 5) << 16) | 2) >>> 0, qh = ((fh + 127) / 128) | 0, f44 = ((qh << 16) | qh) >>> 0;
+      const db = true24Sc ? DESC59K_2400_BASE : DESC59K_2398_BASE;
+      const tb = true24Sc ? TILE59K_2400_BASE : TILE59K_2398_BASE;
+      all32.push(
+        [0x86FB300C,5888,6000],[0x86FB3010,3312,2436],
+        [0x86FBDD98,3240,true24Sc?6750:6825],[0x86FBDDAC,0x06FBD830,0x06FBD5A0],
+        [db+0x20,5888,fw],[db+0x24,3312,fh],[db+0x54,103,h32],[db+0x5C,104,h32],[db+0x60,37904,mbs],
+        [tb+0x000,0x005C0002,f00],[tb+0x044,0x001A001A,f44],[tb+0x048,0x0000001A,qh],
+        [tb+0x0D8,2944,w0],[tb+0x0DC,3312,fh],[tb+0x0E0,5888,fw],[tb+0x0E4,3312,fh],
+        [tb+0x0F8,2944,w0],[tb+0x100,2944,w1],[tb+0x104,3312,fh],[tb+0x108,5888,fw],[tb+0x10C,3312,fh],
+        [tb+0x160,2944,w0],[tb+0x164,3312,fh],[tb+0x168,2944,w1],[tb+0x16C,3312,fh]
+      );
+      if (!true24Sc) all32.push([0x86FBDD94,0x01F401F4,0x01EF01EF]);
+      appendBitrate(all32, [db], scope24Bitrate);
+      const [sw0,sw1]=encodeMovw(0,5888),[sh0,sh1]=encodeMovw(0,3312),[nw0,nw1]=encodeMovw(0,fw),[nh0,nh1]=encodeMovw(0,fh);
+      const [sw0l,sw1l]=encodeMovw(14,5888),[sh0b,sh1b]=encodeMovw(11,3312),[nw0l,nw1l]=encodeMovw(14,fw),[nh0b,nh1b]=encodeMovw(11,fh);
+      all16.push([0x86FC03F0,5000,2398],
+        [0x8656E0E4,sw0,nw0],[0x8656E0E6,sw1,nw1],[0x8656E0EA,sh0,nh0],[0x8656E0EC,sh1,nh1],
+        [0x866DF896,sw0,nw0],[0x866DF898,sw1,nw1],[0x866DF89C,sh0,nh0],[0x866DF89E,sh1,nh1],
+        [0x877C1E9E,sw0l,nw0l],[0x877C1EA0,sw1l,nw1l],[0x877C1EA2,sh0b,nh0b],[0x877C1EA4,sh1b,nh1b]);
+      if (true24Sc) all16.push([0x86825AD0,0x20AD,0x20AE],[0x0B3C9954,0x0000,0x0001]);
+      scope24Aspect = lvLetterbox ? ((((aspH & 0xFFFF) << 16) | (aspW & 0xFFFF)) >>> 0) : 0;
+      if (t4Labels) {
+        for (const e of utf16DiffU16(T4_STR_59K_ADDR, T4_STR_59K_STOCK, formatScope24T4Label(scope24Mode, scope24Res, scope24Bitrate))) all16.push(e);
+      }
+    }
+
+    // 3. CinemaScope 48p
+    let scope48Aspect = 0;
+    if (scope48) {
+      const db = scope48Exact ? DESC4K_4800_BASE : DESC4K_4795_BASE;
+      const tb = scope48Exact ? TILE4K_4800_BASE : TILE4K_4795_BASE;
+      all32.push(
+        [0x870C628C,7,4],[0x08AA58D4,7,4],
+        [0x86FAFD48,0x00000067,0x00000062],[0x86FAFD58,0x08AABEE1,0x08AABE9F],
+        [0x86FAFD98,0x00000097,0x00000092],[0x86FAFDA8,0x08AABFA7,0x08AABF65],
+        [0x86FB2EF4,3984,6000],[0x86FB2EF8,2240,2436],[0x86FB2F2C,3984,6000],[0x86FB2F30,2240,2436],
+        [0x86FB2FD4,3984,6000],[0x86FB2FD8,2240,2436],[0x86FB2FE4,4128,6000],[0x86FB2FE8,2176,2436],
+        [db+0x24,2160,1600],[db+0x54,67,50],[db+0x5C,68,50],[db+0x60,16080,12000],
+        [tb+0x044,0x00110011,0x000D000D],[tb+0x048,0x00000011,0x0000000D],
+        [tb+0x0DC,2160,1600],[tb+0x0E4,2160,1600],[tb+0x104,2160,1600],
+        [tb+0x10C,2160,1600],[tb+0x164,2160,1600],[tb+0x16C,2160,1600]
+      );
+      appendBitrate(all32, [db], scope48Bitrate);
+      all16.push(
+        [0x86825536,0xE1E2,scope48Exact?0xDFE2:0xE0E2],
+        [0x8653D234,0x0020,0x7070],[0x8653D23A,0x0080,0x1084],
+        [0x86794F10,0x7734,0x5730],[0x86794F20,0x7734,0x5730],
+        [0x8649DB08,0x0C12,0x0C62],
+        [0x866B7898,0xB138,0x2199],[0x866B789A,0x2803,0x40C1],
+        [0x866B789C,0xD005,0x07C9],[0x866B789E,0x2807,0xD404],
+        [0x866B78A0,0xD003,0xBF00]
+      );
+      if (scope48Exact) {
+        all16.push([0x86FB0A56,4795,4800],[0x86FB0A96,4795,4800],[0x0B3C99CC,0x0000,0x0001]);
+        all32.push([0x86FBDE0C,0x01EA01EE,0x01EA01F4],[0x86FBDE10,3416,3375],[0x86FBDE24,0x00000000,0x06FBDAC0]);
+      }
+      scope48Aspect = lvLetterbox ? (((5 << 16) | 12) >>> 0) : 0;
+      if (t4Labels) {
+        for (const e of utf16DiffU16(T4_STR_4K60_ADDR, T4_STR_4K60_STOCK, formatScope48T4Label(scope48Bitrate, scope48Exact))) all16.push(e);
+      }
+    }
+
+    // 4. Runtime conditional hooks
+    let hooksBlob = new Uint8Array(HOOKS_MAX_LEN);
+    hooksBlob.fill(0xFF);
+    if (scope24 || scope48) {
+      const built = buildRuntimeHooks(scope24, scope24Aspect, scope48, scope48Aspect);
+      hooksBlob = built.hooksBlob;
+      const hl = built.labels;
+      let [bw0, bw1] = encodeBw(0x0649F870, hl.hook_lut);
+      all16.push([0x8649F870, 0x4916, bw0], [0x8649F872, 0xF851, bw1]);
+      if (scope24Aspect || scope48Aspect) {
+        [bw0, bw1] = encodeBw(0x0679FA9A, hl.hook_lv);
+        all16.push([0x8679FA9A, 0xE92D, bw0], [0x8679FA9C, 0x41F0, bw1]);
+      }
+      if (scope48) {
+        for (const [site, stk0, stk1, lblName] of [
+          [0x8656E026, 0xF640, 0x0770, 'hook_s3_h'],
+          [0x866DF866, 0xF640, 0x0A70, 'hook_s4_h'],
+          [0x86794EB4, 0xF640, 0x0B70, 'hook_sel_h'],
+          [0x877C1820, 0xF240, 0x4238, 'hook_vcl_h'],
+        ]) {
+          [bw0, bw1] = encodeBw((site & 0x7FFFFFFF) >>> 0, hl[lblName]);
+          all16.push([site, stk0, bw0], [site + 2, stk1, bw1]);
+        }
+      }
+    }
+
+    let tag = 0x00210000;
+    if (pal25)       tag |= 0x0001;
+    if (wantCinema)  tag |= 0x0002;
+    if (hdmi1080)    tag |= 0x0004;
+    if (fhd120)      tag |= 0x0008;
+    if (scope24)     tag |= 0x0010;
+    if (scope48)     tag |= 0x0020;
+    if (true24 && !wantCinema) tag |= 0x0040;
+
+    const dedup = arr => {
+      const seen = new Map(), out = [];
+      for (const [a, s, p] of arr) {
+        const k = a >>> 0;
+        if (seen.has(k)) {
+          const [ps, pp] = seen.get(k);
+          if ((ps >>> 0) !== (s >>> 0) || (pp >>> 0) !== (p >>> 0)) throw new Error('Conflicting patch @ 0x' + k.toString(16));
+          continue;
+        }
+        seen.set(k, [s, p]); out.push([k, s >>> 0, p >>> 0]);
+      }
+      return out;
+    };
+    const d32 = dedup(all32), d16 = dedup(all16);
+    if (d32.length > MAX_U32_ENTRIES) throw new Error('u32 table overflow: ' + d32.length);
+    if (d16.length > MAX_U16_ENTRIES) throw new Error('u16 table overflow: ' + d16.length);
+    return { all32: d32, all16: d16, pal25, tag: tag >>> 0, hooksBlob };
+  }
+
+  function computeV21Digest(bytes) {
+    const dv = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+    let h = V21_MAGIC >>> 0;
+    for (let off = 0; off < V21_OFF_DIGEST; off += 4) {
+      const w = dv.getUint32(off, true);
+      h = (((((h << 5) >>> 0) + h) >>> 0) ^ w) >>> 0;
+    }
+    return h >>> 0;
+  }
+
+  function buildPostboot2V21Image(opts, hookWindowBytes = null) {
+    const { all32, all16, pal25, tag, hooksBlob } = collectV21Patches(opts);
+    const img = new Uint8Array(V21_IMG_SIZE); img.fill(0xFF);
+    const dv = new DataView(img.buffer);
+    [0x44414F4C,0x0B3C7000,0x0B3C7000,0x066930E8,0x066930F0,0x076E7020,0x076E7028,0xFFFFFFFF]
+      .forEach((v, i) => dv.setUint32(i * 4, v >>> 0, true));
+    dv.setUint32(0x20, 0xF000F8DF, true);
+    dv.setUint32(0x24, 0x076E7029, true);
+    img.set(decodeB64(V21_LOADER_CODE_B64), 0x28);
+    if (hookWindowBytes && hookWindowBytes.length === 8) img.set(hookWindowBytes, V21_OFF_HOOK_WIN);
+    else img.fill(0x00, V21_OFF_HOOK_WIN, V21_OFF_HOOK_WIN + 8);
+
+    let off = V21_OFF_U32;
+    for (const [a, s, p] of all32) { dv.setUint32(off, a, true); dv.setUint32(off+4, s, true); dv.setUint32(off+8, p, true); off += 12; }
+    dv.setUint32(off, 0, true);
+    off = V21_OFF_U16;
+    for (const [a, s, p] of all16) { dv.setUint32(off, a, true); dv.setUint16(off+4, s & 0xFFFF, true); dv.setUint16(off+6, p & 0xFFFF, true); off += 8; }
+    dv.setUint32(off, 0, true);
+
+    img.set(buildCopyBlob(pal25, hooksBlob), V21_OFF_COPY);
+    dv.setUint32(V21_OFF_META + 0, V21_MAGIC, true);
+    dv.setUint32(V21_OFF_META + 4, V21_SCHEMA, true);
+    dv.setUint32(V21_OFF_META + 8, V21_IMG_SIZE, true);
+    dv.setUint32(V21_OFF_META + 12, tag >>> 0, true);
+    dv.setUint32(V21_OFF_DIGEST, computeV21Digest(img), true);
+    img.fill(0x00, V21_OFF_TELEM, V21_OFF_TELEM + 16);
     return img;
   }
-  function makeStockPb2() {
-    const out = new Uint8Array(2048); out.fill(0xFF);
+
+  function makeStockPb24k() {
+    const out = new Uint8Array(V21_IMG_SIZE); out.fill(0xFF);
     const dv = new DataView(out.buffer);
-    [0x44414F4C, 0x0B3C7000, 0x0B3C7000, 0x0B3C7000, 0x0B3C7000, 0x076E701C, 0x076E701C, 0xFFFFFFFF]
-      .forEach((v, idx) => dv.setUint32(idx * 4, v, true));
+    [0x44414F4C,0x0B3C7000,0x0B3C7000,0x0B3C7000,0x0B3C7000,0x076E701C,0x076E701C,0xFFFFFFFF]
+      .forEach((v, i) => dv.setUint32(i * 4, v >>> 0, true));
     return out;
   }
 
-  // Pure-JS FIPS 180-4 SHA-256
   const SHA256_K = new Uint32Array([
     0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
     0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
@@ -891,676 +1512,1078 @@
     0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2
   ]);
   function sha256Hex(bytes) {
-    const len = bytes.length;
-    const bitLenHi = Math.floor((len * 8) / 0x100000000) >>> 0;
-    const bitLenLo = (len * 8) >>> 0;
-    const paddedLen = ((len + 9 + 63) & ~63);
-    const msg = new Uint8Array(paddedLen);
-    msg.set(bytes);
-    msg[len] = 0x80;
+    const len = bytes.length, bitLenHi = Math.floor((len * 8) / 0x100000000) >>> 0, bitLenLo = (len * 8) >>> 0;
+    const paddedLen = (len + 9 + 63) & ~63, msg = new Uint8Array(paddedLen);
+    msg.set(bytes); msg[len] = 0x80;
     const dv = new DataView(msg.buffer);
-    dv.setUint32(paddedLen - 8, bitLenHi, false);
-    dv.setUint32(paddedLen - 4, bitLenLo, false);
-
-    let h0 = 0x6a09e667, h1 = 0xbb67ae85, h2 = 0x3c6ef372, h3 = 0xa54ff53a;
-    let h4 = 0x510e527f, h5 = 0x9b05688c, h6 = 0x1f83d9ab, h7 = 0x5be0cd19;
-    const w = new Uint32Array(64);
-    const rotr = (x, n) => (x >>> n) | (x << (32 - n));
-
+    dv.setUint32(paddedLen - 8, bitLenHi, false); dv.setUint32(paddedLen - 4, bitLenLo, false);
+    let h0=0x6a09e667,h1=0xbb67ae85,h2=0x3c6ef372,h3=0xa54ff53a,h4=0x510e527f,h5=0x9b05688c,h6=0x1f83d9ab,h7=0x5be0cd19;
+    const w = new Uint32Array(64), rotr = (x, n) => (x >>> n) | (x << (32 - n));
     for (let off = 0; off < paddedLen; off += 64) {
       for (let i = 0; i < 16; i++) w[i] = dv.getUint32(off + i * 4, false);
       for (let i = 16; i < 64; i++) {
-        const s0 = rotr(w[i - 15], 7) ^ rotr(w[i - 15], 18) ^ (w[i - 15] >>> 3);
-        const s1 = rotr(w[i - 2], 17) ^ rotr(w[i - 2], 19) ^ (w[i - 2] >>> 10);
-        w[i] = (w[i - 16] + s0 + w[i - 7] + s1) >>> 0;
+        const s0 = rotr(w[i-15],7)^rotr(w[i-15],18)^(w[i-15]>>>3);
+        const s1 = rotr(w[i-2],17)^rotr(w[i-2],19)^(w[i-2]>>>10);
+        w[i] = (w[i-16]+s0+w[i-7]+s1) >>> 0;
       }
-      let a = h0, b = h1, c = h2, d = h3, e = h4, f = h5, g = h6, h = h7;
+      let a=h0,b=h1,c=h2,d=h3,e=h4,f=h5,g=h6,h=h7;
       for (let i = 0; i < 64; i++) {
-        const S1 = rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25);
-        const ch = (e & f) ^ ((~e) & g);
-        const temp1 = (h + S1 + ch + SHA256_K[i] + w[i]) >>> 0;
-        const S0 = rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22);
-        const maj = (a & b) ^ (a & c) ^ (b & c);
-        const temp2 = (S0 + maj) >>> 0;
-        h = g; g = f; f = e; e = (d + temp1) >>> 0;
-        d = c; c = b; b = a; a = (temp1 + temp2) >>> 0;
+        const S1=rotr(e,6)^rotr(e,11)^rotr(e,25), ch=(e&f)^((~e)&g), t1=(h+S1+ch+SHA256_K[i]+w[i])>>>0;
+        const S0=rotr(a,2)^rotr(a,13)^rotr(a,22), maj=(a&b)^(a&c)^(b&c), t2=(S0+maj)>>>0;
+        h=g; g=f; f=e; e=(d+t1)>>>0; d=c; c=b; b=a; a=(t1+t2)>>>0;
       }
-      h0 = (h0 + a) >>> 0; h1 = (h1 + b) >>> 0; h2 = (h2 + c) >>> 0; h3 = (h3 + d) >>> 0;
-      h4 = (h4 + e) >>> 0; h5 = (h5 + f) >>> 0; h6 = (h6 + g) >>> 0; h7 = (h7 + h) >>> 0;
+      h0=(h0+a)>>>0; h1=(h1+b)>>>0; h2=(h2+c)>>>0; h3=(h3+d)>>>0;
+      h4=(h4+e)>>>0; h5=(h5+f)>>>0; h6=(h6+g)>>>0; h7=(h7+h)>>>0;
     }
-    return [h0, h1, h2, h3, h4, h5, h6, h7]
-      .map(v => v.toString(16).padStart(8, '0')).join('');
+    return [h0,h1,h2,h3,h4,h5,h6,h7].map(v => v.toString(16).padStart(8,'0')).join('');
   }
-
-  let dev = null, epOut = 1, epIn = 2, busy = false, logExpanded = false;
-  let installMode = 'ram'; // 'ram' (default) | 'persistent' (opt-in)
-  let pb2State = 'stock';  // 'stock' | 'installed_standard' | 'installed_cinema' | 'upgrade'
-  let ramArmed = false;
-  let cinemaArmed = false;
-  let pendingImg = null, pendingAction = '', pendingCinema = false;
 
   const $ = id => document.getElementById(id);
   const hex4 = v => '0x' + (v >>> 0).toString(16).toUpperCase().padStart(4, '0');
   const hex8 = v => '0x' + (v >>> 0).toString(16).toUpperCase().padStart(8, '0');
+  const V21_LOADER_PREFIX = decodeB64(V21_LOADER_CODE_B64).slice(0, 16);
 
-  function appendLog(msg) {
-    const el = $('logBox');
-    el.textContent += '\n' + msg;
-    if (logExpanded) el.scrollTop = el.scrollHeight;
+  let dev = null, epOut = 1, epIn = 2, busy = false, ramMutating = false;
+  let pb2Kind = 'stock', commitPhase = 'idle', flashDirty = false;
+  let pendingImg = null, pendingAction = '', savedHook4 = null, ramSession = null, pendingRamMeta = null;
+  let switchToPersistentAfterRestore = false, currentUi = 'disclaimer';
+
+  let st = {
+    wizardStep: 1,
+    installMode: 'ram',
+    region: 'ntsc',
+    ogFps: '23.98p',
+    lookNr0: false,
+    resKey: '6k',
+    ogBr: '200m',
+    scope24: true,
+    sc24Fps: '23.98p',
+    sc24Res: '6k_scope',
+    sc24Br: '200m',
+    sc24Open: false,
+    scope48: false,
+    sc48Fps: '47.95p',
+    sc48Br: '200m',
+    hdmi1080: false,
+  };
+
+  function selectedProfile() {
+    const pal = st.region === 'pal';
+    const scope24 = !pal && st.scope24;
+    const scope48 = !pal && st.scope48;
+    return {
+      installMode: st.installMode,
+      options: {
+        mode: pal ? 'pal_standard' : 'standard',
+        res_key: st.resKey,
+        bitrate: st.ogBr,
+        cinema: st.lookNr0,
+        open_gate_true24: !pal && st.ogFps === '24.00p',
+        hdmi1080: st.hdmi1080,
+        fhd120: !pal,
+        scope24,
+        ...(scope24 && {
+          scope24_mode: st.sc24Fps === '24.00p' ? 'scope_2400' : 'scope_2398',
+          scope24_res: st.sc24Res,
+          scope24_bitrate: st.sc24Br,
+        }),
+        scope48,
+        ...(scope48 && {
+          scope48_exact: st.sc48Fps === '48.00p',
+          scope48_bitrate: st.sc48Br,
+        }),
+      },
+    };
   }
-  function setHeaderStatus(text, mode) {
-    $('statusLabel').textContent = text;
-    $('statusWrap').className = 'status' + (mode ? ' ' + mode : '');
-    $('statusDot').className = 'dot' + (mode ? ' ' + mode : '');
+
+  function log(m) { const el = $('logBox'); if (el) el.textContent += '\n' + m; }
+  function setStatus(txt, cls) {
+    $('statusLabel').textContent = txt;
+    $('statusWrap').className = 'status' + (cls ? ' ' + cls : '');
+    $('statusDot').className = 'dot' + (cls ? ' ' + cls : '');
+  }
+  function setProg(w, b, pct) {
+    if (pct === null) { $(w).classList.add('hidden'); $(b).style.width = '0%'; }
+    else { $(w).classList.remove('hidden'); $(b).style.width = Math.max(0, Math.min(100, pct)) + '%'; }
+  }
+  function setHint(id, text, isErr = false) {
+    const el = $(id);
+    if (!el) return;
+    el.textContent = text || '';
+    el.classList.toggle('hidden', !text);
+    el.classList.toggle('err', !!isErr);
   }
   function clearFlashAcks() {
     $('ackInstallFlash').checked = false;
     $('ackUninstallFlash').checked = false;
   }
-  function syncCinemaCard() {
-    const on = $('optCinemaMode').checked;
-    $('cinemaCard').classList.toggle('checked', on);
-    $('btnUnlockRam').textContent = on ? 'Unlock camera + Cinema Mode' : 'Unlock camera';
-    const isPermUpdate = (pb2State === 'upgrade' || pb2State === 'installed_standard' || pb2State === 'installed_cinema');
-    const verb = isPermUpdate ? 'Update' : 'Install';
-    $('btnInstallFlash').textContent = on ? `${verb} permanent + Cinema Mode` : `${verb} permanent unlock`;
+  function makeErr(techMsg, userMsg) {
+    const err = new Error(techMsg);
+    err.userMsg = userMsg;
+    return err;
   }
-  function setInstallMode(mode) {
-    installMode = (mode === 'persistent') ? 'persistent' : 'ram';
-    clearFlashAcks();
-    const isP = (installMode === 'persistent');
-    $('tabModeRam').className = 'mode-card' + (!isP ? ' active-ram' : '');
-    $('tabModeRam').setAttribute('aria-checked', String(!isP));
-    $('tabModePersistent').className = 'mode-card' + (isP ? ' active-perm' : '');
-    $('tabModePersistent').setAttribute('aria-checked', String(isP));
-    $('panelRam').classList.toggle('hidden', isP);
-    $('panelPersistent').classList.toggle('hidden', !isP);
-    syncButtons();
-  }
-  function setPersistentScreenMode(isFreshInstall, withCinema) {
-    if (isFreshInstall) {
-      $('armedHeadline').textContent = withCinema ? 'Installed (Cinema Mode) \u2014 2 steps left' : 'Installed \u2014 2 quick steps left';
-      $('armedSub').textContent = withCinema
-        ? 'Follow both steps below. Keep V-Log sliders at 0 for true 0% NR & sharpening (+1 for stock).'
-        : 'Follow both steps below so 6K appears on your camera.';
-      $('freshInstallSteps').classList.remove('hidden');
-    } else {
-      $('armedHeadline').textContent = withCinema ? 'Permanent + Cinema Mode is active' : 'Permanent unlock is active';
-      $('armedSub').textContent = withCinema
-        ? 'V-Log 0 = true 0% NR & sharpening (+1 = stock). Open Rec Quality once after each battery swap.'
-        : 'Stays installed across battery swaps \u2014 open Rec Quality once after each battery swap.';
-      $('freshInstallSteps').classList.add('hidden');
+  function friendlyError(e, fallback = 'Something went wrong while talking to your camera. Check USB-C and try again.') {
+    if (e && typeof e.userMsg === 'string' && e.userMsg) return e.userMsg;
+    const msg = (e && e.message) ? String(e.message) : '';
+    if (!msg) return fallback;
+    if (/0x[0-9a-fA-F]+|wrc=|rrc=|ran=|ptr_|vcl_|s3_|s4_|rtos_|model_|flash_|dcache|icache|enc_|tile/i.test(msg)) {
+      return fallback;
     }
+    return msg;
   }
-  function setUiState(next, headerText) {
-    clearFlashAcks();
-    $('viewWaiting').classList.toggle('hidden', next !== 'waiting');
-    $('viewReady').classList.toggle('hidden', next !== 'ready');
-    $('viewRamArmed').classList.toggle('hidden', next !== 'ram_armed');
-    $('viewCommit').classList.toggle('hidden', next !== 'commit');
-    $('viewPersistentArmed').classList.toggle('hidden', next !== 'persistent_armed');
-    $('logBar').classList.toggle('hidden', next === 'waiting');
+  function showRecovery(headline, lead, statusTxt = 'Check camera') {
+    $('recoveryHeadline').textContent = headline;
+    $('recoveryLead').textContent = lead;
+    setUi('recovery', statusTxt);
+  }
+  function isDirtyMarker(dm) {
+    return (dm >>> 0) === DIRTY_MARKER_VAL ||
+           (dm & 0xFFFF) === (DIRTY_MARKER_VAL & 0xFFFF) ||
+           ((dm >>> 16) & 0xFFFF) === ((DIRTY_MARKER_VAL >>> 16) & 0xFFFF);
+  }
+  function isRamAction(act) { return act === 'ram_apply' || act === 'ram_restore'; }
 
-    if (next === 'persistent_armed') {
-      setHeaderStatus(headerText || 'Installed', 'armed');
-    } else if (next === 'ram_armed') {
-      setHeaderStatus(headerText || 'Unlocked', 'armed');
-    } else if (next === 'commit') {
-      setHeaderStatus(headerText || 'Step 1 of 2', 'armed');
-    } else if (next === 'ready') {
-      setHeaderStatus(headerText || 'Connected', 'ready');
-    } else {
-      setHeaderStatus(headerText || 'Waiting', '');
+  function classifyPb2(buf) {
+    const digest = sha256Hex(buf);
+    if (digest === STOCK_PB2_SHA256) return { kind:'stock', digest };
+    const dv = new DataView(buf.buffer, buf.byteOffset, buf.byteLength);
+    const optb = dv.getUint32(0x00,true)===0x44414F4C && dv.getUint32(0x0C,true)===0x066930E8 &&
+                 dv.getUint32(0x20,true)===0xF000F8DF && dv.getUint32(0x24,true)===0x076E7029;
+    const allFf = start => { for (let i = start; i < PB2_SIZE; i++) if (buf[i] !== 0xFF) return false; return true; };
+    let isV21Loader = true;
+    for (let i = 0; i < V21_LOADER_PREFIX.length; i++) if (buf[0x28 + i] !== V21_LOADER_PREFIX[i]) { isV21Loader = false; break; }
+    if (isV21Loader) {
+      if (optb && dv.getUint32(V21_OFF_META,true)===V21_MAGIC &&
+          dv.getUint32(V21_OFF_META+4,true)===V21_SCHEMA &&
+          dv.getUint32(V21_OFF_META+8,true)===V21_IMG_SIZE &&
+          dv.getUint32(V21_OFF_DIGEST,true)===computeV21Digest(buf.subarray(0, V21_IMG_SIZE)) &&
+          allFf(V21_IMG_SIZE)) {
+        return { kind:'v21_4k', digest, ran:dv.getUint32(V21_OFF_TELEM,true), rc:dv.getUint32(V21_OFF_TELEM+4,true) };
+      }
+      return { kind:'unknown', digest };
     }
-    syncCinemaCard();
-    syncButtons();
-  }
-  function syncButtons() {
-    const ok = !!(dev && dev.opened) && !busy;
-    $('btnConnect').disabled = busy;
-    $('btnCompat').disabled = busy;
-    $('tabModeRam').disabled = busy;
-    $('tabModePersistent').disabled = busy;
-    $('optCinemaMode').disabled = busy;
-    $('btnUnlockRam').disabled = !ok;
-    $('btnInstallFlash').disabled = !ok || !$('ackInstallFlash').checked;
-    $('btnRestoreRam').disabled = !ok;
-    $('btnSwitchToPersistent').disabled = !ok;
-    $('btnVerify').disabled = !ok;
-    $('btnCancelCommit').disabled = !ok;
-    $('btnUninstallFlash').disabled = !ok || !$('ackUninstallFlash').checked;
-    $('btnChangePermOptions').disabled = !ok;
-    $('readyFlashNote').textContent = $('ackInstallFlash').checked
-      ? 'Ready to start \u2014 keep USB plugged in'
-      : 'Check the box above to continue';
-  }
-  function setProg(wrapId, barId, pct) {
-    if (pct === null) { $(wrapId).classList.add('hidden'); $(barId).style.width = '0%'; }
-    else { $(wrapId).classList.remove('hidden'); $(barId).style.width = Math.max(0, Math.min(100, pct)) + '%'; }
+    if (optb && allFf(0x800)) {
+      return { kind:'legacy_2k', digest, ran:dv.getUint32(0x7E0,true), rc:dv.getUint32(0x7E4,true) };
+    }
+    return { kind:'unknown', digest };
   }
 
-  function frameSum(arr, len = arr.length) {
-    let s = 0; for (let i = 1; i + 2 < len; i++) s = (s + arr[i]) & 0xFF; return s;
-  }
-  async function prepare(index) {
-    const r = await dev.controlTransferOut({ requestType:'vendor', recipient:'device', request:0, value:0, index });
-    if (r.status !== 'ok') throw new Error(`prepare(${index}) failed: ${r.status}`);
-  }
+  function frameSum(a, len = a.length) { let s = 0; for (let i = 1; i + 2 < len; i++) s = (s + a[i]) & 0xFF; return s; }
+  async function prepare(index) { const r = await dev.controlTransferOut({ requestType:'vendor', recipient:'device', request:0, value:0, index }); if (r.status !== 'ok') throw makeErr('USB prepare failed', 'Could not talk to your camera over USB-C. Try unplugging and reconnecting.'); }
   async function readHalf(addr) {
-    const tx = new Uint8Array(16);
-    tx[0]=8; tx[2]=0xFF; tx[3]=0x9B;
-    tx[4]=addr&0xFF; tx[5]=(addr>>>8)&0xFF; tx[6]=(addr>>>16)&0xFF; tx[7]=(addr>>>24)&0xFF;
-    tx[14]=frameSum(tx);
-    await prepare(0);
-    if ((await dev.transferOut(epOut, tx)).status !== 'ok') throw new Error('bulk OUT failed');
-    await prepare(1);
-    const t = await dev.transferIn(epIn, 64);
-    if (t.status !== 'ok' || t.data.byteLength !== 1 || t.data.getUint8(0) !== 8) throw new Error('bad read type');
-    await prepare(1);
-    const r = await dev.transferIn(epIn, 64);
-    if (r.status !== 'ok' || r.data.byteLength !== 16) throw new Error('bad read len');
+    const tx = new Uint8Array(16); tx[0]=8; tx[2]=0xFF; tx[3]=0x9B;
+    tx[4]=addr&255; tx[5]=(addr>>>8)&255; tx[6]=(addr>>>16)&255; tx[7]=(addr>>>24)&255; tx[14]=frameSum(tx);
+    await prepare(0); const wr = await dev.transferOut(epOut, tx); if (wr.status !== 'ok') throw makeErr('USB write failed', 'Lost connection to your camera over USB-C.');
+    await prepare(1); const t = await dev.transferIn(epIn, 64); if (t.status !== 'ok' || t.data.byteLength !== 1 || t.data.getUint8(0) !== 8) throw makeErr('Bad read response', 'Could not read from your camera over USB-C.');
+    await prepare(1); const r = await dev.transferIn(epIn, 64); if (r.status !== 'ok' || r.data.byteLength !== 16) throw makeErr('Bad read length', 'Could not read from your camera over USB-C.');
     const rx = new Uint8Array(r.data.buffer, r.data.byteOffset, 16);
-    if (rx[3] !== 0x36 || rx[14] !== frameSum(rx) || rx[15] !== 0) throw new Error('bad read checksum');
+    if (rx[3] !== 0x36 || rx[14] !== frameSum(rx) || rx[15] !== 0) throw makeErr('Bad read checksum', 'Camera sent an unreadable reply over USB-C.');
     return rx[4] | (rx[5] << 8);
   }
   async function writeHalf(addr, val) {
-    const tx = new Uint8Array(16);
-    tx[0]=8; tx[2]=0xFF; tx[3]=0x9C;
-    tx[4]=addr&0xFF; tx[5]=(addr>>>8)&0xFF; tx[6]=(addr>>>16)&0xFF; tx[7]=(addr>>>24)&0xFF;
-    tx[8]=val&0xFF; tx[9]=(val>>>8)&0xFF;
-    tx[14]=frameSum(tx);
-    await prepare(0);
-    if ((await dev.transferOut(epOut, tx)).status !== 'ok') throw new Error('bulk OUT failed');
-    await prepare(1);
-    const t = await dev.transferIn(epIn, 64);
-    if (t.status !== 'ok' || t.data.byteLength !== 1) throw new Error('bad ack type');
-    await prepare(1);
-    const r = await dev.transferIn(epIn, 64);
-    if (r.status !== 'ok' || r.data.byteLength < 6) throw new Error('short ack');
+    const tx = new Uint8Array(16); tx[0]=8; tx[2]=0xFF; tx[3]=0x9C;
+    tx[4]=addr&255; tx[5]=(addr>>>8)&255; tx[6]=(addr>>>16)&255; tx[7]=(addr>>>24)&255;
+    tx[8]=val&255; tx[9]=(val>>>8)&255; tx[14]=frameSum(tx);
+    await prepare(0); const wr = await dev.transferOut(epOut, tx); if (wr.status !== 'ok') throw makeErr('USB write failed', 'Lost connection to your camera over USB-C.');
+    await prepare(1); const t = await dev.transferIn(epIn, 64); if (t.status !== 'ok' || t.data.byteLength !== 1) throw makeErr('Bad ack response', 'Camera did not confirm the change.');
+    await prepare(1); const r = await dev.transferIn(epIn, 64); if (r.status !== 'ok' || r.data.byteLength < 6) throw makeErr('Short ack response', 'Camera did not confirm the change.');
     const rx = new Uint8Array(r.data.buffer, r.data.byteOffset, r.data.byteLength);
-    if (rx[0] !== 8 || rx[2] !== 0xFF || rx[rx.length-2] !== frameSum(rx) || rx[rx.length-1] !== 0 || (rx[3]!==0 && rx[3]!==1))
-      throw new Error('write NACK');
+    if (rx[0] !== 8 || rx[2] !== 0xFF || rx[rx.length-2] !== frameSum(rx) || rx[rx.length-1] !== 0 || (rx[3]!==0 && rx[3]!==1)) throw makeErr('Camera rejected write', 'Your camera did not accept the change. Try again.');
   }
-  async function readU32(addr) {
-    const lo = await readHalf(addr), hi = await readHalf(addr + 2);
-    return (lo | (hi << 16)) >>> 0;
-  }
+  async function readU32(a) { const lo = await readHalf(a), hi = await readHalf(a + 2); return (lo | (hi << 16)) >>> 0; }
+  async function writeU32(a, v) { await writeHalf(a, v & 0xFFFF); await writeHalf(a + 2, (v >>> 16) & 0xFFFF); }
   async function readBlock(addr) {
-    const tx = new Uint8Array(BLOCK_FRAME);
-    tx[0] = 1; tx[2] = 0xFF; tx[3] = 0x5C;
-    const end = (addr + BLOCK_BYTES) >>> 0;
-    const dv = new DataView(tx.buffer);
-    dv.setUint32(4, addr >>> 0, true);
-    dv.setUint32(8, end, true);
-    tx[BLOCK_FRAME - 2] = frameSum(tx, BLOCK_FRAME);
-    tx[BLOCK_FRAME - 1] = 0;
-    await prepare(0);
-    if ((await dev.transferOut(epOut, tx)).status !== 'ok') throw new Error('block bulk OUT failed');
-    await prepare(1);
-    const t = await dev.transferIn(epIn, 64);
-    if (t.status !== 'ok' || t.data.byteLength !== 1 || t.data.getUint8(0) !== 1) throw new Error('bad block type');
-    await prepare(1);
-    const r = await dev.transferIn(epIn, BLOCK_FRAME);
-    if (r.status !== 'ok' || r.data.byteLength !== BLOCK_FRAME) throw new Error('bad block len');
+    const tx = new Uint8Array(BLOCK_FRAME); tx[0]=1; tx[2]=0xFF; tx[3]=0x5C;
+    const dv = new DataView(tx.buffer); dv.setUint32(4, addr>>>0, true); dv.setUint32(8, (addr+BLOCK_BYTES)>>>0, true);
+    tx[BLOCK_FRAME-2] = frameSum(tx, BLOCK_FRAME);
+    await prepare(0); const wr = await dev.transferOut(epOut, tx); if (wr.status !== 'ok') throw makeErr('Block write failed', 'Lost connection to your camera over USB-C.');
+    await prepare(1); const t = await dev.transferIn(epIn, 64); if (t.status !== 'ok' || t.data.byteLength !== 1 || t.data.getUint8(0) !== 1) throw makeErr('Bad block response', 'Could not read camera memory over USB-C.');
+    await prepare(1); const r = await dev.transferIn(epIn, BLOCK_FRAME); if (r.status !== 'ok' || r.data.byteLength !== BLOCK_FRAME) throw makeErr('Bad block length', 'Could not read camera memory over USB-C.');
     const rx = new Uint8Array(r.data.buffer, r.data.byteOffset, BLOCK_FRAME);
-    if (rx[0] !== 1 || rx[1] !== 0 || rx[2] !== 0xFF || rx[3] !== 0x05 ||
-        rx[BLOCK_FRAME - 2] !== frameSum(rx, BLOCK_FRAME) || rx[BLOCK_FRAME - 1] !== 0) {
-      throw new Error('bad block checksum');
-    }
+    if (rx[0]!==1 || rx[1]!==0 || rx[2]!==0xFF || rx[3]!==0x05 || rx[BLOCK_FRAME-2]!==frameSum(rx,BLOCK_FRAME) || rx[BLOCK_FRAME-1]!==0) throw makeErr('Bad block checksum', 'Camera sent an unreadable reply over USB-C.');
     return rx.slice(4, 4 + BLOCK_BYTES);
   }
-  async function readRange(baseAddr, totalBytes, onProgress) {
-    const out = new Uint8Array(totalBytes);
-    const blocks = totalBytes / BLOCK_BYTES;
-    for (let i = 0; i < blocks; i++) {
-      const blk = await readBlock((baseAddr + i * BLOCK_BYTES) >>> 0);
-      out.set(blk, i * BLOCK_BYTES);
-      if (onProgress && ((i & 7) === 7 || i + 1 === blocks)) onProgress((i + 1) / blocks);
-    }
+  async function readRange(base, total, onProg) {
+    const out = new Uint8Array(total), n = total / BLOCK_BYTES;
+    for (let i = 0; i < n; i++) { out.set(await readBlock((base + i * BLOCK_BYTES) >>> 0), i * BLOCK_BYTES); if (onProg) onProg((i + 1) / n); }
     return out;
-  }
-
-  async function writeUiList(base, qids, flags) {
-    for (let k = 0; k < qids.length; k++) {
-      const a = base + k * 8;
-      await writeHalf(a + 0, qids[k]);
-      await writeHalf(a + 2, flags);
-      await writeHalf(a + 4, 0x0000);
-      await writeHalf(a + 6, 0x0000);
-    }
-    const end = base + qids.length * 8;
-    await writeHalf(end + 0, 0xFFFF);
-    await writeHalf(end + 2, 0x0000);
-    await writeHalf(end + 4, 0x0000);
-    await writeHalf(end + 6, 0x0000);
   }
 
   async function verifySignatures() {
     for (const [addr, allowed, name] of SIG_CHECKS) {
       const v = await readHalf(addr);
-      if (!allowed.includes(v)) throw new Error(`signature mismatch ${name} (${hex8(addr)}=${hex4(v)})`);
-    }
-    const prev0 = await readHalf(0x866930E6), next1 = await readHalf(0x866930F0);
-    if (prev0 !== 0xD00A || next1 !== 0x2805) throw new Error('hook boundary mismatch');
-    appendLog(`signatures verified (MC801 2.9 \u00B7 ${SIG_CHECKS.length} anchors)`);
-  }
-
-  async function verifyCinemaAnchors() {
-    for (const [addr, unl, stk, name] of CINEMA_PATCHES) {
-      const v = await readHalf(addr);
-      if (v !== stk && v !== unl) {
-        throw new Error(`Cinema Mode anchor mismatch ${name} (${hex8(addr)}=${hex4(v)})`);
+      if (!allowed.includes(v)) {
+        throw makeErr(
+          `Camera check failed (${name}: ${hex8(addr)}=${hex4(v)})`,
+          'This camera does not match an original Lumix S5 on Firmware 2.9.'
+        );
       }
     }
-    appendLog(`Cinema Mode anchors verified (${CINEMA_PATCHES.length}/12)`);
+    if ((await readHalf(0x866930E6)) !== 0xD00A || (await readHalf(0x866930F0)) !== 0x2805) {
+      throw makeErr(
+        'Camera firmware hook boundary check failed',
+        'This camera does not match an original Lumix S5 on Firmware 2.9.'
+      );
+    }
   }
 
-  async function openDevice(d) {
-    dev = d;
-    if (!dev.opened) await dev.open();
-    if (!dev.configuration) await dev.selectConfiguration(1);
-    await dev.claimInterface(0);
-    for (const ep of dev.configuration.interfaces[0].alternate.endpoints) {
-      if (ep.type === 'bulk' && ep.direction === 'out') epOut = ep.endpointNumber;
-      if (ep.type === 'bulk' && ep.direction === 'in')  epIn  = ep.endpointNumber;
+  async function detectActiveTempRam() {
+    for (const [addr] of BASE_U32) {
+      const v = await readU32(addr);
+      if (((v >>> 16) & 0xFFFF) === 0x870D) return true;
     }
-    appendLog(`connected 04DA:2370 (OUT=${epOut} IN=${epIn})`);
+    return (await readHalf(0x868261B6)) === 0x2000;
   }
 
-  async function detectRamState() {
-    const capWord = await readHalf(0x868261B6);
-    const ptrNtscUiLo = await readHalf(0x866931B8);
-    const ptrPalUiLo = await readHalf(0x866931D4);
-    const hdmi1 = await readHalf(0x866ACC9C);
-    const ram = (capWord === 0x2000 && ptrNtscUiLo === 0xD200 && ptrPalUiLo === 0xD360 && hdmi1 === 0xBF00);
-    const cin0 = await readHalf(CINEMA_PATCHES[0][0]);
-    const cin1 = await readHalf(CINEMA_PATCHES[1][0]);
-    const cinema = (cin0 === CINEMA_PATCHES[0][1] && cin1 === CINEMA_PATCHES[1][1]);
-    return { ram, cinema };
+  function buildPermFinishSteps(options, fps) {
+    const dim = OG_SPECS[options.res_key].dim.replace('×', 'x');
+    const ogDetail = options.bitrate === '200m' ? `${dim}(3:2),${fps}` : `${dim},${options.bitrate.toUpperCase()},${fps}`;
+    return [
+      '<strong>Unplug USB&#8209;C and remove the battery for 5&nbsp;seconds</strong>, then turn the camera back on.',
+      `Open <strong>Menu &rarr; Video &rarr; Rec&nbsp;Quality</strong> once &mdash; your top <strong>6K</strong> row will show <strong>${ogDetail}</strong>.`
+    ].map(x => `<li>${x}</li>`).join('');
   }
 
-  function matchesPb2Image(buf, img) {
-    for (let i = 0; i < 2048; i++) {
-      if (i >= 0x7E0 && i < 0x7F0) continue; // ignore runtime telemetry block
-      if (buf[i] !== img[i]) return false;
+  function syncUI() {
+    const { installMode, options } = selectedProfile();
+    const isP = installMode === 'persistent';
+    const pal = options.mode === 'pal_standard';
+    const og = OG_SPECS[options.res_key];
+    const sc = SC24_SPECS[st.sc24Res];
+
+    // Step 1
+    $('tabModeRam').className = 'mode-card' + (!isP ? ' active-ram' : '');
+    $('tabModePersistent').className = 'mode-card' + (isP ? ' active-perm' : '');
+    $('tabModeRam').setAttribute('aria-checked', String(!isP));
+    $('tabModePersistent').setAttribute('aria-checked', String(isP));
+
+    // Step 2
+    $('btnRegionNtsc').className = 'region-btn' + (!pal ? ' active' : '');
+    $('btnRegionPal').className  = 'region-btn' + (pal ? ' active' : '');
+    $('ogFpsNtsc').classList.toggle('hidden', pal);
+    $('ogFpsPal').classList.toggle('hidden', !pal);
+    $('btnOg2398').className = 'seg-btn compact' + (st.ogFps === '23.98p' ? ' active' : '');
+    $('btnOg2400').className = 'seg-btn compact' + (st.ogFps === '24.00p' ? ' active' : '');
+    $('btnLookStd').className = 'seg-btn compact' + (!st.lookNr0 ? ' active' : '');
+    $('btnLookNr0').className = 'seg-btn compact' + (st.lookNr0 ? ' active' : '');
+
+    // Step 3
+    for (const [id, k] of [['btnRes6k','6k'],['btnRes46k','46k'],['btnRes42k','42k'],['btnRes384k','384k'],['btnRes288k','288k']]) {
+      $(id).className = 'res-btn' + (st.resKey === k ? ' active' : '');
     }
-    for (let i = 2048; i < PB2_SIZE; i++) {
-      if (buf[i] !== 0xFF) return false;
+    const dots = $('sensorDots');
+    dots.style.setProperty('--dot-s', og.dotS);
+    dots.style.setProperty('--dot-r', og.dotR);
+    dots.style.setProperty('--dot-op', og.op);
+    $('resTitle').textContent = og.label + ' Open Gate';
+    $('ogDim').textContent = og.dim + ' · Full sensor';
+    $('densityVal').textContent = og.mult;
+    for (const [id, b] of [['ogBr200','200m'],['ogBr150','150m'],['ogBr100','100m'],['ogBr72','72m']]) {
+      $(id).className = 'br-btn' + (st.ogBr === b ? ' active' : '');
     }
-    return true;
+
+    // Step 4
+    $('extrasLead').textContent = pal
+      ? 'Keep your current HDMI output or switch to 1080p while shooting.'
+      : 'CinemaScope 24p is ready to go. Turn on extra options below if you want them.';
+    $('rowScope24').classList.toggle('hidden', pal);
+    $('rowScope48').classList.toggle('hidden', pal);
+    $('btnToggleScope24').className = 'switch' + (st.scope24 ? ' on' : '');
+    $('sc24Summary').textContent = st.scope24
+      ? ['Full width', sc.label, st.sc24Fps, st.sc24Br.toUpperCase()].join(' · ')
+      : 'Off';
+    $('btnEditScope24').className = 'edit-btn' + (st.sc24Open ? ' open' : '') + (!st.scope24 ? ' hidden' : '');
+    $('btnEditScope24').setAttribute('aria-expanded', String(st.scope24 && st.sc24Open));
+    $('sc24Dim').textContent = sc.dim;
+    $('bodyScope24').classList.toggle('hidden', !(st.scope24 && st.sc24Open));
+    $('sc24_2398').className = 'pill' + (st.sc24Fps === '23.98p' ? ' active' : '');
+    $('sc24_2400').className = 'pill' + (st.sc24Fps === '24.00p' ? ' active' : '');
+    for (const [id, k] of [['scRes6k','6k_scope'],['scRes4k','4k_scope'],['scResUhd','uhd_scope'],['scRes288k','288k_scope']]) {
+      $(id).className = 'pill' + (st.sc24Res === k ? ' active' : '');
+    }
+    for (const [id, b] of [['sc24Br200','200m'],['sc24Br150','150m'],['sc24Br100','100m'],['sc24Br72','72m']]) {
+      $(id).className = 'pill' + (st.sc24Br === b ? ' active' : '');
+    }
+
+    $('btnToggleScope48').className = 'switch' + (st.scope48 ? ' on' : '');
+    const scope48Text = `3840×1600 · ${st.sc48Fps} · ${st.sc48Br.toUpperCase()}`;
+    $('sc48Summary').textContent = st.scope48
+      ? `${scope48Text} · Replaces 4K 60p`
+      : '3840×1600 · Replaces 4K 60p';
+    $('bodyScope48').classList.toggle('hidden', !st.scope48);
+    for (const [id, fps] of [['sc48_4795', '47.95p'], ['sc48_4800', '48.00p']]) {
+      const selected = st.sc48Fps === fps;
+      $(id).className = 'pill' + (selected ? ' active' : '');
+      $(id).setAttribute('aria-pressed', String(selected));
+    }
+    for (const [id, b] of [['sc48Br200','200m'],['sc48Br150','150m'],['sc48Br100','100m'],['sc48Br72','72m']]) {
+      $(id).className = 'pill' + (st.sc48Br === b ? ' active' : '');
+    }
+    $('btnToggleHdmi').className = 'switch' + (st.hdmi1080 ? ' on' : '');
+
+    // Step 5 Review
+    $('sumMethod').textContent = isP ? 'Always On' : 'Temporary';
+    const ogFps = pal ? '25.00p' : options.open_gate_true24 ? '24.00p' : '23.98p';
+    const ogLookTxt = options.cinema ? '0% NR' : 'Standard';
+    $('sumOpenGate').textContent = `${og.label} (${og.dim}) · ${pal ? '25p (PAL)' : ogFps} · ${ogLookTxt} · ${options.bitrate.toUpperCase()}`;
+    $('sumRowScope24').classList.toggle('hidden', pal);
+    $('sumRowSlowMotion').classList.toggle('hidden', !options.fhd120);
+    const scope24Fps = options.scope24_mode === 'scope_2400' ? '24.00p' : '23.98p';
+    $('sumScope24').textContent = options.scope24
+      ? `${sc.label} (${sc.dim}) · ${scope24Fps} · ${options.scope24_bitrate.toUpperCase()}`
+      : 'Off';
+    $('sumRowScope48').classList.toggle('hidden', !options.scope48);
+    if (options.scope48) {
+      const scope48Fps = options.scope48_exact ? '48.00p' : '47.95p';
+      $('sumScope48').textContent = `3840×1600 · ${scope48Fps} · ${options.scope48_bitrate.toUpperCase()} (replaces 4K 60p)`;
+    }
+    $('sumRowHdmi').classList.toggle('hidden', !options.hdmi1080);
+    const badgeMayDiffer = pal || options.res_key !== '6k' || options.open_gate_true24
+      || options.bitrate !== '200m' || options.scope24 || options.scope48;
+    $('cameraBadgeNote').classList.toggle('hidden', !badgeMayDiffer);
+
+    $('panelTemp').classList.toggle('hidden', isP);
+    $('panelPersistent').classList.toggle('hidden', !isP);
+    $('permCameraGuide').innerHTML = buildPermFinishSteps(options, ogFps);
+
+    const ok = !!(dev && dev.opened) && !busy && !flashDirty && commitPhase !== 'unknown';
+    $('btnUnlockRam').disabled = !ok || pb2Kind !== 'stock' || ramSession !== null;
+    $('btnRestoreRam').disabled = !ok || ramSession === null;
+    $('btnSwitchToPersistent').disabled = !ok;
+    $('btnInstallFlash').disabled = !ok || ramSession !== null || !$('ackInstallFlash').checked;
+    $('btnUninstallFlash').disabled = !ok || !$('ackUninstallFlash').checked;
+    $('btnChangePermOptions').disabled = !ok;
+    $('btnVerify').disabled = !(dev && dev.opened) || busy || commitPhase !== 'armed';
+    $('btnCancelCommit').disabled = !(dev && dev.opened) || busy || commitPhase !== 'armed';
   }
 
-  async function verifyPostboot2State() {
-    appendLog('reading 128 KiB internal memory (0x876E7000..0x87706FFF) for SHA-256 check...');
-    const buf = await readRange(PB2_RAM_BASE, PB2_SIZE);
-    const digest = sha256Hex(buf);
-    if (digest === STOCK_PB2_SHA256) {
-      appendLog(`postboot2 verified 100% stock (SHA-256: ${digest.slice(0, 16)}...)`);
-      return 'stock';
+  function setUi(next, stTxt) {
+    currentUi = next;
+    clearFlashAcks();
+    for (const [k, id] of [
+      ['disclaimer','viewDisclaimer'],['waiting','viewWaiting'],['ready','viewReady'],
+      ['commit','viewCommit'],['ram_armed','viewRamArmed'],['persistent_armed','viewPersistentArmed'],
+      ['uninstalled','viewUninstalled'],['recovery','viewRecovery']
+    ]) {
+      $(id).classList.toggle('hidden', next !== k);
     }
-    const stdImg = buildPostboot2Image(false);
-    if (matchesPb2Image(buf, stdImg)) {
-      appendLog('postboot2 verified Standard Option B installed (2 KiB payload + 126 KiB empty)');
-      return 'installed_standard';
-    }
-    const cinImg = buildPostboot2Image(true);
-    if (matchesPb2Image(buf, cinImg)) {
-      appendLog('postboot2 verified Option B + Cinema Mode installed (2 KiB payload + 126 KiB empty)');
-      return 'installed_cinema';
-    }
-    let hdrMatch = true;
-    for (let i = 0; i < 0x28; i++) { if (buf[i] !== stdImg[i]) { hdrMatch = false; break; } }
-    if (hdrMatch) {
-      for (let i = 2048; i < PB2_SIZE; i++) { if (buf[i] !== 0xFF) { hdrMatch = false; break; } }
-    }
-    if (hdrMatch) {
-      appendLog('postboot2 holds an older build (same header) — upgrade available');
-      return 'upgrade';
-    }
-    throw new Error(`unsupported camera memory (${digest.slice(0, 16)}...) — refusing to write`);
+    $('btnDoneStartOverRam').classList.add('hidden');
+    setStatus(stTxt || next, next === 'ready' || next === 'uninstalled' ? 'ready' : (next === 'waiting' || next === 'disclaimer' ? '' : 'armed'));
+    syncUI();
   }
 
-  function updateReadyLabels() {
-    const upgrade = (pb2State === 'upgrade');
-    $('readyHeadline').textContent = 'Your S5 is ready';
-    $('readyUpgradeNote').textContent = upgrade
-      ? 'An older permanent unlock was detected — you can upgrade it below.'
-      : 'All your factory video modes stay untouched.';
-    syncCinemaCard();
+  function showStep(s) {
+    st.wizardStep = s;
+    const ids = ['stepMethod','stepLook','stepSize','stepExtras','stepConfirm'];
+    ids.forEach((id, i) => $(id).classList.toggle('hidden', i + 1 !== s));
+    $('stepCounter').textContent = `Step ${s} of 5`;
+    $('railFill').style.width = (s * 20) + '%';
+    $('btnWizardBack').disabled = (s === 1);
+    setHint('readyRamNote', '');
+    setHint('readyPermNote', '');
+    setUi('ready', 'Connected');
   }
 
   async function inspectAndRoute(readOnlyOnly) {
     await verifySignatures();
-    const st = await detectRamState();
-    ramArmed = st.ram;
-    cinemaArmed = st.cinema;
-    pb2State = await verifyPostboot2State();
+    const dm = await readU32(DIRTY_MARKER_ADDR);
+    if (isDirtyMarker(dm)) {
+      flashDirty = true;
+      showRecovery(
+        'Check your camera',
+        'A previous save did not finish cleanly. Keep the battery in until the camera stops, then take it out for 5 seconds and reconnect.',
+        'Check camera'
+      );
+      return;
+    }
+    flashDirty = false;
+    const buf = await readRange(PB2_RAM_BASE, PB2_SIZE);
+    const info = classifyPb2(buf);
+    if (info.kind === 'unknown') {
+      throw makeErr(
+        'Unrecognized postboot2 image (' + info.digest.slice(0, 16) + ')',
+        'This camera has an unrecognized mod installed and cannot be modified safely.'
+      );
+    }
+    pb2Kind = info.kind;
 
-    if (readOnlyOnly) {
-      const stateText = pb2State === 'installed_cinema'
-        ? 'Permanent unlock + Cinema Mode is installed.'
-        : pb2State === 'installed_standard'
-          ? 'Permanent unlock is already installed.'
-          : ramArmed
-            ? (cinemaArmed ? 'Temporary unlock + Cinema Mode is active.' : 'Temporary unlock is currently active.')
-            : 'Factory stock and ready to unlock.';
-      $('waitingHint').textContent = `Compatible Lumix S5 (FW 2.9) \u2014 ${stateText}`;
-      $('logBar').classList.remove('hidden');
-      if (!logExpanded) toggleLog();
+    const curHookBytes = new Uint8Array(8);
+    const curHook = [];
+    for (let k = 0; k < 4; k++) {
+      const h = await readHalf(0x866930E8 + k * 2);
+      curHook.push(h); curHookBytes[k*2] = h & 0xFF; curHookBytes[k*2+1] = (h >>> 8) & 0xFF;
+    }
+    const TRAMP_H = [0xF8DF,0xF000,0x7029,0x076E];
+    const isStockHook = (sha256Hex(curHookBytes) === STOCK_HOOK_SHA256);
+    const isTrampHook = curHook.every((v, i) => v === TRAMP_H[i]);
+    if (!isStockHook && !(isTrampHook && info.kind !== 'stock')) {
+      flashDirty = true;
+      showRecovery(
+        'Check your camera',
+        'Camera memory does not match a clean state. Take the battery out for 5 seconds, turn the camera back on, and reconnect.',
+        'Check camera'
+      );
       return;
     }
 
-    updateReadyLabels();
-    if (pb2State === 'installed_standard' || pb2State === 'installed_cinema') {
-      const hasCin = (pb2State === 'installed_cinema');
-      $('optCinemaMode').checked = hasCin;
-      setPersistentScreenMode(false, hasCin);
-      setUiState('persistent_armed', 'Installed');
-    } else if (ramArmed) {
-      $('ramArmedHeadline').textContent = cinemaArmed ? 'Temporary + Cinema Mode active' : 'Temporary unlock is active';
-      $('ramArmedCinemaNote').classList.toggle('hidden', !cinemaArmed);
-      setUiState('ram_armed', 'Unlocked');
+    const tempActive = (info.kind === 'stock') ? await detectActiveTempRam() : false;
+    if (readOnlyOnly) {
+      const statusTxt = info.kind !== 'stock'
+        ? 'Your Lumix S5 (Firmware 2.9) is compatible and currently has Always On installed.'
+        : (tempActive
+          ? 'Your Lumix S5 (Firmware 2.9) is compatible and has a Temporary unlock active. Take the battery out for 5 seconds to return to normal.'
+          : 'Your Lumix S5 (Firmware 2.9) is compatible and ready.');
+      setHint('waitingHint', statusTxt, false);
+      log('compat check ok: ' + info.kind + (tempActive ? ' (temp_ram_active)' : ''));
+      return;
+    }
+    setHint('waitingHint', '');
+    if (tempActive) {
+      flashDirty = true;
+      ramSession = null;
+      showRecovery(
+        'Temporary unlock is active',
+        'Take the battery out for 5 seconds, then turn the camera back on and reconnect before making changes.',
+        'Pull battery'
+      );
+      return;
+    }
+    if (info.kind === 'v21_4k' || info.kind === 'legacy_2k') {
+      $('armedHeadline').textContent = 'Always On is installed';
+      $('armedSub').textContent = 'Your setup stays on the camera across battery swaps.';
+      st.installMode = 'persistent';
+      setHint('armedNote', '');
+      setUi('persistent_armed', 'Saved');
     } else {
-      $('optCinemaMode').checked = false;
-      setInstallMode('ram');
-      setUiState('ready', 'Connected');
+      ramSession = null;
+      st.installMode = 'ram';
+      showStep(1);
     }
   }
 
-  async function applyRamUnlock(unlock) {
-    if (busy || !dev?.opened) return;
-    const wantCinema = unlock ? $('optCinemaMode').checked : false;
-    busy = true; syncButtons();
-    const btn = unlock ? $('btnUnlockRam') : $('btnRestoreRam');
-    const origTxt = btn.textContent;
-    btn.textContent = unlock ? 'Unlocking\u2026' : 'Removing\u2026';
-    setHeaderStatus(unlock ? 'Unlocking' : 'Restoring', 'ready');
+  async function restoreHook(preStage) {
+    if (preStage && savedHook4) {
+      for (let k = 0; k < 4; k++) {
+        await writeHalf(0x866930E8 + k * 2, savedHook4[k]);
+        if ((await readHalf(0x866930E8 + k * 2)) !== savedHook4[k]) {
+          throw makeErr('Hook pre-stage restore verify mismatch +' + (k * 2), 'Could not undo camera hook cleanly.');
+        }
+      }
+      return;
+    }
+    await writeHalf(HOOK_ADDR, HOOK_STOCK[0]);
+    if ((await readHalf(HOOK_ADDR)) !== HOOK_STOCK[0]) throw makeErr('Hook stock restore verify mismatch 0', 'Could not undo camera hook cleanly.');
+    await writeHalf(HOOK_ADDR + 2, HOOK_STOCK[1]);
+    if ((await readHalf(HOOK_ADDR + 2)) !== HOOK_STOCK[1]) throw makeErr('Hook stock restore verify mismatch 1', 'Could not undo camera hook cleanly.');
+  }
+
+  async function eraseStubAndStatus() {
+    for (let k = 0; k < STUB_ERASE_HWS; k++) await writeHalf(LOADER_ADDR + k * 2, 0xFFFF);
+    for (let k = 0; k < 10; k++) await writeHalf(STATUS_ADDR + k * 2, 0xFFFF);
+  }
+
+  async function readStatusStable() {
+    const snap = async () => [
+      await readU32(STATUS_ADDR),
+      await readU32(STATUS_ADDR + 4),
+      await readU32(STATUS_ADDR + 8),
+      await readU32(STATUS_ADDR + 12),
+      await readU32(STATUS_ADDR + 16),
+    ];
+    const s1 = await snap(), s2 = await snap();
+    const stable = s1.every((v, i) => v === s2[i]);
+    return { stable, ran: s2[0], wrc: s2[1], rrc: s2[2], hdr0: s2[3], dst: s2[4] };
+  }
+
+  async function applyRam(unlock, { switchToPersistent = false } = {}) {
+    if (busy || !dev?.opened || flashDirty || commitPhase !== 'idle') return;
+    if (unlock && (pb2Kind !== 'stock' || ramSession !== null)) return;
+    if (!unlock && !(ramSession && ramSession.dev === dev)) {
+      showRecovery(
+        'Pull battery to restore',
+        'Take the battery out for 5 seconds, then turn the camera back on to return to normal.',
+        'Pull battery'
+      );
+      return;
+    }
+
+    busy = true; commitPhase = 'staging'; syncUI();
+    setHint('readyRamNote', '');
+    setHint('ramArmedNote', '');
+    setHint('commitHint', '');
+    switchToPersistentAfterRestore = (!unlock && !!switchToPersistent);
+    let mutated = false;
     try {
       await verifySignatures();
-      if (wantCinema || cinemaArmed) {
-        await verifyCinemaAnchors();
+      const recFlags0 = await readHalf(REC_FLAGS_ADDR);
+      if (recFlags0 & 0x0006) {
+        throw makeErr(
+          'Recording active (recFlags=' + hex4(recFlags0) + ')',
+          unlock ? 'Stop recording on your camera before unlocking.' : 'Stop recording on your camera before removing the unlock.'
+        );
       }
+
+      let cmdBuf = null, meta = null;
       if (unlock) {
-        await writeUiList(NEW_NTSC_UI, NTSC_UI_NEW, 0x0101);
-        await writeUiList(NEW_PAL_UI,  PAL_UI_NEW,  0x0101);
-        for (let k = 0; k < NTSC_WL_NEW.length; k++) await writeHalf(NEW_NTSC_WL + k * 2, NTSC_WL_NEW[k]);
-        await writeHalf(NEW_NTSC_WL + NTSC_WL_NEW.length * 2, 0xFFFF);
-        for (let k = 0; k < PAL_WL_NEW.length; k++) await writeHalf(NEW_PAL_WL + k * 2, PAL_WL_NEW[k]);
-        await writeHalf(NEW_PAL_WL + PAL_WL_NEW.length * 2, 0xFFFF);
-      }
-      for (const [addr, uVal, sVal, name] of RAM_PATCHES) {
-        const target = unlock ? uVal : sVal;
-        await writeHalf(addr, target);
-        const rb = await readHalf(addr);
-        if (rb !== target) {
-          throw new Error(`RAM verify mismatch ${name} (${hex8(addr)}: got ${hex4(rb)}, want ${hex4(target)})`);
-        }
-      }
-      if (wantCinema || (!unlock && cinemaArmed)) {
-        for (const [addr, uVal, sVal, name] of CINEMA_PATCHES) {
-          const target = wantCinema ? uVal : sVal;
-          await writeHalf(addr, target);
-          const rb = await readHalf(addr);
-          if (rb !== target) {
-            throw new Error(`Cinema verify mismatch ${name} (${hex8(addr)}: got ${hex4(rb)}, want ${hex4(target)})`);
+        const { options } = selectedProfile();
+        const { all32, all16, pal25, hooksBlob } = collectV21Patches(options);
+        const pre32 = [], pre16 = [];
+        for (const [a, s, p] of all32) {
+          const cur = await readU32(a);
+          if (cur !== (s >>> 0)) {
+            throw makeErr(
+              `Preflight mismatch at ${hex8(a)} (${hex8(cur)} != ${hex8(s)})`,
+              'Your camera settings are not in a clean starting state. Take the battery out for 5 seconds and reconnect.'
+            );
           }
+          pre32.push([a, cur, p]);
         }
-      }
-      const live0 = await readHalf(LIVE_UI_BASE);
-      if (unlock) {
-        if (live0 === 0x0092 || live0 === 0x00ED) {
-          await writeUiList(LIVE_UI_BASE, NTSC_UI_NEW, 0x0104);
-          appendLog('live UI refreshed (NTSC MOV)');
-        } else if (live0 === 0x0093 || live0 === 0x00F3) {
-          await writeUiList(LIVE_UI_BASE, PAL_UI_NEW, 0x0104);
-          appendLog('live UI refreshed (PAL MOV)');
+        for (const [a, s, p] of all16) {
+          const cur = await readHalf(a);
+          if (cur !== (s & 0xFFFF)) {
+            throw makeErr(
+              `Preflight mismatch at ${hex8(a)} (${hex4(cur)} != ${hex4(s)})`,
+              'Your camera settings are not in a clean starting state. Take the battery out for 5 seconds and reconnect.'
+            );
+          }
+          pre16.push([a, cur, p]);
         }
+        const snapScratch = new Uint8Array(COPY_BLOB_LEN);
+        for (let off = 0; off < COPY_BLOB_LEN; off += 2) {
+          const hv = await readHalf(COPY_DST_UNCACHED + off);
+          snapScratch[off] = hv & 0xFF;
+          snapScratch[off + 1] = (hv >>> 8) & 0xFF;
+        }
+        const cb = buildCopyBlob(pal25, hooksBlob);
+        cmdBuf = buildRamCommandBuffer(
+          0,
+          pre32.map(([a, , want]) => [a, want]),
+          pre16.map(([a, , want]) => [a, want]),
+          cb
+        );
+        meta = {
+          dev,
+          options,
+          priorScratch: snapScratch,
+          prior32: pre32.map(([a, prev]) => [a, prev]),
+          prior16: pre16.map(([a, prev]) => [a, prev]),
+        };
       } else {
-        if (live0 === 0x00ED) {
-          await writeUiList(LIVE_UI_BASE, NTSC_UI_STK, 0x0104);
-          appendLog('live UI restored (NTSC MOV)');
-        } else if (live0 === 0x00F3) {
-          await writeUiList(LIVE_UI_BASE, PAL_UI_STK, 0x0104);
-          appendLog('live UI restored (PAL MOV)');
+        // Strict reverse order: unhook B.W branches first, then 32-bit data/pointers, then scratch blob
+        const rev16 = ramSession.prior16.slice().reverse();
+        const rev32 = ramSession.prior32.slice().reverse();
+        cmdBuf = buildRamCommandBuffer(1, rev32, rev16, ramSession.priorScratch);
+        meta = ramSession;
+      }
+
+      const recFlags1 = await readHalf(REC_FLAGS_ADDR);
+      if (recFlags1 & 0x0006) {
+        throw makeErr(
+          'Recording started before staging (recFlags=' + hex4(recFlags1) + ')',
+          'Stop recording on your camera first.'
+        );
+      }
+
+      ramMutating = true;
+      mutated = true;
+      if (unlock) setProg('readyRamProgWrap', 'readyRamProgBar', 10);
+
+      for (let off = 0; off < cmdBuf.length; off += 2) {
+        const v = cmdBuf[off] | (cmdBuf[off + 1] << 8);
+        await writeHalf(SRC_RAM + off, v);
+        if ((await readHalf(SRC_RAM + off)) !== v) {
+          throw makeErr('RAM command staging verify failed at +' + hex4(off), 'Could not prepare your camera. Check USB-C and try again.');
+        }
+        if (unlock && (off & 127) === 0) setProg('readyRamProgWrap', 'readyRamProgBar', 10 + (off / cmdBuf.length) * 65);
+      }
+      await writeU32(STATUS_ADDR + 0, 0x00000000);
+      await writeU32(STATUS_ADDR + 4, 0xFFFFFFFF);
+      await writeU32(STATUS_ADDR + 8, 0x00000000);
+      await writeU32(STATUS_ADDR + 12, 0x00000000);
+      await writeU32(STATUS_ADDR + 16, 0x00000000);
+
+      for (let k = 0; k < RAM_STUB_HWS.length; k++) {
+        await writeHalf(LOADER_ADDR + k * 2, RAM_STUB_HWS[k]);
+        if ((await readHalf(LOADER_ADDR + k * 2)) !== RAM_STUB_HWS[k]) {
+          throw makeErr('RAM stub verify failed at +' + (k * 2), 'Could not prepare your camera. Check USB-C and try again.');
         }
       }
-      ramArmed = unlock;
-      cinemaArmed = wantCinema;
-      if (unlock) {
-        appendLog(`VERIFIED temporary RAM unlock${wantCinema ? ' + Cinema Mode (12 halfwords)' : ''} armed (zero flash writes)`);
-        $('ramArmedHeadline').textContent = wantCinema ? 'You\u2019re all set! (Cinema Mode)' : 'You\u2019re all set!';
-        $('ramArmedCinemaNote').classList.toggle('hidden', !wantCinema);
-        setUiState('ram_armed', 'Unlocked');
-      } else {
-        appendLog('VERIFIED temporary RAM unlock removed (zero flash writes)');
-        setInstallMode('ram');
-        $('readyRamNote').textContent = 'Temporary unlock removed \u2014 your camera is back to normal.';
-        setUiState('ready', 'Restored');
+
+      const recFlags2 = await readHalf(REC_FLAGS_ADDR);
+      if (recFlags2 & 0x0006) {
+        await eraseStubAndStatus();
+        mutated = false;
+        throw makeErr('Camera started recording before arming', 'Your camera started recording. Stop recording and try again.');
       }
+
+      await writeHalf(HOOK_ADDR, HOOK_PATCH[0]);
+      if ((await readHalf(HOOK_ADDR)) !== HOOK_PATCH[0]) throw makeErr('Hook halfword 0 verify mismatch', 'Could not arm camera menu hook.');
+      await writeHalf(HOOK_ADDR + 2, HOOK_PATCH[1]);
+      if ((await readHalf(HOOK_ADDR + 2)) !== HOOK_PATCH[1]) throw makeErr('Hook halfword 1 verify mismatch', 'Could not arm camera menu hook.');
+
+      ramMutating = false;
+      setProg('readyRamProgWrap', 'readyRamProgBar', null);
+      pendingRamMeta = meta;
+      pendingAction = unlock ? 'ram_apply' : 'ram_restore';
+      commitPhase = 'armed';
+      $('commitKicker').textContent = unlock ? 'Temporary unlock · Step 1 of 2' : 'Remove Temporary unlock · Step 1 of 2';
+      $('commitLead').textContent = unlock
+        ? 'Opening that list turns on your Temporary unlock — nothing is saved to your camera. Keep USB-C plugged in, then click below.'
+        : 'Opening that list removes your Temporary unlock and returns to normal. Keep USB-C plugged in, then click below.';
+      log(`RAM stub staged & armed (${pendingAction}, u32=${meta.prior32.length}, u16=${meta.prior16.length}, copy=${COPY_BLOB_LEN}B)`);
+      setUi('commit', 'Step 1 of 2');
     } catch (e) {
-      appendLog('ERROR: ' + e.message);
-      $('readyRamNote').textContent = 'Something went wrong: ' + e.message;
-      setHeaderStatus('Error', 'armed');
-      if (!logExpanded) toggleLog();
+      ramMutating = false;
+      setProg('readyRamProgWrap', 'readyRamProgBar', null);
+      log('ERROR: ' + e.message);
+      $('logBar').classList.remove('hidden');
+      if (mutated) {
+        let cleaned = false;
+        try {
+          if (dev && dev.opened) {
+            await restoreHook(false);
+            await eraseStubAndStatus();
+            cleaned = true;
+          }
+        } catch (_) {}
+        pendingAction = ''; pendingRamMeta = null;
+        if (cleaned) {
+          commitPhase = 'idle';
+          setHint(unlock ? 'readyRamNote' : 'ramArmedNote', friendlyError(e), true);
+          setStatus('Error', 'armed');
+        } else {
+          commitPhase = 'unknown'; flashDirty = true; ramSession = null;
+          showRecovery(
+            'Pull battery to reset',
+            'The connection was interrupted while preparing Temporary mode. Take the battery out for 5 seconds to return to normal.',
+            'Pull battery'
+          );
+        }
+      } else {
+        commitPhase = 'idle';
+        setHint(unlock ? 'readyRamNote' : 'ramArmedNote', friendlyError(e), true);
+      }
     } finally {
-      btn.textContent = origTxt;
-      busy = false; syncButtons();
+      busy = false; syncUI();
+    }
+  }
+
+  async function runRamVerifyCore() {
+    commitPhase = 'verifying';
+    const stNow = await readStatusStable();
+    if (!stNow.stable) {
+      commitPhase = 'armed';
+      throw makeErr('RAM status still changing', 'Almost done on your camera — wait 2 seconds and click Finish again.');
+    }
+    if (stNow.ran === 0) {
+      commitPhase = 'armed';
+      throw makeErr('RAM stub ran=0', 'Open Menu → Video → Rec Quality on your camera first, then click Finish.');
+    }
+    if (stNow.ran === 1 && stNow.wrc === 0xFFFFFFFF) {
+      commitPhase = 'armed';
+      throw makeErr('RAM stub in progress', 'Almost done on your camera — wait 2 seconds and click Finish again.');
+    }
+    if (stNow.ran !== 1 || stNow.wrc !== 0 || stNow.rrc !== RAM_MAGIC) {
+      flashDirty = true;
+      try { await restoreHook(false); await eraseStubAndStatus(); } catch (_) {}
+      commitPhase = 'unknown'; pendingAction = ''; pendingRamMeta = null; ramSession = null;
+      showRecovery(
+        'Pull battery to reset',
+        'Something went wrong while updating camera memory. Take the battery out for 5 seconds to return to normal.',
+        'Pull battery'
+      );
+      throw makeErr(
+        `RAM stub error (ran=${stNow.ran} rc=${hex8(stNow.wrc)} done=${hex8(stNow.rrc)})`,
+        'Something went wrong. Take the battery out for 5 seconds to return to normal.'
+      );
+    }
+
+    // Ensure HOOK_ADDR is back to stock and erase RAM_STUB + STATUS_ADDR
+    if ((await readHalf(HOOK_ADDR)) !== HOOK_STOCK[0] || (await readHalf(HOOK_ADDR + 2)) !== HOOK_STOCK[1]) {
+      await restoreHook(false);
+    }
+    await eraseStubAndStatus();
+
+    const wasApply = (pendingAction === 'ram_apply');
+    const meta = pendingRamMeta;
+    pendingAction = ''; pendingRamMeta = null; commitPhase = 'idle';
+    if (wasApply) {
+      ramSession = meta;
+      log(`Temporary unlock verified on-camera with D-cache/I-cache sync (u32=${meta.prior32.length}, u16=${meta.prior16.length})`);
+      setHint('ramArmedNote', '');
+      setUi('ram_armed', 'Unlocked');
+    } else {
+      ramSession = null;
+      const goPerm = switchToPersistentAfterRestore;
+      switchToPersistentAfterRestore = false;
+      log('Temporary unlock removed on-camera with D-cache/I-cache sync');
+      if (goPerm) {
+        st.installMode = 'persistent';
+        showStep(1);
+        setStatus('Restored', 'ready');
+      } else {
+        showStep(5);
+        setStatus('Restored', 'ready');
+      }
     }
   }
 
   async function prepareHookRegion() {
-    const STOCK = [0x2000, 0xF021, 0xFBF6, 0xB188], TRAMP = [0xF8DF, 0xF000, 0x7029, 0x076E];
-    const cur = [];
-    for (let k = 0; k < 4; k++) cur.push(await readHalf(0x866930E8 + k * 2));
-    const eq = (a, b) => a.every((v, i) => v === b[i]);
-    if (eq(cur, STOCK)) return;
-    if (!eq(cur, TRAMP)) {
-      throw new Error(`unexpected code at 0x866930E8 (${cur.map(hex4).join(' ')}) \u2014 refusing`);
+    const TRAMP = [0xF8DF,0xF000,0x7029,0x076E];
+    const cur = [], curBytes = new Uint8Array(8);
+    for (let k = 0; k < 4; k++) {
+      const h = await readHalf(0x866930E8 + k * 2);
+      cur.push(h); curBytes[k*2] = h & 0xFF; curBytes[k*2+1] = (h >>> 8) & 0xFF;
     }
+    if (sha256Hex(curBytes) === STOCK_HOOK_SHA256) {
+      savedHook4 = cur.slice();
+      return curBytes;
+    }
+    if (!cur.every((v, i) => v === TRAMP[i])) {
+      throw makeErr('Unexpected camera hook state', 'Your camera is in an unexpected state. Take the battery out for 5 seconds and reconnect.');
+    }
+    savedHook4 = TRAMP.slice();
+    const STOCK = [0x2000,0xF021,0xFBF6,0xB188];
+    const stockBytes = new Uint8Array(8);
     for (let k = 0; k < 4; k++) {
       await writeHalf(0x866930E8 + k * 2, STOCK[k]);
-      if ((await readHalf(0x866930E8 + k * 2)) !== STOCK[k]) throw new Error('failed restoring stock instructions at 0x866930E8');
+      if ((await readHalf(0x866930E8 + k * 2)) !== STOCK[k]) throw makeErr('Hook prep mismatch', 'Could not prepare your camera for saving.');
+      stockBytes[k*2] = STOCK[k] & 0xFF; stockBytes[k*2+1] = (STOCK[k] >>> 8) & 0xFF;
     }
-    appendLog('trampoline detected — restored stock RAM instructions before staging');
+    return stockBytes;
   }
 
-  async function stageAndArm(img, actionName, withCinema, progWrap, progBar, btnEl) {
-    const acknowledgement = $(actionName === 'install' ? 'ackInstallFlash' : 'ackUninstallFlash');
-    if (busy || !dev?.opened || !acknowledgement.checked) return;
-    acknowledgement.checked = false;
-    busy = true; syncButtons();
-    const origTxt = btnEl.textContent;
-    btnEl.textContent = 'Preparing\u2026';
-    setProg(progWrap, progBar, 2);
+  async function stageAndArm(imgOrBuilder, action, progW, progB) {
+    if (busy || !dev?.opened || flashDirty || commitPhase !== 'idle' || ramSession !== null) return;
+    clearFlashAcks();
+    busy = true; commitPhase = 'staging'; syncUI();
+    setHint('readyPermNote', '');
+    setHint('armedNote', '');
+    setHint('commitHint', '');
+    let mutated = false;
     try {
-      if (actionName === 'install' && withCinema) {
-        await verifyCinemaAnchors();
-      }
-      await prepareHookRegion();
-      appendLog(`staging 2048B (${actionName}${withCinema ? '+cinema' : ''}) @ 0x870F0000...`);
-      for (let off = 0; off < 2048; off += 2) {
+      await verifySignatures();
+      const dm = await readU32(DIRTY_MARKER_ADDR);
+      if (isDirtyMarker(dm)) throw makeErr('Dirty marker set before staging', 'A previous save did not finish cleanly. Take the battery out for 5 seconds and reconnect.');
+      const recFlags0 = await readHalf(REC_FLAGS_ADDR);
+      if (recFlags0 & 0x0006) throw makeErr('Recording active before flash stage', 'Stop recording on your camera first.');
+
+      mutated = true;
+      await writeU32(DIRTY_MARKER_ADDR, DIRTY_MARKER_VAL);
+      if ((await readU32(DIRTY_MARKER_ADDR)) !== DIRTY_MARKER_VAL) throw makeErr('Safety marker write failed', 'Could not prepare your camera for saving.');
+
+      const hookBytes = await prepareHookRegion();
+      const img = (typeof imgOrBuilder === 'function') ? imgOrBuilder(hookBytes) : imgOrBuilder;
+
+      for (let off = 0; off < V21_IMG_SIZE; off += 2) {
         const v = img[off] | (img[off + 1] << 8);
         await writeHalf(SRC_RAM + off, v);
-        if ((await readHalf(SRC_RAM + off)) !== v) throw new Error(`staging mismatch +0x${off.toString(16)}`);
-        if ((off & 63) === 0) setProg(progWrap, progBar, (off / 2048) * 88);
+        if ((await readHalf(SRC_RAM + off)) !== v) throw makeErr('Staging verify failed at +' + hex4(off), 'Could not prepare your camera for saving.');
+        if ((off & 127) === 0) setProg(progW, progB, (off / V21_IMG_SIZE) * 90);
       }
-      for (let k = 0; k < 10; k++) await writeHalf(STATUS_ADDR + k * 2, 0);
-      for (let k = 0; k < FLASH_STUB.length; k++) {
-        await writeHalf(LOADER_ADDR + k * 2, FLASH_STUB[k]);
-        if ((await readHalf(LOADER_ADDR + k * 2)) !== FLASH_STUB[k]) throw new Error('stub mismatch');
+      for (let k = 0; k < 8; k++) await writeU32(RB_RAM + k * 4, 0x00000000);
+      await writeU32(STATUS_ADDR + 0, 0x00000000);
+      await writeU32(STATUS_ADDR + 4, 0xFFFFFFFF);
+      await writeU32(STATUS_ADDR + 8, 0xFFFFFFFF);
+      await writeU32(STATUS_ADDR + 12, 0x00000000);
+      await writeU32(STATUS_ADDR + 16, 0x00000000);
+
+      for (let k = 0; k < FLASH_STUB_4K.length; k++) {
+        await writeHalf(LOADER_ADDR + k * 2, FLASH_STUB_4K[k]);
+        if ((await readHalf(LOADER_ADDR + k * 2)) !== FLASH_STUB_4K[k]) throw makeErr('Loader verify failed', 'Could not prepare your camera for saving.');
       }
+      const recFlags1 = await readHalf(REC_FLAGS_ADDR);
+      if (recFlags1 & 0x0006) throw makeErr('Camera started recording during staging', 'Your camera started recording. Stop recording and check your camera.');
+
       await writeHalf(HOOK_ADDR, HOOK_PATCH[0]);
+      if ((await readHalf(HOOK_ADDR)) !== HOOK_PATCH[0]) throw makeErr('Hook halfword 0 verify mismatch', 'Could not arm camera save hook.');
       await writeHalf(HOOK_ADDR + 2, HOOK_PATCH[1]);
-      setProg(progWrap, progBar, null);
-      pendingImg = img; pendingAction = actionName; pendingCinema = !!withCinema;
-      appendLog(`staged & armed (${actionName}${withCinema ? '+cinema' : ''}) — open Menu -> Video -> Rec Quality once`);
-      setUiState('commit', 'Step 1 of 2');
+      if ((await readHalf(HOOK_ADDR + 2)) !== HOOK_PATCH[1]) throw makeErr('Hook halfword 1 verify mismatch', 'Could not arm camera save hook.');
+
+      setProg(progW, progB, null);
+      pendingImg = img; pendingAction = action; commitPhase = 'armed';
+      $('commitKicker').textContent = 'Step 1 of 2';
+      $('commitLead').textContent = 'Opening that list finishes the save — you don’t need to pick anything yet. Keep USB-C plugged in, then click below.';
+      setUi('commit', 'Step 1 of 2');
     } catch (e) {
-      appendLog('ERROR: ' + e.message);
-      setProg(progWrap, progBar, null);
-      if (!logExpanded) toggleLog();
-    } finally {
-      btnEl.textContent = origTxt;
-      busy = false; syncButtons();
-    }
-  }
-
-  async function disarmHookAndScratch() {
-    await writeHalf(HOOK_ADDR, HOOK_STOCK[0]);
-    await writeHalf(HOOK_ADDR + 2, HOOK_STOCK[1]);
-    for (let k = 0; k < FLASH_STUB.length; k++) await writeHalf(LOADER_ADDR + k * 2, 0xFFFF);
-    for (let k = 0; k < 10; k++) await writeHalf(STATUS_ADDR + k * 2, 0xFFFF);
-  }
-
-  async function cancelCommit() {
-    if (busy) return;
-    busy = true; syncButtons();
-    $('btnCancelCommit').textContent = 'Cancelling\u2026';
-    try {
-      await disarmHookAndScratch();
-      const wasInstall = (pendingAction === 'install');
-      appendLog(`commit cancelled (${pendingAction || 'staged'}) — hook & scratchpad disarmed`);
-      pendingImg = null; pendingAction = ''; pendingCinema = false;
-      setProg('commitProgWrap', 'commitProgBar', null);
-      if (wasInstall) {
-        setInstallMode('persistent');
-        setUiState('ready', 'Connected');
+      pendingImg = null; pendingAction = '';
+      setProg(progW, progB, null);
+      log('ERROR: ' + e.message);
+      $('logBar').classList.remove('hidden');
+      if (mutated) {
+        commitPhase = 'unknown'; flashDirty = true;
+        showRecovery(
+          'Check your camera',
+          'Keep the battery in until the camera finishes what it was doing, then click below to check its status.',
+          'Check camera'
+        );
       } else {
-        setPersistentScreenMode(false, pb2State === 'installed_cinema');
-        setUiState('persistent_armed', 'Installed');
+        commitPhase = 'idle';
+        setHint(action === 'install' ? 'readyPermNote' : 'armedNote', friendlyError(e), true);
       }
-    } catch (e) {
-      appendLog('ERROR: ' + e.message);
-      if (!logExpanded) toggleLog();
     } finally {
-      $('btnCancelCommit').textContent = 'Cancel and undo';
-      busy = false; syncButtons();
+      busy = false; syncUI();
     }
+  }
+
+  async function runVerifyCore() {
+    commitPhase = 'verifying';
+    const stNow = await readStatusStable();
+    if (!stNow.stable) {
+      commitPhase = 'armed';
+      throw makeErr('Status unstable', 'Save is still finishing on your camera — wait 2 seconds and click Finish again.');
+    }
+    if (stNow.ran === 0) {
+      commitPhase = 'armed';
+      throw makeErr('Flash stub ran=0', 'Open Menu → Video → Rec Quality on your camera first, then click Finish.');
+    }
+    if (stNow.ran === 1 && (stNow.hdr0 === 0 || stNow.dst === 0)) {
+      commitPhase = 'armed';
+      throw makeErr('Flash stub in progress', 'Save is still in progress on your camera — wait 2 seconds and click Finish again.');
+    }
+    if (stNow.ran !== 1 || stNow.wrc !== 0 || stNow.rrc !== 0) {
+      flashDirty = true;
+      try { await restoreHook(false); await eraseStubAndStatus(); } catch (_) {}
+      commitPhase = 'unknown'; pendingImg = null; pendingAction = '';
+      showRecovery(
+        'Save reported an error',
+        'Keep the battery in until the camera stops, then reconnect USB-C and click Recheck camera.',
+        'Error'
+      );
+      throw makeErr(
+        `Camera save reported an error (ran=${stNow.ran} wrc=${hex8(stNow.wrc)} rrc=${hex8(stNow.rrc)})`,
+        'Your camera reported a save error. Keep the battery in until activity stops, then click Recheck camera.'
+      );
+    }
+
+    flashDirty = true;
+    const rb = await readRange(RB_RAM, V21_IMG_SIZE, f => setProg('commitProgWrap', 'commitProgBar', f * 100));
+    let mism = 0;
+    for (let i = 0; i < V21_IMG_SIZE; i++) if (rb[i] !== pendingImg[i]) mism++;
+    await restoreHook(false);
+    await eraseStubAndStatus();
+    setProg('commitProgWrap', 'commitProgBar', null);
+    if (mism !== 0) {
+      commitPhase = 'unknown'; pendingImg = null; pendingAction = '';
+      showRecovery(
+        'Check your camera',
+        'The saved data did not match. Keep the battery in until activity stops, then click Recheck camera.',
+        'Check camera'
+      );
+      throw makeErr('Saved data check failed (' + mism + ' bytes differed)', 'The saved data check failed. Click Recheck camera.');
+    }
+    await writeU32(DIRTY_MARKER_ADDR, 0xFFFFFFFF);
+    if ((await readU32(DIRTY_MARKER_ADDR)) !== 0xFFFFFFFF) {
+      commitPhase = 'unknown'; pendingImg = null; pendingAction = '';
+      showRecovery(
+        'Check your camera',
+        'Could not finish cleanup after saving. Keep the battery in until activity stops, then click Recheck camera.',
+        'Check camera'
+      );
+      throw makeErr('Could not clear safety marker after save', 'Could not finish cleanup after saving.');
+    }
+    flashDirty = false;
+    const isInstall = (pendingAction === 'install');
+    pendingImg = null; pendingAction = ''; commitPhase = 'idle';
+    pb2Kind = isInstall ? 'v21_4k' : 'stock';
+    if (isInstall) {
+      $('armedHeadline').textContent = 'Saved — 2 quick steps left';
+      $('armedSub').textContent = 'Your setup now stays on the camera across battery swaps.';
+    }
+    setUi(isInstall ? 'persistent_armed' : 'uninstalled', isInstall ? 'Saved' : 'Restored');
   }
 
   async function verifyAndFinish() {
-    if (busy || !pendingImg) return;
-    busy = true; syncButtons();
-    $('btnVerify').textContent = 'Checking\u2026';
-    setProg('commitProgWrap', 'commitProgBar', 5);
+    if (busy || commitPhase !== 'armed') return;
+    if (!isRamAction(pendingAction) && !pendingImg) return;
+    busy = true; syncUI();
+    setHint('commitHint', '');
     try {
-      const ran = await readU32(STATUS_ADDR);
-      const wrc = await readU32(STATUS_ADDR + 4);
-      const rrc = await readU32(STATUS_ADDR + 8);
-      const hdr0 = await readU32(STATUS_ADDR + 12);
-      const dst = await readU32(STATUS_ADDR + 16);
-      appendLog(`commit: ran=${ran} wrc=${hex8(wrc)} rrc=${hex8(rrc)} hdr0=${hex8(hdr0)} dst=${hex8(dst)}`);
-      if (ran !== 1) {
-        throw new Error('It looks like Rec Quality wasn\u2019t opened yet \u2014 open Menu -> Video -> Rec Quality on your camera, then click Finish again.');
-      }
-
-      let rb = null, mism = 0, cleanupErr = null;
-      try {
-        rb = await readRange(RB_RAM, 2048, frac => setProg('commitProgWrap', 'commitProgBar', 10 + frac * 80));
-        for (let off = 0; off < 2048; off++) {
-          if (rb[off] !== pendingImg[off]) mism++;
-        }
-      } finally {
-        try {
-          await disarmHookAndScratch();
-        } catch (ce) {
-          cleanupErr = ce;
-        }
-      }
-      setProg('commitProgWrap', 'commitProgBar', null);
-      if (cleanupErr) throw new Error(`cleanup failed after save (${cleanupErr.message})`);
-      if (wrc !== 0 || rrc !== 0) {
-        throw new Error(`save failed (wrc=${hex8(wrc)} rrc=${hex8(rrc)}) — temporary hook restored`);
-      }
-      if (mism !== 0) {
-        throw new Error(`verification mismatch (${mism} bytes) — temporary hook restored`);
-      }
-
-      const isInstall = (pendingAction === 'install');
-      const withCinema = pendingCinema;
-      appendLog(`VERIFIED 2048/2048 flash read-back bytes (${pendingAction}${withCinema ? '+cinema' : ''}) & volatile hook restored`);
-      pendingImg = null; pendingAction = ''; pendingCinema = false;
-      if (isInstall) {
-        pb2State = withCinema ? 'installed_cinema' : 'installed_standard';
-        setPersistentScreenMode(true, withCinema);
-        setUiState('persistent_armed', 'Installed');
-      } else {
-        pb2State = 'stock';
-        $('optCinemaMode').checked = false;
-        updateReadyLabels();
-        setInstallMode('ram');
-        $('readyHeadline').textContent = 'Factory stock restored!';
-        $('readyRamNote').textContent = 'Unplug USB and remove the battery for 5 seconds to finish returning to factory stock.';
-        setUiState('ready', 'Restored');
-      }
+      if (isRamAction(pendingAction)) await runRamVerifyCore();
+      else await runVerifyCore();
     } catch (e) {
-      appendLog('ERROR: ' + e.message);
+      if (commitPhase === 'verifying') commitPhase = (dev && dev.opened) ? 'armed' : 'unknown';
+      log('ERROR: ' + e.message);
+      $('logBar').classList.remove('hidden');
+      setHint('commitHint', friendlyError(e), true);
       setProg('commitProgWrap', 'commitProgBar', null);
-      if (!logExpanded) toggleLog();
     } finally {
-      $('btnVerify').textContent = 'I opened the menu \u2014 Finish';
-      busy = false; syncButtons();
+      busy = false; syncUI();
     }
   }
 
-  function toggleLog() {
-    logExpanded = !logExpanded;
-    $('logBox').classList.toggle('hidden', !logExpanded);
-    $('logBarCaret').innerHTML = logExpanded ? 'Hide &#9652;' : 'Show &#9662;';
+  async function cancelCommit() {
+    if (busy || !dev?.opened || commitPhase !== 'armed') return;
+    busy = true; syncUI();
+    setHint('commitHint', '');
+    let routedToVerify = false;
+    const ramAct = isRamAction(pendingAction);
+    const wasRamApply = (pendingAction === 'ram_apply');
+    try {
+      const st0 = await readStatusStable();
+      if (!st0.stable || st0.ran !== 0) {
+        routedToVerify = true;
+        if (ramAct) await runRamVerifyCore();
+        else await runVerifyCore();
+        return;
+      }
+      await restoreHook(false);
+      const st1 = await readStatusStable();
+      if (!st1.stable || st1.ran !== 0) {
+        routedToVerify = true;
+        if (ramAct) await runRamVerifyCore();
+        else await runVerifyCore();
+        return;
+      }
+      if (ramAct) {
+        await eraseStubAndStatus();
+        pendingAction = ''; pendingRamMeta = null; commitPhase = 'idle';
+        switchToPersistentAfterRestore = false;
+        if (wasRamApply) showStep(5);
+        else setUi('ram_armed', 'Unlocked');
+        return;
+      }
+      await restoreHook(true);
+      await eraseStubAndStatus();
+      await writeU32(DIRTY_MARKER_ADDR, 0xFFFFFFFF);
+      if ((await readU32(DIRTY_MARKER_ADDR)) !== 0xFFFFFFFF) throw makeErr('Could not clear safety marker', 'Could not finish cancelling.');
+      flashDirty = false;
+      pendingImg = null; pendingAction = ''; commitPhase = 'idle';
+      if (pb2Kind === 'stock') showStep(5);
+      else setUi('persistent_armed', 'Cancelled');
+    } catch (e) {
+      if (commitPhase === 'verifying') commitPhase = (dev && dev.opened) ? 'armed' : 'unknown';
+      if (!(routedToVerify && commitPhase === 'armed')) {
+        flashDirty = true; commitPhase = 'unknown'; pendingImg = null; pendingAction = ''; pendingRamMeta = null;
+        showRecovery(
+          ramAct ? 'Pull battery to reset' : 'Check your camera',
+          ramAct
+            ? 'Could not confirm cancel. Take the battery out for 5 seconds to return to normal.'
+            : 'Keep the battery in until the camera finishes what it was doing, then click below to check its status.',
+          ramAct ? 'Pull battery' : 'Check camera'
+        );
+      } else {
+        setHint('commitHint', friendlyError(e), true);
+      }
+      log('ERROR: ' + e.message);
+      $('logBar').classList.remove('hidden');
+    } finally {
+      busy = false; syncUI();
+    }
   }
-  $('btnLogToggle').onclick = toggleLog;
 
-  async function handleConnect(readOnlyOnly) {
-    if (!navigator.usb) { $('waitingHint').textContent = 'Please open this page in Google Chrome (Safari is not supported).'; return; }
-    if (busy) return;
-    busy = true; syncButtons();
+  async function handleConnect(ro) {
+    if (!navigator.usb || busy) return;
+    busy = true; syncUI();
+    setHint('waitingHint', '');
     try {
       const d = await navigator.usb.requestDevice({ filters: [{ vendorId: VID, productId: PID }] });
-      await openDevice(d);
-      await inspectAndRoute(readOnlyOnly);
-    } catch (e) {
-      if (e.name !== 'NotFoundError') {
-        $('waitingHint').textContent = e.message;
-        appendLog('ERROR: ' + e.message);
+      dev = d; epOut = 0; epIn = 0;
+      if (!dev.opened) await dev.open();
+      if (!dev.configuration) await dev.selectConfiguration(1);
+      await dev.claimInterface(0);
+      for (const ep of (dev.configuration?.interfaces?.[0]?.alternate?.endpoints || [])) {
+        if (ep.type === 'bulk' && ep.direction === 'out' && !epOut) epOut = ep.endpointNumber;
+        if (ep.type === 'bulk' && ep.direction === 'in' && !epIn) epIn = ep.endpointNumber;
       }
-    } finally { busy = false; syncButtons(); }
+      if (!epOut || !epIn) throw makeErr('Camera USB endpoints not found', 'Could not connect to your camera. Make sure it is in Service Mode.');
+      commitPhase = 'idle'; pendingImg = null; pendingAction = ''; pendingRamMeta = null;
+      await inspectAndRoute(ro);
+    } catch (e) {
+      log('ERROR: ' + e.message);
+      $('logBar').classList.remove('hidden');
+      if (currentUi === 'waiting') setHint('waitingHint', friendlyError(e), true);
+    } finally {
+      busy = false; syncUI();
+    }
   }
 
-  $('btnConnect').onclick            = () => handleConnect(false);
-  $('btnCompat').onclick             = () => handleConnect(true);
-  $('tabModeRam').onclick            = () => setInstallMode('ram');
-  $('tabModePersistent').onclick     = () => setInstallMode('persistent');
-  $('optCinemaMode').onchange        = () => { syncCinemaCard(); syncButtons(); };
-  $('btnUnlockRam').onclick          = () => applyRamUnlock(true);
-  $('btnRestoreRam').onclick         = () => applyRamUnlock(false);
+  // Wire approved 5-step wizard + WebUSB actions
+  $('ackDisclaimer').onchange = () => { $('btnAcceptDisclaimer').disabled = !$('ackDisclaimer').checked; };
+  $('btnAcceptDisclaimer').onclick = () => { if ($('ackDisclaimer').checked) setUi('waiting', 'Waiting'); };
+  $('btnConnect').onclick = () => handleConnect(false);
+  $('btnCompat').onclick = () => handleConnect(true);
+  $('btnRecoveryReconnect').onclick = () => handleConnect(false);
+
+  $('btnWizardBack').onclick = () => { if (st.wizardStep > 1) showStep(st.wizardStep - 1); };
+  $('btnNextLook').onclick = () => showStep(2);
+  $('btnNextSize').onclick = () => showStep(3);
+  $('btnNextExtras').onclick = () => showStep(4);
+  $('btnNextConfirm').onclick = () => showStep(5);
+
+  $('tabModeRam').onclick = () => { st.installMode = 'ram'; syncUI(); };
+  $('tabModePersistent').onclick = () => { st.installMode = 'persistent'; syncUI(); };
+  $('btnRegionNtsc').onclick = () => { st.region = 'ntsc'; syncUI(); };
+  $('btnRegionPal').onclick  = () => { st.region = 'pal'; syncUI(); };
+  $('btnOg2398').onclick = () => { st.ogFps = '23.98p'; syncUI(); };
+  $('btnOg2400').onclick = () => { st.ogFps = '24.00p'; syncUI(); };
+  $('btnLookStd').onclick = () => { st.lookNr0 = false; syncUI(); };
+  $('btnLookNr0').onclick = () => { st.lookNr0 = true; syncUI(); };
+  for (const [id, k] of [['btnRes6k','6k'],['btnRes46k','46k'],['btnRes42k','42k'],['btnRes384k','384k'],['btnRes288k','288k']])
+    $(id).onclick = () => { st.resKey = k; syncUI(); };
+  for (const [id, b] of [['ogBr200','200m'],['ogBr150','150m'],['ogBr100','100m'],['ogBr72','72m']])
+    $(id).onclick = () => { st.ogBr = b; syncUI(); };
+
+  $('btnEditScope24').onclick = () => { st.sc24Open = !st.sc24Open; syncUI(); };
+  $('btnToggleScope24').onclick = () => { st.scope24 = !st.scope24; if (!st.scope24) st.sc24Open = false; syncUI(); };
+  $('sc24_2398').onclick = () => { st.sc24Fps = '23.98p'; syncUI(); };
+  $('sc24_2400').onclick = () => { st.sc24Fps = '24.00p'; syncUI(); };
+  for (const [id, k] of [['scRes6k','6k_scope'],['scRes4k','4k_scope'],['scResUhd','uhd_scope'],['scRes288k','288k_scope']])
+    $(id).onclick = () => { st.sc24Res = k; syncUI(); };
+  for (const [id, b] of [['sc24Br200','200m'],['sc24Br150','150m'],['sc24Br100','100m'],['sc24Br72','72m']])
+    $(id).onclick = () => { st.sc24Br = b; syncUI(); };
+
+  $('btnToggleScope48').onclick = () => { st.scope48 = !st.scope48; syncUI(); };
+  $('sc48_4795').onclick = () => { st.sc48Fps = '47.95p'; syncUI(); };
+  $('sc48_4800').onclick = () => { st.sc48Fps = '48.00p'; syncUI(); };
+  for (const [id, b] of [['sc48Br200','200m'],['sc48Br150','150m'],['sc48Br100','100m'],['sc48Br72','72m']])
+    $(id).onclick = () => { st.sc48Br = b; syncUI(); };
+  $('btnToggleHdmi').onclick = () => { st.hdmi1080 = !st.hdmi1080; syncUI(); };
+
+  $('ackInstallFlash').onchange = syncUI;
+  $('ackUninstallFlash').onchange = syncUI;
+  $('btnUnlockRam').onclick = () => applyRam(true);
+  $('btnRestoreRam').onclick = () => applyRam(false);
+  $('btnInstallFlash').onclick = () => stageAndArm(hk => buildPostboot2V21Image(selectedProfile().options, hk), 'install', 'readyProgWrap', 'readyProgBar');
+  $('btnUninstallFlash').onclick = () => stageAndArm(makeStockPb24k(), 'uninstall', 'armedProgWrap', 'armedProgBar');
   $('btnSwitchToPersistent').onclick = () => {
-    updateReadyLabels();
-    setInstallMode('persistent');
-    setUiState('ready', 'Connected');
+    if (flashDirty || busy) return;
+    if (ramSession !== null) {
+      return applyRam(false, { switchToPersistent: true });
+    }
+    st.installMode = 'persistent';
+    showStep(1);
   };
-  $('btnChangePermOptions').onclick  = () => {
-    $('optCinemaMode').checked = (pb2State !== 'installed_cinema');
-    updateReadyLabels();
-    setInstallMode('persistent');
-    setUiState('ready', 'Connected');
-  };
-  $('btnInstallFlash').onclick       = () => {
-    const withCinema = $('optCinemaMode').checked;
-    return stageAndArm(buildPostboot2Image(withCinema), 'install', withCinema, 'readyProgWrap', 'readyProgBar', $('btnInstallFlash'));
-  };
-  $('btnUninstallFlash').onclick     = () => stageAndArm(makeStockPb2(), 'uninstall', false, 'armedProgWrap', 'armedProgBar', $('btnUninstallFlash'));
-  $('ackInstallFlash').onchange      = syncButtons;
-  $('ackUninstallFlash').onchange    = syncButtons;
-  $('btnVerify').onclick             = verifyAndFinish;
-  $('btnCancelCommit').onclick       = cancelCommit;
+  $('btnChangePermOptions').onclick = () => { if (!flashDirty && ramSession === null) { st.installMode = 'persistent'; showStep(1); } };
+  $('btnVerify').onclick = verifyAndFinish;
+  $('btnCancelCommit').onclick = cancelCommit;
+  $('btnDoneStartOverRam').onclick = () => setUi('waiting', 'Waiting');
+  $('btnDoneStartOverUninstall').onclick = () => setUi('waiting', 'Waiting');
 
   navigator.usb?.addEventListener('disconnect', e => {
     if (dev && e.device === dev) {
-      dev = null; pendingImg = null; pendingAction = ''; pendingCinema = false;
-      setInstallMode('ram');
-      setUiState('waiting', 'Waiting');
+      const wasRamOp = ramMutating || isRamAction(pendingAction);
+      const interrupted = (commitPhase !== 'idle' || !!pendingImg || !!pendingAction || ramMutating);
+      dev = null; pendingImg = null; pendingAction = ''; pendingRamMeta = null;
+      commitPhase = 'idle'; ramMutating = false; ramSession = null; switchToPersistentAfterRestore = false;
+      if (interrupted) {
+        flashDirty = true;
+        showRecovery(
+          wasRamOp ? 'Pull battery to reset' : 'Keep battery power connected',
+          wasRamOp
+            ? 'USB-C was unplugged before the Temporary change finished. Take the battery out for 5 seconds, then turn the camera back on.'
+            : 'USB-C was unplugged during a save. Keep the battery in until the camera finishes what it was doing, then reconnect and click Recheck camera.',
+          wasRamOp ? 'Pull battery' : 'Interrupted'
+        );
+      } else if (currentUi === 'ram_armed') {
+        $('btnDoneStartOverRam').classList.remove('hidden');
+        setStatus('Unplugged', '');
+        syncUI();
+      }
     }
   });
+
+  setUi('disclaimer', 'Waiting');
 })();
 </script>
 </body>
