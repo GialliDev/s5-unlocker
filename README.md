@@ -97,6 +97,6 @@ Because the original Lumix S5 and Blackmagic Cinema Camera 6K share the same IMX
 
 Special thanks to **Shueib Dahir** for helping test this release on real hardware.
 
-[macOS CLI](mac-cli/) · [Android app (v1.5 · RAM-only)](https://github.com/rileydeacon/s5-unlocker/releases/tag/v1.5) · [Report an issue](https://github.com/rileydeacon/s5-unlocker/issues)
+[macOS native terminal app (v2)](mac-cli/) · [Android app (v1.5 · RAM-only)](https://github.com/rileydeacon/s5-unlocker/releases/tag/v1.5) · [Report an issue](https://github.com/rileydeacon/s5-unlocker/issues)
 
 Provided as is under the [MIT License](LICENSE). Use at your own risk.
