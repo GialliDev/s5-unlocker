@@ -1191,7 +1191,8 @@
     let off = 0x000;
     for (const q of ntscUi) { dv.setUint16(off, q, true); dv.setUint16(off+2, 0x0101, true); dv.setUint32(off+4, 0, true); off += 8; }
     dv.setUint16(off, 0xFFFF, true); dv.setUint16(off+2, 0, true); dv.setUint32(off+4, 0, true);
-    const palUi = pal25 ? PAL_UI_PAL25 : PAL_UI_NEW;
+    const palUiBase = pal25 ? PAL_UI_PAL25 : PAL_UI_NEW;
+    const palUi = hide59k30 ? palUiBase.filter(q => q !== 0x00F3 && q !== 0x80F3) : palUiBase;
     off = 0x160;
     for (const q of palUi) { dv.setUint16(off, q, true); dv.setUint16(off+2, 0x0101, true); dv.setUint32(off+4, 0, true); off += 8; }
     dv.setUint16(off, 0xFFFF, true); dv.setUint16(off+2, 0, true); dv.setUint32(off+4, 0, true);
