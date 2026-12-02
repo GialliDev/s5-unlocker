@@ -1,6 +1,6 @@
 # S5 Unlocker v2
 
-Unlocks **Open Gate** (5 sizes, 23.98p / True 24.00p / PAL 25p), **Full-Width CinemaScope 24p & 48p**, **10-bit 1080p 120p Slow Motion**, **Cinema Mode (0% V-Log NR & Sharpening)**, **live HDMI**, and **unlimited recording** on the original **Lumix DC-S5 (Firmware 2.9)**.
+Unlocks **Open Gate** (5 sizes, 23.98p / True 24.00p / PAL 25p), **Full-Width CinemaScope 24p & 48p**, **Cinema Mode (0% V-Log NR & Sharpening)**, **live HDMI**, and **unlimited recording** on the original **Lumix DC-S5 (Firmware 2.9)**. *(10-bit 1080p 120p S&Q slow motion is temporarily paused while we fix a playback bug for v2.1.)*
 
 This is an unofficial tool, not affiliated with Panasonic. **Only the original Lumix DC-S5 on stock firmware 2.9 is supported** (the S5D, S5II, and S5IIX are not officially supported). If you are interested in support for your camera, you are welcome to fork this repository and proceed with your own independent research.
 
@@ -19,7 +19,7 @@ v2 gives you a lot more control than v1.7, which means **you choose your custom 
 | **Open Gate** *(always included)* | Full 3:2 sensor in your choice of **6K, 4.6K, 4.2K, 3.84K, or 2.88K**, at **23.98p**, **True 24.00p** (NTSC), or **25.00p** (PAL), at **200M / 150M / 100M / 72M** | Adds to the top of your MOV list (doesn't replace any stock mode). You pick **one** Open Gate size, bitrate, and frame rate at a time. |
 | **CinemaScope 24p** *(NTSC · on by default)* | Full-width widescreen (`~2.45:1`) in **CS6K (`5952×2432`), CS4K (`4096×1664`), UHD Wide (`3840×1536`), or CS3K (`2880×1152`)** at **23.98p** or **True 24.00p** with **~15 ms** rolling shutter | **Shares the unlocked `5.9K` slots** (doesn't replace any stock mode). Turn CinemaScope 24p **Off** in the installer if you want regular 16:9 `5.9K 23.98p` / `5.9K 29.97p` instead. |
 | **CinemaScope 48p** *(NTSC · off by default)* | Full-width **`3840×1600` (`2.40:1`)** at **47.95p** or **True 48.00p** with **~15 ms** rolling shutter and **zero horizontal crop** | **Replaces `4K 60p 200M 10-bit`.** Leave this **Off** if you need stock 4K 60p 10-bit. (`4K 60p 150M 8-bit`, `C4K 60p`, and PAL `4K 50p` are untouched.) |
-| **10-bit 1080p 120p Slow Motion** *(NTSC · included automatically)* | Upgrades **S&Q** full-frame 1080p slow motion (up to 120 fps) to **10-bit 4:2:2** | **Upgrades `S&Q → FHD 23.98p` (`24M` MP4)** to 10-bit 4:2:2 (recorded `.MP4` is true 10-bit 4:2:2 even if the Rec Quality detail text still says 420/8-bit). |
+| **10-bit 1080p 120p Slow Motion** *(temporarily paused)* | *Paused while we fix an S&Q playback corruption bug for v2.1.* | S&Q mode stays 100% stock for now. |
 | **Cinema Mode (0% NR)** *(optional)* | True 0% V-Log sharpening and noise reduction at slider `0` (plus disables hardware 3D temporal NR across all Photo Styles) | Turns off hardware 3D temporal NR globally while active. Raising Sharpness or NR to `+0.5` or higher in V-Log restores stock 2D processing. |
 | **Force 1080p HDMI** *(optional)* | Locks HDMI output to clean 1080p while recording | Disables 4K HDMI output while active. |
 

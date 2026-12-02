@@ -965,12 +965,7 @@
     [0x87453FD4, 0x00003535, 0x00001349],
   ];
   const HDMI1080_U16 = [[0x866BF65E, 0xD109, 0xE02C]];
-  const FHD120_U16 = [
-    [0x868251F6, 0x247D, 0x249B],
-    [0x874517DA, 0x2F93, 0x2FBA],
-    [0x874521C2, 0x1A15, 0x1A3D],
-    [0x87452772, 0x2F93, 0x2FBA],
-  ];
+  const FHD120_U16 = []; // Paused in v2.0.1 (BUG-001: S&Q MP4 playback corruption)
 
   const OG_RES = {
     '6k':[5952,3968,3072,2880], '46k':[4608,3072,2304,2304], '42k':[4224,2816,2176,2048],
@@ -1580,7 +1575,7 @@
         cinema: st.lookNr0,
         open_gate_true24: !pal && st.ogFps === '24.00p',
         hdmi1080: st.hdmi1080,
-        fhd120: !pal,
+        fhd120: false,
         scope24,
         ...(scope24 && {
           scope24_mode: st.sc24Fps === '24.00p' ? 'scope_2400' : 'scope_2398',
