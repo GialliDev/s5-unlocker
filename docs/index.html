@@ -1188,11 +1188,12 @@
     return { hooksBlob: out, labels };
   }
 
-  function buildCopyBlob(pal25, hooksBlob = null) {
+  function buildCopyBlob(pal25, hooksBlob = null, hide59k30 = false) {
     const cb = new Uint8Array(COPY_BLOB_LEN); cb.fill(0xFF);
     const dv = new DataView(cb.buffer);
+    const ntscUi = hide59k30 ? NTSC_UI_NEW.filter(q => q !== 0x00F4 && q !== 0x80F4) : NTSC_UI_NEW;
     let off = 0x000;
-    for (const q of NTSC_UI_NEW) { dv.setUint16(off, q, true); dv.setUint16(off+2, 0x0101, true); dv.setUint32(off+4, 0, true); off += 8; }
+    for (const q of ntscUi) { dv.setUint16(off, q, true); dv.setUint16(off+2, 0x0101, true); dv.setUint32(off+4, 0, true); off += 8; }
     dv.setUint16(off, 0xFFFF, true); dv.setUint16(off+2, 0, true); dv.setUint32(off+4, 0, true);
     const palUi = pal25 ? PAL_UI_PAL25 : PAL_UI_NEW;
     off = 0x160;
@@ -1482,7 +1483,7 @@
     for (const [a, s, p] of all16) { dv.setUint32(off, a, true); dv.setUint16(off+4, s & 0xFFFF, true); dv.setUint16(off+6, p & 0xFFFF, true); off += 8; }
     dv.setUint32(off, 0, true);
 
-    img.set(buildCopyBlob(pal25, hooksBlob), V21_OFF_COPY);
+    img.set(buildCopyBlob(pal25, hooksBlob, !pal25 && !!opts.scope24), V21_OFF_COPY);
     dv.setUint32(V21_OFF_META + 0, V21_MAGIC, true);
     dv.setUint32(V21_OFF_META + 4, V21_SCHEMA, true);
     dv.setUint32(V21_OFF_META + 8, V21_IMG_SIZE, true);
@@ -2053,7 +2054,7 @@
           snapScratch[off] = hv & 0xFF;
           snapScratch[off + 1] = (hv >>> 8) & 0xFF;
         }
-        const cb = buildCopyBlob(pal25, hooksBlob);
+        const cb = buildCopyBlob(pal25, hooksBlob, !pal25 && !!options.scope24);
         cmdBuf = buildRamCommandBuffer(
           0,
           pre32.map(([a, , want]) => [a, want]),
