@@ -1,21 +1,23 @@
-# S5 Unlocker v2.1
+# S5 Unlocker v2.2
 
-Unlocks **Open Gate** (5 oversampled sizes, 23.98p / True 24.00p / PAL 25p), **Full-Width CinemaScope** (NTSC 24p / 48p / 60p & PAL 25p / 50p), **ALL-I 400M 4K & 200M 1080p** (NTSC), **True 10-bit 4:2:2 1080p S&Q Slow Motion**, **Cinema Mode (0% V-Log NR & Sharpening)**, **live HDMI**, and **unlimited recording** on the original Lumix S5.
+Unlocks **Open Gate** (5 oversampled sizes, 23.98p / True 24.00p / PAL 25p), **Full-Width CinemaScope** (NTSC 24p / 48p / 60p & PAL 25p / 50p), **True 24.00p 4K UHD**, **13 Native ALL-I Modes** (400M C4K, 4K UHD & 4K Anamorphic 4:3 + 200M 1080p, incl. True 24.00p), **True 10-bit 4:2:2 1080p 24p S&Q Slow Motion** (NTSC), **Cinema Mode (0% V-Log NR & Sharpening)**, **live HDMI**, and **unlimited recording** on the original Lumix S5.
 
 This is an unofficial tool, not affiliated with Panasonic. **Only the original Lumix DC-S5 on stock firmware 2.9 is supported** (the S5D, S5II, and S5IIX are not officially supported). If you are interested in support for your camera, you are welcome to fork this repository and proceed with your own independent research.
 
-**[Open in Chrome (v2.1)](https://rileydeacon.github.io/s5-unlocker/)** · **[Troubleshooting & FAQ](https://rileydeacon.github.io/s5-unlocker/troubleshooting.html)** · **[Buy me a coffee](https://rileydeacon.com/tips/)**
+**[Open in Chrome (v2.2)](https://rileydeacon.github.io/s5-unlocker/)** · **[Troubleshooting & FAQ](https://rileydeacon.github.io/s5-unlocker/troubleshooting.html)** · **[Buy me a coffee](https://rileydeacon.com/tips/)**
 
 ---
 
-## What's New in v2.1
+## What's New in v2.2
 
-- **Full PAL (50 Hz) CinemaScope:** PAL shooters now get **CinemaScope 25p** (all 4 sizes) and **CinemaScope 50p** (`3840×1664`, full sensor width, zero horizontal crop).
-- **NTSC CinemaScope 59.94p:** Full-width `3840×1664` at `59.94p` alongside `3840×1600` at `47.95p` and `True 48.00p`.
-- **ALL-I 400M 4K / C4K & 200M 1080p (NTSC · optional):** Unlocks 7 native 10-bit 4:2:2 ALL-Intra modes without replacing any stock modes. (V60/V90 card recommended for sustained 400M.)
-- **True 10-bit 4:2:2 1080p S&Q Slow Motion (optional):** Upgrades 1080p S&Q slow motion (`23.98p` / `29.97p` NTSC up to 120fps, and `25p` PAL up to 100fps) to true 10-bit 4:2:2 H.264. *Note: the camera menu still displays "8-bit 4:2:0", while the recorded clip is true 10-bit 4:2:2.*
-- **Clean 5.9K & Photo Mode Coexistence:** Stock `5.9K 29.97p` (NTSC) now records and plays back cleanly alongside CinemaScope 24p, and Photo modes (`3:2` / `4:3` / `1:1`) never show CinemaScope letterboxing.
-- **Hardened 8 KiB Always On Loader:** Fixes the v2.0 PAL 25p Always On cold-boot reboot bug and adds automatic upgrade/uninstall support for v1.x, v2.0, and v2.1 installs.
+- **Native True `24.00p` in 4K UHD (16:9):** Adds native `4K 24.00p 150M 10-bit 4:2:2 LongGOP` in NTSC MOV — exact `24.000 fps` (`24000/1000`) without replacing any stock mode.
+- **Expanded ALL-I Suite (13 Native NTSC Modes · optional):**
+  - **4K Anamorphic 4:3 (`3328×2496`) 400M 10-bit 4:2:2 ALL-I:** `29.97p`, `23.98p`, and True `24.00p`.
+  - **True `24.00p` ALL-I:** `C4K 400M`, `4K UHD 400M`, and `1080p 200M` alongside all existing `23.98p` / `29.97p` / `59.94p` ALL-I modes.
+  - *(V60/V90 card recommended for sustained 400M recording; 1080p 200M works on V30.)*
+- **CinemaScope Isolation Hardening (#24):** All 16 CinemaScope runtime hooks now check the camera's active format and effective quality ID, preventing stale MOV quality slots from affecting Open Gate or MP4 modes.
+- **PAL S&Q Fix (#23):** 10-bit 4:2:2 1080p S&Q is now scoped strictly to live-verified **NTSC `23.98p` S&Q** (up to 120fps); PAL S&Q (`25p`/`50p`) and NTSC `29.97p`/`59.94p` S&Q remain 100% factory stock with zero playback corruption.
+- **Includes all v2.1 features & hotfixes:** Full PAL CinemaScope (`25p` / `50p`), NTSC CinemaScope `59.94p`, APS-C High-FPS crop isolation (`#18`/`#19`), PAL CinemaScope MF Assist fix, centered Mode 11 framing, and automatic upgrade/uninstall support for v1.x, v2.0, v2.1, and v2.2 installs.
 
 ---
 
@@ -26,8 +28,8 @@ This is an unofficial tool, not affiliated with Panasonic. **Only the original L
 | **Open Gate** *(always included)* | Full 3:2 sensor in your choice of **6K, 4.6K, 4.2K, 3.84K, or 2.88K**, at **23.98p**, **True 24.00p** (NTSC), or **25.00p** (PAL), at **200M / 150M / 100M / 72M** | Adds to the top of your MOV list (doesn't replace any stock mode). You pick **one** Open Gate size, bitrate, and frame rate at a time. |
 | **CinemaScope 24p / 25p** *(on by default)* | Full-width widescreen (`~2.45:1`) in **CS6K (`5952×2432`), CS4K (`4096×1664`), UHD Wide (`3840×1536`), or CS3K (`2880×1152`)** at **23.98p / 24.00p** (NTSC) or **25.00p** (PAL) with **~15 ms** rolling shutter | Uses one unlocked `5.9K` slot. In NTSC, stock `5.9K 29.97p` stays intact and records/plays back normally alongside it; in PAL, CinemaScope 25p uses the `5.9K 25p` slot. |
 | **CinemaScope High-FPS** *(off by default)* | Full-width widescreen with **~15 ms** rolling shutter and **zero horizontal crop**: **`3840×1600`** (`2.40:1`) at **47.95p / 48.00p** (NTSC), or **`3840×1664`** (`2.31:1`) at **59.94p** (NTSC) / **50.00p** (PAL) | **Replaces `4K 60p 200M 10-bit` (NTSC) or `4K 50p 200M 10-bit` (PAL).** Leave this **Off** if you need stock 4K 50p/60p 10-bit. (`4K 60p 150M 8-bit` and `C4K 60p` are untouched.) |
-| **ALL-I 400M / 200M** *(NTSC · off by default)* | Native 10-bit 4:2:2 ALL-Intra in **C4K / 4K 400M** (`23.98p`, `29.97p`) and **1080p 200M** (`23.98p`, `29.97p`, `59.94p`) | Adds 7 native modes to your MOV list without replacing any stock mode. Use a V60/V90 card for sustained 400M recording. |
-| **10-bit 4:2:2 1080p S&Q** *(off by default)* | Upgrades 1080p S&Q slow motion (`23.98p` / `29.97p` NTSC up to 120fps, `25p` PAL up to 100fps) to true 10-bit 4:2:2 H.264 | Camera menu still says `8-bit 4:2:0`, while the recorded clip is true 10-bit 4:2:2 (uses 30M base bitrate → ~150M real-time at 5× 120fps). Stock 4K S&Q is untouched. |
+| **ALL-I 400M / 200M** *(NTSC · off by default)* | 13 native 10-bit 4:2:2 ALL-Intra modes: **C4K / 4K / 4K Anamorphic 4:3 (`3328×2496`) 400M** (`23.98p`, `24.00p`, `29.97p`) and **1080p 200M** (`23.98p`, `24.00p`, `29.97p`, `59.94p`) | Adds 13 native modes to your MOV list without replacing any stock mode. Use a V60/V90 card for sustained 400M recording. |
+| **10-bit 4:2:2 1080p S&Q** *(NTSC · always included in NTSC)* | Upgrades NTSC 1080p `23.98p` S&Q slow motion (up to 120fps) to true 10-bit 4:2:2 H.264 | Camera menu still says `8-bit 4:2:0`, while the recorded clip is true 10-bit 4:2:2 (uses 30M base bitrate → ~150M real-time at 5× 120fps). PAL S&Q and stock 4K S&Q are 100% untouched. |
 | **Cinema Mode (0% NR)** *(optional)* | True 0% V-Log sharpening and noise reduction at slider `0` (plus disables hardware 3D temporal NR across all Photo Styles) | Turns off hardware 3D temporal NR globally while active. Raising Sharpness or NR to `+0.5` or higher in V-Log restores stock 2D processing. |
 | **Force 1080p HDMI** *(optional)* | Locks HDMI output to clean 1080p while recording | Disables 4K HDMI output while active. |
 
@@ -83,7 +85,7 @@ In stock firmware 2.9, setting V-Log **Sharpness = 0** and **Noise Reduction = 0
 
 Because the original Lumix S5 and Blackmagic Cinema Camera 6K share the same IMX410 sensor, John Druzbik built free, white-preserving **65-point V-Log → V-Log match LUTs** that pair naturally with Open Gate and 0% NR:
 
-- **Internal S5 Unlocker v2.1 footage:** Use `S5_VLog_to_VLog_match_BMCC6K.cube` on **Node 1** ahead of your normal V-Log → Rec.709 CST or show LUT (stays in V-Log/V-Gamut with zero exposure or white-balance shift).
+- **Internal S5 Unlocker v2.2 footage:** Use `S5_VLog_to_VLog_match_BMCC6K.cube` on **Node 1** ahead of your normal V-Log → Rec.709 CST or show LUT (stays in V-Log/V-Gamut with zero exposure or white-balance shift).
 - **External BRAW footage:** Use `S5_BRAW_VLog_to_VLog_match_BMCC6K.cube`.
 - **[Read the full study & download the LUTs free at johndruzbik.com](https://johndruzbik.com/blog/five-camera-color-matrix-remapping/)**
 
