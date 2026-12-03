@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>S5 Unlocker — Troubleshooting &amp; FAQ</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 108 108'%3E%3Crect width='108' height='108' rx='0' fill='%23151515'/%3E%3Crect x='24' y='34' width='60' height='40' rx='0' fill='none' stroke='%23C1C1C1' stroke-width='4'/%3E%3Ccircle cx='54' cy='54' r='6.5' fill='%23B8212F'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --board:   #0B0B0B;
+    --surface: #151515;
+    --hover:   #242424;
+    --dim:     #8E8E8E;
+    --light:   #C8C8C8;
+    --needle:  #EFEFEF;
+    --signal:  #B8212F;
+    --sans: "Geist", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; min-height: 100%;
+    background: var(--board); color: var(--light);
+    font-family: var(--sans);
+    text-wrap: pretty;
+    -webkit-font-smoothing: antialiased;
+  }
+  body {
+    min-height: 100dvh; display: flex; flex-direction: column;
+    background: radial-gradient(900px 520px at 50% 18%, rgba(255,255,255,0.025), transparent 70%), var(--board);
+  }
+  header {
+    border-bottom: 1px solid var(--hover);
+    padding: 16px 24px;
+    display: flex; align-items: center; justify-content: space-between;
+    max-width: 680px; width: 100%; margin: 0 auto;
+  }
+  .brand {
+    display: flex; align-items: center; gap: 10px;
+    color: var(--needle); text-decoration: none; font-weight: 600; font-size: 14px;
+  }
+  .brand-dot { width: 8px; height: 8px; background: var(--signal); display: inline-block; }
+  .back-link {
+    font-size: 12.5px; color: var(--dim); text-decoration: none;
+    border: 1px solid var(--hover); padding: 6px 12px;
+  }
+  .back-link:hover { color: var(--needle); border-color: var(--dim); }
+
+  main {
+    max-width: 680px; width: 100%; margin: 0 auto;
+    padding: 40px 24px 72px; flex: 1;
+  }
+  h1 {
+    margin: 0 0 8px; font-size: 26px; font-weight: 600;
+    color: var(--needle); letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+  .lead {
+    margin: 0 0 32px; font-size: 14.5px; line-height: 1.6;
+    color: var(--dim); text-wrap: balance;
+  }
+
+  .faq-list { display: flex; flex-direction: column; gap: 18px; }
+  .faq-card {
+    background: var(--surface); border: 1px solid var(--hover);
+    padding: 22px 24px;
+  }
+  .faq-card h2 {
+    margin: 0 0 8px; font-size: 16px; font-weight: 600;
+    color: var(--needle); line-height: 1.35; text-wrap: balance;
+  }
+  .faq-summary {
+    margin: 0; font-size: 14px; line-height: 1.6;
+    color: var(--light); text-wrap: pretty;
+  }
+
+  .faq-body {
+    margin-top: 16px; padding-top: 16px;
+    border-top: 1px solid var(--hover);
+    display: flex; flex-direction: column; gap: 12px;
+  }
+
+  .kv-row {
+    display: grid; grid-template-columns: 165px 1fr; gap: 14px; align-items: baseline;
+  }
+  .kv-key { font-size: 13px; font-weight: 500; color: var(--needle); }
+  .kv-val { font-size: 13.5px; line-height: 1.55; color: var(--dim); text-wrap: pretty; }
+  .kv-val strong { color: var(--light); font-weight: 500; }
+
+  a { color: var(--light); text-underline-offset: 3px; }
+  a:hover { color: var(--needle); }
+
+  footer {
+    border-top: 1px solid var(--hover); padding: 18px 24px;
+    text-align: center; font-size: 12px; color: var(--dim);
+  }
+  @media (max-width: 560px) {
+    .kv-row { grid-template-columns: 1fr; gap: 2px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <a class="brand" href="./index.html"><span class="brand-dot"></span>S5 Unlocker</a>
+  <a class="back-link" href="./index.html">&larr; Back to Installer</a>
+</header>
+
+<main>
+  <h1>Troubleshooting &amp; FAQ</h1>
+  <p class="lead">Simple answers for connecting your Lumix S5 and using your unlocked video modes.</p>
+
+  <div class="faq-list">
+    <section class="faq-card" id="not-showing-up">
+      <h2>My camera isn't showing up</h2>
+      <p class="faq-summary">Check these four things if Chrome cannot find your camera.</p>
+      <div class="faq-body">
+        <div class="kv-row">
+          <span class="kv-key">Service Mode</span>
+          <span class="kv-val">Unplug USB first, turn the dial to <strong>M</strong>, then hold <strong>Playback + AF&#8209;ON</strong> while flipping the camera on.</span>
+        </div>
+        <div class="kv-row">
+          <span class="kv-key">USB cable</span>
+          <span class="kv-val">Plug the USB&#8209;C cable in after turning the camera on, and use a cable that supports data.</span>
+        </div>
+        <div class="kv-row">
+          <span class="kv-key">Browser</span>
+          <span class="kv-val">Use <strong>Chrome or Edge</strong> on a computer. Safari, Firefox, and phones will not work.</span>
+        </div>
+        <div class="kv-row">
+          <span class="kv-key">Other apps</span>
+          <span class="kv-val">Close <strong>Lumix Tether</strong>, Photos, or Lightroom so they do not hold the camera.</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="faq-card" id="windows-zadig">
+      <h2>Using a Windows PC</h2>
+      <p class="faq-summary">Windows needs a quick one-time driver change so Chrome can talk to your S5.</p>
+      <div class="faq-body">
+        <div class="kv-row">
+          <span class="kv-key">Step 1</span>
+          <span class="kv-val">Turn on your S5 in Service Mode and plug it into your PC.</span>
+        </div>
+        <div class="kv-row">
+          <span class="kv-key">Step 2</span>
+          <span class="kv-val">Download and open <strong>Zadig</strong> at <a href="https://zadig.akeo.ie/" target="_blank" rel="noopener">zadig.akeo.ie</a>.</span>
+        </div>
+        <div class="kv-row">
+          <span class="kv-key">Step 3</span>
+          <span class="kv-val">Click <strong>Options &rarr; List All Devices</strong>, pick your Lumix S5, select <strong>WinUSB</strong>, and click <strong>Replace Driver</strong>.</span>
+        </div>
+        <div class="kv-row">
+          <span class="kv-key">Step 4</span>
+          <span class="kv-val">Refresh the installer page in Chrome and click <strong>Connect Camera</strong>.</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="faq-card" id="always-on">
+      <h2>Where are my modes after turning the camera off?</h2>
+      <p class="faq-summary">This depends on whether you picked Temporary or Always On.</p>
+      <div class="faq-body">
+        <div class="kv-row">
+          <span class="kv-key">Temporary mode</span>
+          <span class="kv-val">Clears automatically when you power off. Built for quick, zero-commitment testing.</span>
+        </div>
+        <div class="kv-row">
+          <span class="kv-key">Always On mode</span>
+          <span class="kv-val">Stays installed after power cycles and battery swaps. Open <strong>Menu &rarr; Video &rarr; Rec Quality</strong> once if your modes have not shown up yet.</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="faq-card" id="slots">
+      <h2>Which camera slots are shared or replaced?</h2>
+      <p class="faq-summary">Open Gate does not replace anything. Only the optional fast CinemaScope modes replace a stock 4K slot.</p>
+      <div class="faq-body">
+        <div class="kv-row">
+          <span class="kv-key">Open Gate</span>
+          <span class="kv-val">Added in its own unlocked slot. <strong>No stock mode is replaced.</strong></span>
+        </div>
+        <div class="kv-row">
+          <span class="kv-key">CinemaScope 24p / 25p</span>
+          <span class="kv-val">Uses the unlocked 5.9K 24p or 25p slot. <strong>5.9K 29.97p stays working</strong> alongside it.</span>
+        </div>
+        <div class="kv-row">
+          <span class="kv-key">CinemaScope 48p / 60p</span>
+          <span class="kv-val">Replaces stock <strong>4K 60p</strong> in NTSC. Off by default.</span>
+        </div>
+        <div class="kv-row">
+          <span class="kv-key">CinemaScope 50p</span>
+          <span class="kv-val">Replaces stock <strong>4K 50p</strong> in PAL. Off by default.</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="faq-card" id="sq-10bit">
+      <h2>Why does 1080p S&amp;Q still say 8&#8209;bit 4:2:0 on the camera?</h2>
+      <p class="faq-summary">The camera menu keeps its original 8&#8209;bit 4:2:0 label, but your recorded 1080p S&amp;Q clips are true <strong>10&#8209;bit 4:2:2</strong>. You can confirm this in any video editor or media inspector.</p>
+    </section>
+
+    <section class="faq-card" id="black-flash">
+      <h2>Why is there a brief black flash when recording starts or stops?</h2>
+      <p class="faq-summary">That is normal when the sensor switches between Live View preview and full-width 6K or CinemaScope recording. It happens outside your clip and never affects your footage.</p>
+    </section>
+
+    <section class="faq-card" id="uninstall">
+      <h2>How do I go back to factory stock?</h2>
+      <p class="faq-summary">You can return to completely untouched factory stock at any time.</p>
+      <div class="faq-body">
+        <div class="kv-row">
+          <span class="kv-key">Temporary mode</span>
+          <span class="kv-val">Simply turn the camera off.</span>
+        </div>
+        <div class="kv-row">
+          <span class="kv-key">Always On mode</span>
+          <span class="kv-val">Reconnect in Service Mode, click <strong>Connect Camera</strong>, choose <strong>Uninstall</strong>, then turn the camera off and back on.</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="faq-card" id="compatibility">
+      <h2>Which cameras and firmware versions work?</h2>
+      <p class="faq-summary">Built strictly for the <strong>original Panasonic Lumix DC-S5 on Firmware 2.9</strong>. The S5D, S5II, S5IIX, and older firmware versions are not supported.</p>
+    </section>
+  </div>
+</main>
+
+<footer>
+  S5 Unlocker &middot; Original Lumix DC-S5 &middot; Firmware 2.9
+</footer>
+</body>
+</html>
