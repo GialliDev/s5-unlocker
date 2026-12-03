@@ -33,7 +33,6 @@ Most unlocked modes are pure additions to your MOV menu. Only these optional set
 - **4K Anamorphic 4:3 (`3328×2496`) 400M ALL-I** (`29.97p` / `23.98p` / `24.00p`) — 13 native NTSC ALL-I modes total.
 - Hardened CinemaScope isolation so stale MOV quality slots never affect Open Gate or MP4 modes (#24).
 - Scoped 10-bit 1080p S&Q strictly to live-verified NTSC `23.98p` S&Q so PAL S&Q stays 100% factory stock (#23).
-- [Full v2.2.1 release notes](https://github.com/rileydeacon/s5-unlocker/releases/tag/v2.2.1)
 
 ---
 
