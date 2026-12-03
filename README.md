@@ -1,6 +1,6 @@
 # S5 Unlocker v2.1
 
-Unlocks **Open Gate** (5 sizes, 23.98p / True 24.00p / PAL 25p), **Full-Width CinemaScope** (NTSC 24p / 48p / 60p & PAL 25p / 50p), **ALL-I 400M 4K & 200M 1080p** (NTSC), **True 10-bit 4:2:2 1080p S&Q Slow Motion**, **Cinema Mode (0% V-Log NR & Sharpening)**, **live HDMI**, and **unlimited recording** on the original **Lumix DC-S5 (Firmware 2.9)**.
+Unlocks **Open Gate** (5 oversampled sizes, 23.98p / True 24.00p / PAL 25p), **Full-Width CinemaScope** (NTSC 24p / 48p / 60p & PAL 25p / 50p), **ALL-I 400M 4K & 200M 1080p** (NTSC), **True 10-bit 4:2:2 1080p S&Q Slow Motion**, **Cinema Mode (0% V-Log NR & Sharpening)**, **live HDMI**, and **unlimited recording** on the original **Lumix DC-S5 (Firmware 2.9)**.
 
 This is an unofficial tool, not affiliated with Panasonic. **Only the original Lumix DC-S5 on stock firmware 2.9 is supported** (the S5D, S5II, and S5IIX are not officially supported). If you are interested in support for your camera, you are welcome to fork this repository and proceed with your own independent research.
 
