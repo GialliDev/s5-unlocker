@@ -4,7 +4,7 @@ Free Chrome WebUSB tool that unlocks cinema-grade video modes on the original **
 
 **[Open in Chrome (v2.2)](https://rileydeacon.github.io/s5-unlocker/)** · **[Troubleshooting & FAQ](https://rileydeacon.github.io/s5-unlocker/troubleshooting.html)** · **[Buy me a coffee](https://rileydeacon.com/tips/)**
 
-> *Unofficial tool, not affiliated with Panasonic. Supports **only the original Lumix DC-S5 on stock FW 2.9** (S5D, S5II, and S5IIX are not supported).*
+> *Unofficial tool, not affiliated with Panasonic. Supports **only the original Lumix DC-S5 on stock FW 2.9** (S5D, S5II, and S5IIX are untested and not officially supported).*
 
 ---
 
