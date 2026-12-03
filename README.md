@@ -1,6 +1,6 @@
 # S5 Unlocker v2.2
 
-Free Chrome WebUSB tool that unlocks cinema-grade video modes on the original **Panasonic Lumix DC-S5** (firmware 2.9) — including Open Gate, Full-Width CinemaScope, True 24.00p, 400M ALL-I, and 0% NR Cinema Mode.
+Free Chrome WebUSB tool that unlocks cinema-grade video modes on the original **Panasonic Lumix DC-S5**, including Open Gate, Full-Width CinemaScope, True 24.00p, 400M ALL-I, and 0% NR Cinema Mode.
 
 **[Open in Chrome (v2.2)](https://rileydeacon.github.io/s5-unlocker/)** · **[Troubleshooting & FAQ](https://rileydeacon.github.io/s5-unlocker/troubleshooting.html)** · **[Buy me a coffee](https://rileydeacon.com/tips/)**
 
