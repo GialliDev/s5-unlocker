@@ -10,11 +10,11 @@ Unlock more recording modes on the original **Panasonic Lumix DC-S5** with a fre
 
 ## What's Unlocked
 
-- **Open Gate** uses the full 3:2 sensor in five sizes up to 6K, with NTSC and PAL frame rates.
-- **Full-width CinemaScope** adds widescreen modes up to 6K, with optional high frame rates.
+- **Open Gate** records 10‑bit 4:2:0 HEVC in five full-sensor 3:2 sizes up to 6K in NTSC and PAL.
+- **Full-width CinemaScope** records up to 6K in 10‑bit 4:2:0 HEVC. The optional High-FPS modes also record 10‑bit 4:2:0 HEVC.
 - **True 24.00p in 4K UHD** adds a native 10‑bit 4:2:2 mode in NTSC.
 - **13 ALL-I modes** add optional 10‑bit 4:2:2 recording in 4K and 1080p in NTSC.
-- **10‑bit slow motion** goes up to 120 fps in NTSC 23.98p 1080p S&Q.
+- **1080p slow-motion upgrade** records 10‑bit 4:2:2 at up to 120 fps in the NTSC 23.98p S&Q mode.
 - **Cinema Mode** removes hidden V-Log sharpening and noise reduction at zero.
 - **Live HDMI** works while recording Open Gate or CinemaScope.
 - **Unlimited recording** removes fixed timers across all modes.
@@ -25,12 +25,14 @@ Unlock more recording modes on the original **Panasonic Lumix DC-S5** with a fre
 
 **Open Gate (3:2)**
 
+- Recording format · 10‑bit 4:2:0 HEVC at every size, frame rate, and bitrate
 - Sizes · 6K (5952×3968), 4.6K (4608×3072), 4.2K (4224×2816), 3.84K (3840×2560), 2.88K (2880×1920)
 - Frame rates · 23.98p or true 24.00p in NTSC, 25p in PAL
 - Bitrates · 200M, 150M, 100M or 72M
 
 **Full-width CinemaScope**
 
+- Recording format · 10‑bit 4:2:0 HEVC at standard and High-FPS frame rates
 - 23.98p or true 24.00p in NTSC, or 25p in PAL · CS6K (5952×2432), CS4K (4096×1664), UHD Wide (3840×1536), or CS3K (2880×1152)
 - Optional High-FPS in NTSC · 3840×1600 at 47.95p or true 48.00p, or 3840×1664 at 59.94p
 - Optional High-FPS in PAL · 3840×1664 at 50p
@@ -47,7 +49,7 @@ Unlock more recording modes on the original **Panasonic Lumix DC-S5** with a fre
 
 **1080p S&Q**
 
-- The upgrade applies to NTSC 23.98p S&Q at up to 120 fps. The menu still shows 8‑bit 4:2:0. Clips record in 10‑bit 4:2:2 H.264.
+- The upgrade applies to NTSC 23.98p S&Q at up to 120 fps. Clips record in 10‑bit 4:2:2 H.264. The camera menu still shows the factory 8‑bit 4:2:0 label.
 - PAL S&Q, other NTSC frame rates and 4K S&Q use factory settings.
 
 **Full sensor readout times**
@@ -71,7 +73,7 @@ Use **Check if my camera works** in the installer to check compatibility without
 
 ## What Changes on Your Camera
 
-- **CinemaScope High-FPS** takes the factory 4K 200M 10‑bit slot for 60p in NTSC or 50p in PAL. It’s off by default.
+- **CinemaScope High-FPS** takes the factory 4K 200M 10‑bit 4:2:0 slot at 60p in NTSC or 50p in PAL. It’s off by default.
 - **PAL CinemaScope 25p** uses the 5.9K 25p slot. In NTSC, the factory 5.9K 29.97p mode stays available.
 - **0% NR** turns off hardware 3D temporal noise reduction across Photo Styles. It’s off by default.
 - **Force 1080p HDMI** limits the HDMI feed to 1080p. It’s off by default.
