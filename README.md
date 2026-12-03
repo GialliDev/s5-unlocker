@@ -29,10 +29,10 @@ Most unlocked modes are pure additions to your MOV menu. Only these optional set
 
 ### What's New in v2.2.1
 
-- **Hotfix (#25):** Fixed an ISP crop-hook fallthrough that vertically stretched 6K Open Gate and froze recording when **CinemaScope 24p/25p was ON** and **CinemaScope 48p/60p was OFF**.
 - Native **True `24.00p`** in `4K UHD 150M`, `C4K 400M ALL-I`, `4K 400M ALL-I`, and `1080p 200M ALL-I` (NTSC).
 - **4K Anamorphic 4:3 (`3328×2496`) 400M ALL-I** (`29.97p` / `23.98p` / `24.00p`) — 13 native NTSC ALL-I modes total.
-- Hardened CinemaScope isolation (#24) and scoped 10-bit 1080p S&Q strictly to live-verified NTSC `23.98p` S&Q (#23).
+- Hardened CinemaScope isolation so stale MOV quality slots never affect Open Gate or MP4 modes (#24).
+- Scoped 10-bit 1080p S&Q strictly to live-verified NTSC `23.98p` S&Q so PAL S&Q stays 100% factory stock (#23).
 - [Full v2.2.1 release notes](https://github.com/rileydeacon/s5-unlocker/releases/tag/v2.2.1)
 
 ---
