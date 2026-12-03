@@ -10,11 +10,11 @@ This is an unofficial tool, not affiliated with Panasonic. **Only the original L
 
 ## What's New in v2.1
 
-- **Full PAL (50 Hz) CinemaScope:** PAL shooters now get **CinemaScope 25p** (all 4 sizes) and **CinemaScope 50p** (`3840×1600`, full sensor width, zero horizontal crop).
-- **NTSC CinemaScope 59.94p:** Full-width `3840×1600` at `59.94p` alongside `47.95p` and `True 48.00p`.
+- **Full PAL (50 Hz) CinemaScope:** PAL shooters now get **CinemaScope 25p** (all 4 sizes) and **CinemaScope 50p** (`3840×1664`, full sensor width, zero horizontal crop).
+- **NTSC CinemaScope 59.94p:** Full-width `3840×1664` at `59.94p` alongside `3840×1600` at `47.95p` and `True 48.00p`.
 - **ALL-I 400M 4K / C4K & 200M 1080p (NTSC · optional):** Unlocks 7 native 10-bit 4:2:2 ALL-Intra modes without replacing any stock modes. (V60/V90 card recommended for sustained 400M.)
-- **True 10-bit 4:2:2 1080p S&Q Slow Motion (optional):** Fixes the v2.0 120fps color issue and records clean 10-bit 4:2:2 1080p S&Q (`23.98p`, `29.97p`, and PAL `25p`). *Note: the camera menu still displays "8-bit 4:2:0", but the recorded file is true 10-bit 4:2:2.*
-- **Clean 5.9K & Photo Mode Coexistence:** Stock `5.9K 29.97p` now records and plays back cleanly alongside CinemaScope 24p, and Photo modes (`3:2` / `4:3` / `1:1`) never show CinemaScope letterboxing.
+- **True 10-bit 4:2:2 1080p S&Q Slow Motion (optional):** Upgrades 1080p S&Q slow motion (`23.98p` / `29.97p` NTSC up to 120fps, and `25p` PAL up to 100fps) to true 10-bit 4:2:2 H.264. *Note: the camera menu still displays "8-bit 4:2:0", while the recorded clip is true 10-bit 4:2:2.*
+- **Clean 5.9K & Photo Mode Coexistence:** Stock `5.9K 29.97p` (NTSC) now records and plays back cleanly alongside CinemaScope 24p, and Photo modes (`3:2` / `4:3` / `1:1`) never show CinemaScope letterboxing.
 - **Hardened 8 KiB Always On Loader:** Fixes the v2.0 PAL 25p Always On cold-boot reboot bug and adds automatic upgrade/uninstall support for v1.x, v2.0, and v2.1 installs.
 
 ---
@@ -24,10 +24,10 @@ This is an unofficial tool, not affiliated with Panasonic. **Only the original L
 | Feature you turn on | What you get | Menu slot / tradeoff |
 | --- | --- | --- |
 | **Open Gate** *(always included)* | Full 3:2 sensor in your choice of **6K, 4.6K, 4.2K, 3.84K, or 2.88K**, at **23.98p**, **True 24.00p** (NTSC), or **25.00p** (PAL), at **200M / 150M / 100M / 72M** | Adds to the top of your MOV list (doesn't replace any stock mode). You pick **one** Open Gate size, bitrate, and frame rate at a time. |
-| **CinemaScope 24p / 25p** *(on by default)* | Full-width widescreen (`~2.45:1`) in **CS6K (`5952×2432`), CS4K (`4096×1664`), UHD Wide (`3840×1536`), or CS3K (`2880×1152`)** at **23.98p / 24.00p** (NTSC) or **25.00p** (PAL) with **~15 ms** rolling shutter | Uses one unlocked `5.9K` slot. Stock `5.9K 29.97p` stays intact and records/plays back normally alongside it. |
-| **CinemaScope High-FPS** *(off by default)* | Full-width **`3840×1600` (`2.40:1`)** at **47.95p, 48.00p, or 59.94p** (NTSC) or **50.00p** (PAL) with **~15 ms** rolling shutter and **zero horizontal crop** | **Replaces `4K 60p 200M 10-bit` (NTSC) or `4K 50p 200M 10-bit` (PAL).** Leave this **Off** if you need stock 4K 50p/60p 10-bit. (`4K 60p 150M 8-bit` and `C4K 60p` are untouched.) |
+| **CinemaScope 24p / 25p** *(on by default)* | Full-width widescreen (`~2.45:1`) in **CS6K (`5952×2432`), CS4K (`4096×1664`), UHD Wide (`3840×1536`), or CS3K (`2880×1152`)** at **23.98p / 24.00p** (NTSC) or **25.00p** (PAL) with **~15 ms** rolling shutter | Uses one unlocked `5.9K` slot. In NTSC, stock `5.9K 29.97p` stays intact and records/plays back normally alongside it; in PAL, CinemaScope 25p uses the `5.9K 25p` slot. |
+| **CinemaScope High-FPS** *(off by default)* | Full-width widescreen with **~15 ms** rolling shutter and **zero horizontal crop**: **`3840×1600`** (`2.40:1`) at **47.95p / 48.00p** (NTSC), or **`3840×1664`** (`2.31:1`) at **59.94p** (NTSC) / **50.00p** (PAL) | **Replaces `4K 60p 200M 10-bit` (NTSC) or `4K 50p 200M 10-bit` (PAL).** Leave this **Off** if you need stock 4K 50p/60p 10-bit. (`4K 60p 150M 8-bit` and `C4K 60p` are untouched.) |
 | **ALL-I 400M / 200M** *(NTSC · off by default)* | Native 10-bit 4:2:2 ALL-Intra in **C4K / 4K 400M** (`23.98p`, `29.97p`) and **1080p 200M** (`23.98p`, `29.97p`, `59.94p`) | Adds 7 native modes to your MOV list without replacing any stock mode. Use a V60/V90 card for sustained 400M recording. |
-| **10-bit 4:2:2 1080p S&Q** *(off by default)* | Upgrades 1080p S&Q slow motion (`23.98p` / `29.97p` / PAL `25p`) to true 10-bit 4:2:2 | Camera menu still says `8-bit 4:2:0`, while the recorded clip is true 10-bit 4:2:2. Stock 4K S&Q is untouched. |
+| **10-bit 4:2:2 1080p S&Q** *(off by default)* | Upgrades 1080p S&Q slow motion (`23.98p` / `29.97p` NTSC up to 120fps, `25p` PAL up to 100fps) to true 10-bit 4:2:2 H.264 | Camera menu still says `8-bit 4:2:0`, while the recorded clip is true 10-bit 4:2:2 (uses 30M base bitrate → ~150M real-time at 5× 120fps). Stock 4K S&Q is untouched. |
 | **Cinema Mode (0% NR)** *(optional)* | True 0% V-Log sharpening and noise reduction at slider `0` (plus disables hardware 3D temporal NR across all Photo Styles) | Turns off hardware 3D temporal NR globally while active. Raising Sharpness or NR to `+0.5` or higher in V-Log restores stock 2D processing. |
 | **Force 1080p HDMI** *(optional)* | Locks HDMI output to clean 1080p while recording | Disables 4K HDMI output while active. |
 
@@ -35,7 +35,7 @@ This is an unofficial tool, not affiliated with Panasonic. **Only the original L
 
 ## Quick Start
 
-1. Open the **[Chrome installer](https://rileydeacon.github.io/s5-unlocker/)** on a Mac, Windows, or Linux computer (Chrome or Edge).
+1. Open the **[Chrome installer](https://rileydeacon.github.io/s5-unlocker/)** on a Mac, Windows, Linux, or Android device (Chrome or Edge).
 2. With the camera **off**, turn the **drive mode dial to Single Shot**. Hold **PLAYBACK + AF ON** while turning the camera on, then plug it in with a USB-C data cable.
 3. Click **Connect camera** and walk through the 5-step setup:
    - **Step 1 — Method:** Choose **Temporary** (runs in camera memory only; clears when you pull the battery) or **Always On** (stays saved across battery swaps).
@@ -98,6 +98,6 @@ Because the original Lumix S5 and Blackmagic Cinema Camera 6K share the same IMX
 
 Special thanks to **Shueib Dahir** and the PAL beta testers for helping test this release on real hardware.
 
-[macOS CLI](mac-cli/) · [Android app (v1.5 · RAM-only)](https://github.com/rileydeacon/s5-unlocker/releases/tag/v1.5) · [Troubleshooting & FAQ](https://rileydeacon.github.io/s5-unlocker/troubleshooting.html) · [Report an issue](https://github.com/rileydeacon/s5-unlocker/issues) · [Buy me a coffee](https://rileydeacon.com/tips/)
+[macOS CLI](mac-cli/) · [Troubleshooting & FAQ](https://rileydeacon.github.io/s5-unlocker/troubleshooting.html) · [Report an issue](https://github.com/rileydeacon/s5-unlocker/issues) · [Buy me a coffee](https://rileydeacon.com/tips/)
 
 Provided as is under the [MIT License](LICENSE). Use at your own risk.
