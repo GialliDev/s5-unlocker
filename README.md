@@ -80,15 +80,15 @@ Use **Check if my camera works** in the installer to check compatibility without
 
 These times cover the recorded frame and come from the S5’s IMX410 sensor timing tables.
 
-| Mode | Frame rate | Time (ms) |
-| --- | --- | ---: |
-| Open Gate | 23.98p | 30.9 |
-| Open Gate | True 24.00p or PAL 25p | 26.5 |
-| CinemaScope | 23.98p | 14.9 |
-| CinemaScope | True 24.00p or PAL 25p | 15.0 |
-| CinemaScope | High-FPS | 15.0–15.5 |
+| Mode and frame rate | Time (ms) |
+| --- | ---: |
+| Open Gate · 23.98p | 30.9 |
+| Open Gate · 24p / 25p | 26.5 |
+| CinemaScope · 23.98p | 14.9 |
+| CinemaScope · 24p / 25p | 15.0 |
+| CinemaScope · High-FPS | 15.0&nbsp;to&nbsp;15.5 |
 
-For a given mode and frame rate, the timing applies to every output size and bitrate. [Full sensor readout times](#recording-mode-specs) are in the recording mode specs.
+Here, 24p means true 24.00p in NTSC and 25p is PAL. For a given mode and frame rate, the timing applies to every output size and bitrate. [Full sensor readout times](#recording-mode-specs) are in the recording mode specs.
 
 ---
 
