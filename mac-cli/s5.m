@@ -435,8 +435,8 @@ static void render(void) {
     scrollTop = MAX(0, MIN(scrollTop, MAX(0, (NSInteger)lines.count - MAX(1, LINES - 6))));
     erase();
     NSString *screen = showLog ? @"Details" : screenName(state[@"currentUi"]);
-    NSString *title = [NSString stringWithFormat:@" S5 Unlocker v2  |  %@ - %@%@ ",
-        screen, state[@"status"], [state[@"busy"] boolValue] ? @"  |  Working..." : @""];
+    NSString *title = [NSString stringWithFormat:@" S5 Unlocker %s  |  %@ - %@%@ ",
+        WEBSITE_VERSION, screen, state[@"status"], [state[@"busy"] boolValue] ? @"  |  Working..." : @""];
     if ((NSInteger)title.length > COLS) title = [title substringToIndex:(NSUInteger)MAX(0, COLS)];
     title = [title stringByPaddingToLength:(NSUInteger)MAX(0, COLS) withString:@" " startingAtIndex:0];
     int titleAttr = hasColor ? COLOR_PAIR(CP_TITLE) | A_BOLD : A_BOLD | A_REVERSE;
@@ -485,7 +485,7 @@ int main(int argc, const char *argv[]) {
     @autoreleasepool {
         BOOL testing = argc == 2 && strcmp(argv[1], "--self-test") == 0;
         if (argc == 2 && strcmp(argv[1], "--version") == 0) {
-            printf("S5 Unlocker v2 native macOS TUI\nWebsite SHA-256 %s\n", WEBSITE_SHA256);
+            printf("S5 Unlocker %s native macOS TUI\nWebsite SHA-256 %s\n", WEBSITE_VERSION, WEBSITE_SHA256);
             return 0;
         }
         if ((argc > 1 && !testing) || (!testing && !isatty(STDIN_FILENO))) {

@@ -129,9 +129,21 @@ globalThis.terminal = {
       if (['svg', 'style', 'script'].includes(node.tag)) return;
       if (node.tag === 'button') {
         const selected = ['active', 'active-ram', 'active-perm', 'on'].some(c => node.classList.contains(c));
-        const label = node.attrs['aria-label'] || node.textContent;
+        let label = node.attrs['aria-label'] || node.textContent;
         let role = 'choice';
-        if (node.classList.contains('switch')) role = 'toggle';
+        if (node.classList.contains('switch')) {
+          role = 'toggle';
+          let head = node.parent;
+          while (head && !head.classList.contains('row-head')) head = head.parent;
+          const findTitle = n => {
+            if (typeof n === 'string') return null;
+            if (n.classList.contains('row-title') && n.id) return n;
+            for (const c of n.children) { const r = findTitle(c); if (r) return r; }
+            return null;
+          };
+          const dynamicTitle = head && findTitle(head);
+          if (dynamicTitle) label = 'Toggle ' + dynamicTitle.textContent;
+        }
         else if (node.classList.contains('btn-primary')) role = 'primary';
         else if (node.classList.contains('btn-signal')) role = 'danger';
         else if (node.classList.contains('btn-secondary')) role = 'secondary';
@@ -157,6 +169,13 @@ globalThis.terminal = {
       }
       if (node.classList.contains('summary-row')) {
         add(node.children.filter(c => typeof c !== 'string').map(c => c.textContent).join('  ·  '), {kind: 'summary', role: 'info'});
+        return;
+      }
+      if (node.classList.contains('connect-help-wrap')) {
+        const link = node.children.find(c => typeof c !== 'string' && c.tag === 'a');
+        const href = link?.attrs.href;
+        const suffix = href ? ` (docs/${href.replace(/^\.\//, '')})` : '';
+        add(node.textContent + suffix, {kind: link?.classList.contains('highlight') ? 'hint' : 'note', role: 'info'});
         return;
       }
       if (['p', 'h2', 'h3'].includes(node.tag) || node.id === 'stepCounter' || node.classList.contains('ctrl-lbl')) {

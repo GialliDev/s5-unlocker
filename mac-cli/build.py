@@ -4,6 +4,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 import hashlib
 import json
+import re
 import subprocess
 
 ROOT = Path(__file__).resolve().parent
@@ -43,8 +44,9 @@ def generate():
     state: () => ({busy, commitPhase, currentUi, pendingAction, flashDirty}),
     profile: selectedProfile,
     test: {collectV21Patches, buildPostboot2V21Image, buildRamCommandBuffer,
-      buildCopyBlob, makeStockPb24k, classifyPb2, sha256Hex, SIG_CHECKS,
-      BASE_U32, BASE_U16, STOCK_PB2_SHA256, STOCK_HOOK_SHA256}
+      buildCopyBlob, makeStockPb28k, classifyPb2, sha256Hex, SIG_CHECKS,
+      PB2, V21_IMG_SIZE, DIRTY_MARKER_ADDR, RAM_CMD_U32_OFF, RAM_CMD_U16_OFF,
+      RAM_CMD_COPY_OFF, STOCK_PB2_SHA256, STOCK_HOOK_SHA256}
   };
 """
     script = script.replace(ending, exports + ending)
@@ -61,7 +63,10 @@ def generate():
         (build / (name + ".h")).write_text(
             f"static const unsigned char {name}_source[] = {{{values},0}};\n")
     digest = hashlib.sha256(html.encode()).hexdigest()
-    (build / "version.h").write_text(f'#define WEBSITE_SHA256 "{digest}"\n')
+    match = re.search(r"<title>\s*S5 Unlocker\s+([^<]+?)\s*</title>", html)
+    version = match.group(1) if match else "v2"
+    (build / "version.h").write_text(
+        f'#define WEBSITE_VERSION "{version}"\n#define WEBSITE_SHA256 "{digest}"\n')
 
 
 if __name__ == "__main__":
