@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>S5 Unlocker v2</title>
+<title>S5 Unlocker v2.2.1</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 108 108'%3E%3Crect width='108' height='108' rx='0' fill='%23151515'/%3E%3Crect x='24' y='34' width='60' height='40' rx='0' fill='none' stroke='%23C1C1C1' stroke-width='4'/%3E%3Ccircle cx='54' cy='54' r='6.5' fill='%23B8212F'/%3E%3C/svg%3E">
 <style>
   /* Baxter Design Language — S5 Unlocker v2.1 */
@@ -367,7 +367,21 @@
     border-top: 1px solid rgba(255,255,255,0.04);
   }
 
-  /* Runtime progress, inline hints & collapsible diagnostics */
+  /* Runtime progress, inline hints, connect help & collapsible diagnostics */
+  .brand-ver {
+    font-family: var(--mono); font-size: 11px; font-weight: 500;
+    color: var(--dim); padding: 2px 6px; margin-left: 6px;
+    background: var(--surface); border: 1px solid var(--hover); vertical-align: middle;
+  }
+  .connect-help-wrap { margin: 12px 0 0; text-align: center; }
+  .connect-help-link {
+    display: inline-block; padding: 4px 6px;
+    font-family: inherit; font-size: 11.5px; color: var(--edge);
+    text-decoration: underline; text-underline-offset: 3px;
+    transition: color 0.15s var(--ease);
+  }
+  .connect-help-link:hover { color: var(--light); }
+  .connect-help-link.highlight { color: var(--needle); }
   .prog { height: 4px; background: var(--well); border: 1px solid var(--hover); margin-top: 16px; overflow: hidden; }
   .prog-bar { height: 100%; width: 0%; background: var(--signal); transition: width 0.12s linear; }
   .hint-msg { margin: 14px 0 0; font-size: 13px; line-height: 1.5; color: var(--light); }
@@ -384,6 +398,22 @@
     font-family: var(--mono); font-size: 11px; line-height: 1.45;
     color: var(--dim); max-height: 180px; overflow: auto; white-space: pre-wrap;
   }
+  .tip-bar {
+    margin: 26px 0 0; padding: 14px 16px 0;
+    border-top: 1px solid var(--hover);
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 10px;
+    font-size: 12.5px; color: var(--dim);
+  }
+  .tip-bar a {
+    color: var(--light); text-decoration: underline; text-underline-offset: 3px;
+    transition: color 0.15s var(--ease);
+  }
+  .tip-bar a:hover { color: var(--signal); }
+  .app-footer a {
+    color: var(--dim); text-decoration: underline; text-underline-offset: 3px;
+    transition: color 0.15s var(--ease);
+  }
+  .app-footer a:hover { color: var(--light); }
 </style>
 </head>
 <body>
@@ -394,7 +424,7 @@
         <rect x="1" y="1" width="26" height="18" fill="none" stroke="#C1C1C1" stroke-width="1.5"/>
         <circle cx="14" cy="10" r="2.6" fill="#B8212F"/>
       </svg>
-      <h1 class="brand">S5 Unlocker</h1>
+      <h1 class="brand">S5 Unlocker <span class="brand-ver">v2.2.1</span></h1>
     </div>
     <div id="statusWrap" class="status">
       <span id="statusDot" class="dot"></span>
@@ -444,7 +474,7 @@
         </svg>
       </div>
       <h2 class="headline">Connect your Lumix S5</h2>
-      <p class="lead">Unlocks 6K Open&nbsp;Gate, CinemaScope&nbsp;24p, and 10&#8209;bit 1080p slow motion.</p>
+      <p class="lead">Unlocks 6K Open&nbsp;Gate, CinemaScope (24p, 25p, 48p, 50p &amp; 60p), and Cinema Mode.</p>
 
       <div class="prep-grid">
         <div class="prep-item">
@@ -468,6 +498,7 @@
         <button id="btnConnect" class="btn-primary" type="button">Connect camera</button>
         <button id="btnCompat" class="btn-subtle" type="button">Check if my camera works</button>
       </div>
+      <p class="connect-help-wrap"><a id="linkConnectHelp" class="connect-help-link" href="./troubleshooting.html" target="_blank" rel="noopener">Troubleshooting &amp; FAQ</a></p>
       <p id="waitingHint" class="hint-msg hidden"></p>
     </section>
 
@@ -616,7 +647,7 @@
           <div id="rowScope24" class="sheet-row">
             <div class="row-head">
               <div class="row-info">
-                <p class="row-title">CinemaScope 24p</p>
+                <p id="sc24Title" class="row-title">CinemaScope 24p</p>
                 <p id="sc24Summary" class="row-sub">Full width &middot; CS6K &middot; 23.98p &middot; 200M</p>
               </div>
               <div class="row-right">
@@ -626,7 +657,7 @@
             </div>
 
             <div id="bodyScope24" class="drawer hidden">
-              <div class="ctrl-row">
+              <div id="sc24FpsRow" class="ctrl-row">
                 <span class="ctrl-lbl">Frame rate</span>
                 <div class="pill-group">
                   <button id="sc24_2398" class="pill active" type="button">23.98p</button>
@@ -660,17 +691,18 @@
           <div id="rowScope48" class="sheet-row">
             <div class="row-head">
               <div class="row-info">
-                <p class="row-title">CinemaScope 48p</p>
+                <p id="sc48Title" class="row-title">CinemaScope 48p / 60p</p>
                 <p id="sc48Summary" class="row-sub">3840&times;1600 &middot; Replaces 4K 60p</p>
               </div>
               <button id="btnToggleScope48" class="switch" type="button" aria-label="Toggle CinemaScope 48p"></button>
             </div>
             <div id="bodyScope48" class="drawer hidden">
-              <div class="ctrl-row">
+              <div id="sc48FpsRow" class="ctrl-row">
                 <span class="ctrl-lbl">Frame rate</span>
                 <div class="pill-group" role="group" aria-label="CinemaScope 48p frame rate">
                   <button id="sc48_4795" class="pill active" type="button" aria-pressed="true">47.95p</button>
                   <button id="sc48_4800" class="pill" type="button" aria-pressed="false">48.00p</button>
+                  <button id="sc48_5994" class="pill" type="button" aria-pressed="false">59.94p</button>
                 </div>
               </div>
               <div class="ctrl-row">
@@ -695,6 +727,15 @@
               <button id="btnToggleHdmi" class="switch" type="button" aria-label="Toggle 1080p HDMI output"></button>
             </div>
           </div>
+          <div id="rowAllI" class="sheet-row">
+            <div class="row-head">
+              <div class="row-info">
+                <p class="row-title">ALL&#8209;I (400M 4K / 200M 1080p)</p>
+                <p class="row-sub">Includes 4K, C4K, 4K Anamorphic 4:3, and True 24p. 400M needs V60/V90; 200M works on V30.</p>
+              </div>
+              <button id="btnToggleAllI" class="switch" type="button" aria-label="Toggle ALL-I modes"></button>
+            </div>
+          </div>
         </div>
 
         <div class="actions">
@@ -717,20 +758,24 @@
             <span id="sumOpenGate" class="summary-v">6K (5952&times;3968) &middot; 23.98p &middot; Standard &middot; 200M</span>
           </div>
           <div id="sumRowScope24" class="summary-row">
-            <span class="summary-k">CinemaScope 24p</span>
+            <span id="sumLabelScope24" class="summary-k">CinemaScope 24p</span>
             <span id="sumScope24" class="summary-v">CS6K (5952&times;2432) &middot; 23.98p &middot; 200M</span>
           </div>
           <div id="sumRowSlowMotion" class="summary-row">
             <span class="summary-k">Slow motion</span>
-            <span class="summary-v">10&#8209;bit 1080p at 120 fps</span>
+            <span id="sumSlowMotion" class="summary-v">10&#8209;bit 4:2:2 1080p 24p S&amp;Q &middot; menu still says 8&#8209;bit 4:2:0</span>
           </div>
           <div id="sumRowScope48" class="summary-row hidden">
-            <span class="summary-k">CinemaScope 48p</span>
+            <span id="sumLabelScope48" class="summary-k">CinemaScope 48p</span>
             <span id="sumScope48" class="summary-v">3840&times;1600 &middot; 47.95p &middot; 200M (replaces 4K 60p)</span>
           </div>
           <div id="sumRowHdmi" class="summary-row hidden">
             <span class="summary-k">HDMI output</span>
             <span class="summary-v">1080p while shooting</span>
+          </div>
+          <div id="sumRowAllI" class="summary-row hidden">
+            <span class="summary-k">ALL&#8209;I</span>
+            <span class="summary-v">400M 4K, C4K &amp; 4K Anamorphic 4:3, 200M 1080p (incl. True 24p)</span>
           </div>
         </div>
 
@@ -793,6 +838,7 @@
         <button id="btnDoneStartOverRam" class="btn-primary hidden" type="button">Connect another camera</button>
       </div>
       <p id="ramArmedNote" class="hint-msg hidden"></p>
+      <div class="tip-bar"><span>S5 Unlocker is free forever.</span><a href="https://rileydeacon.com/tips/" target="_blank" rel="noopener noreferrer">Buy me a coffee &nearr;</a></div>
     </section>
 
     <!-- 05 · DONE (Always On — Original) -->
@@ -824,6 +870,7 @@
         </div>
         <div id="armedProgWrap" class="prog hidden"><div id="armedProgBar" class="prog-bar"></div></div>
         <p id="armedNote" class="hint-msg hidden"></p>
+        <div class="tip-bar"><span>S5 Unlocker is free forever.</span><a href="https://rileydeacon.com/tips/" target="_blank" rel="noopener noreferrer">Buy me a coffee &nearr;</a></div>
       </div>
     </section>
 
@@ -867,19 +914,15 @@
 (() => {
   const VID = 0x04DA, PID = 0x2370;
   const SRC_RAM = 0x870F0000, RB_RAM = 0x870F2000;
-  const DIRTY_MARKER_ADDR = 0x870F1000, DIRTY_MARKER_VAL = 0x53354449;
+  const DIRTY_MARKER_ADDR = 0x870F4000, DIRTY_MARKER_VAL = 0x53354449;
   const PB2_RAM_BASE = 0x876E7000, PB2_SIZE = 0x20000;
-  const V21_IMG_SIZE = 0x1000;
-  const V21_OFF_HOOK_WIN = 0x01F0;
-  const V21_OFF_U32 = 0x0200, MAX_U32_ENTRIES = 113;
-  const V21_OFF_U16 = 0x0750, MAX_U16_ENTRIES = 131;
-  const V21_OFF_COPY = 0x0B70, COPY_BLOB_LEN = 0x0430;
-  const COPY_DST_UNCACHED = 0x870DD200;
-  const HOOKS_OFF_IN_BLOB = 0x0310, HOOKS_MAX_LEN = 0x0120, HOOKS_CACHED_BASE = 0x070DD510;
-  const V21_OFF_META = 0x0FC0, V21_OFF_DIGEST = 0x0FD0, V21_OFF_TELEM = 0x0FE0;
-  const V21_MAGIC = 0x31323553, V21_SCHEMA = 2;
-  const RAM_MAGIC = 1380011314, RAM_CMD_U32_OFF = 16, RAM_CMD_U16_OFF = 1024;
-  const RAM_CMD_COPY_OFF = 2176, RAM_CMD_TOTAL_LEN = 3248;
+
+  // Single source of truth emitted from build_pb2_v21.py at build time
+  const PB2 = {"layout":{"IMG_SIZE":8192,"OFF_HOOK_WIN":496,"OFF_U32_TBL":512,"MAX_U32_ENTRIES":240,"OFF_U16_TBL":3408,"MAX_U16_ENTRIES":260,"OFF_COPY_BLOB":5536,"COPY_BLOB_LEN":2560,"COPY_DST_UNCACHED":2265829888,"HOOKS_OFF_IN_BLOB":784,"HOOKS_MAX_LEN":1024,"HOOKS_CACHED_BASE":118347024,"OFF_META":8128,"OFF_DIGEST":8144,"OFF_TELEM":8160,"MAGIC_V21":825374035,"SCHEMA_V21":3,"MODE_DIAL_ADDR":147593248,"MODE_DIAL_CREATIVE_VIDEO":18,"NEW_NTSC_UI":2265829888,"NEW_PAL_UI":2265830240,"NEW_NTSC_WL":2265830464,"NEW_PAL_WL":2265830592,"NEW_PAL_WL_PAL25":2265830588,"NEW_NTSC_UI_ALLI":2265831696,"NEW_NTSC_WL_ALLI":2265832256,"ALLI_UI_OFF_IN_BLOB":1808,"ALLI_WL_OFF_IN_BLOB":2368},"ui_wl":{"NTSC_UI_NEW":[237,33005,244,33012,241,33009,146,32914,148,32916,149,32917,150,32918,151,32919,155,32923,159,32927,161,32929,165,32933,168,32936,167,32935,171,32939,190,32958,192,32960,204,32972,206,32974,209,32977,210,32978],"NTSC_UI_ALLI":[237,33005,244,33012,241,33009,144,32912,146,32914,148,32916,149,32917,150,32918,151,32919,152,32920,154,32922,155,32923,159,32927,161,32929,163,32931,165,32933,168,32936,167,32935,169,32937,171,32939,172,32940,181,32949,184,32952,187,32955,188,32956,190,32958,192,32960,202,32970,204,32972,206,32974,208,32976,209,32977,210,32978,211,32979],"PAL_UI_NEW":[243,33011,147,32915,254,33022,255,33023,156,32924,160,32928,162,32930,166,32934,191,32959,193,32961,205,32973,207,32975],"PAL_UI_PAL25":[237,33005,243,33011,147,32915,254,33022,255,33023,156,32924,160,32928,162,32930,166,32934,191,32959,193,32961,205,32973,207,32975],"NTSC_WL_NEW":[237,33005,244,33012,241,33009,33,32801,35,32803,38,32806,28,32796,31,32799,249,33017,251,33019,253,33021,139,32907,146,32914,148,32916,149,32917,150,32918,151,32919,159,32927,165,32933,167,32935,155,32923,161,32929,168,32936,171,32939,190,32958,192,32960,204,32972,206,32974,209,32977,210,32978],"NTSC_WL_ALLI":[237,33005,244,33012,241,33009,33,32801,35,32803,38,32806,28,32796,31,32799,249,33017,251,33019,253,33021,139,32907,146,32914,148,32916,149,32917,150,32918,151,32919,159,32927,165,32933,167,32935,155,32923,161,32929,168,32936,171,32939,190,32958,192,32960,204,32972,206,32974,209,32977,210,32978,144,32912,152,32920,154,32922,163,32931,169,32937,172,32940,181,32949,184,32952,187,32955,188,32956,202,32970,208,32976,211,32979],"PAL_WL_NEW":[243,33011,34,32802,36,32804,29,32797,250,33018,252,33020,140,32908,147,32915,255,33023,254,33022,160,32928,166,32934,156,32924,162,32930,191,32959,193,32961,205,32973,207,32975],"PAL_WL_PAL25":[237,33005,243,33011,34,32802,36,32804,29,32797,250,33018,252,33020,140,32908,147,32915,255,33023,254,33022,160,32928,166,32934,156,32924,162,32930,191,32959,193,32961,205,32973,207,32975]},"tables":{"BASE_U32":[[2252745780,116481584,2265830464],[2252745792,116481690,2265830592],[2255040952,145132396,2265829888],[2255040980,145132676,2265830240]],"BASE_U16":[[2256691638,17960,8192],[2255146140,53735,48896],[2254717532,53627,48896]],"ALLI_U32":[[2256433168,1018,1020],[2256433200,1018,1020],[2256433208,1018,1020],[2256433244,1018,1020],[2256433268,1018,1020],[2256433280,1018,1020],[2256433316,1018,1020],[2256433328,1018,1020],[2256433340,1018,1020],[2256433344,1018,1020],[2256433400,1018,1020],[2256433424,1018,1020],[2256433436,1018,1020]],"TRUE24_4K_U32":[[2256433276,1018,1020]],"NTSC_FPS_ADMIT_U16":[[2255190168,45368,8603],[2255190170,10243,16577],[2255190172,53253,1993],[2255190174,10247,54276],[2255190176,53251,48896],[2273920494,26816,8193],[2252989446,8195,8193],[2252986892,3351,5911],[2252987078,5902,3598],[2252987180,3350,5654],[2252987354,5645,3341]],"CINEMA_U16":[[2253475772,53254,57350],[2253576836,8221,8203],[2256327300,8222,8203],[2253543092,18553,8961],[2253543094,62029,59385],[2253543096,17212,48896],[2256311146,18571,8193],[2256311148,63053,57525],[2256311150,29518,48896],[2253540008,18577,8193],[2253540010,63054,57350],[2253540012,25076,48896]],"TRUE24_U16":[[2256689854,8361,8362],[2264662692,26396,26456],[2273920494,26816,8193]],"PAL25_U16":[[2256689854,8361,8362],[2264662692,26396,26336],[2269453412,13621,12185],[2269455948,13621,6683],[2269465436,13621,6016],[2269574084,13621,4937]],"PAL25_U32":[[2258668172,8,7],[2263079504,8,1],[2263079508,10,5],[2265739100,0,2],[145384868,0,2],[2292868516,0,2],[2269457404,13621,12185],[2269460708,13621,6016],[2269462484,13621,4937]],"HDMI1080_U16":[[2255222366,53513,57388]],"FHD120_U16":[[2256687606,9341,9371]],"FHD120_U32":[[2265734840,0,1],[2265734844,0,1],[145380608,0,1],[2292864256,0,1],[145380612,0,1],[2292864260,0,1],[2263078620,100000000,30000000]],"SCOPE24_NTSC_TG_BASE_U32":[[2264653228,117168176,117167520]],"SCOPE24_2398_EXTRA_U32":[[2264653204,32768500,32440815]],"SCOPE24_TRUE24_U16":[[2256689872,8365,8366],[2273920494,26816,8193]],"SCOPE25_PAL_TG_U32":[[2264653264,32965123,32768500],[2264653268,3280,6480],[2264653288,117168832,117167520]],"SCOPE25_PAL_TG_U16":[[2264663036,4795,2500]],"SCOPE_HIFPS_CROP_U32":[],"SCOPE_HIFPS_CROP_U16":[],"SCOPE48_48P_EXTRA_U32":[[2265735820,7,4],[145381588,7,4],[2292865236,7,4],[2264595784,103,98],[2264595800,145407713,145407647],[2264595864,151,146],[2264595880,145407911,145407845]],"SCOPE48_48P_EXTRA_U16":[[2252987144,3090,3170],[2255190168,45368,8603],[2255190170,10243,16577],[2255190172,53253,1993],[2255190174,10247,54276],[2255190176,53251,48896]],"SCOPE48_DESC_1600_OFFSETS_U32":[[36,2160,1600],[84,67,50],[92,68,50],[96,16080,12000]],"SCOPE48_TILE_1600_OFFSETS_U32":[[68,1114129,851981],[72,17,13],[220,2160,1600],[228,2160,1600],[260,2160,1600],[268,2160,1600],[356,2160,1600],[364,2160,1600]],"SCOPE48_DESC_1664_OFFSETS_U32":[[36,2160,1664],[84,67,52],[92,68,52],[96,16080,12480]],"SCOPE48_TILE_1664_OFFSETS_U32":[[68,1114129,851981],[72,17,13],[220,2160,1664],[228,2160,1664],[260,2160,1664],[268,2160,1664],[356,2160,1664],[364,2160,1664]],"SCOPE48_EXACT_U16":[[2264599126,4795,4800],[2264599190,4795,4800],[2273920494,26816,8193]],"SCOPE48_EXACT_U32":[[2264653324,32113134,32113140],[2264653328,3416,3375],[2264653348,0,117168832]],"SCOPE_CROP_HOOK_SITES":[[2253640256,59861,326,"hook_59k_crop"],[2253642620,59856,4166,"hook_59k_crop2"],[2253641424,59845,256,"hook_59k_crop3"],[2255526568,63704,84,"hook_m11_vstart"]],"SCOPE48_HOOK_SITES":[[2253640242,62017,32,"hook_c4k_crop"],[2253840422,63040,1904,"hook_s3_h"],[2255353958,63040,2672,"hook_s4_h"],[2256096948,63040,2928,"hook_sel_h"],[2256097038,62016,30516,"hook_lvc1"],[2256097054,62016,30516,"hook_lvc2"],[2273056800,62016,16952,"hook_vcl_h"]],"SCOPE24_ISOLATION_HOOK_SITES":[[2253840612,62017,28672,"hook_s3_59k"],[2255354006,62017,28672,"hook_s4_59k"],[2273058462,62017,32256,"hook_vcl_59k"]]},"res":{"OG_RES":{"6k":[5952,3968,3072,2880],"46k":[4608,3072,2304,2304],"42k":[4224,2816,2176,2048],"384k":[3840,2560,1920,1920],"288k":[2880,1920,1536,1344]},"SCOPE24_RES":{"6k_scope":[5952,2432,3072,2880,93,38,"CS6K"],"4k_scope":[4096,1664,2048,2048,32,13,"CS4K"],"uhd_scope":[3840,1536,1920,1920,5,2,"CS4K"],"288k_scope":[2880,1152,1408,1472,5,2,"CS3K"]},"HEVC_BITRATES":{"200m":[200000000,200000000,192000000],"150m":[150000000,150000000,144000000],"100m":[100000000,100000000,96000000],"72m":[72000000,72000000,69120000]}},"t4_str":{"6k":[2270019222,"5952x3968(3:2),23.98p"],"59k":[2270019356,"5888x3312(16:9),23.98p"],"59k25":[2270019946,"5888x3312(16:9),25.00p"],"4k60":[2270018900,"3840x2160(16:9),59.94p"],"4k50":[2270019084,"3840x2160(16:9),50.00p"]},"desc":{"DESC24_BASE":2258668132,"DESC2398_BASE":2258668248,"TILE1_BASE":2258701268,"TILE2_BASE":2258701652,"DESC59K_2500_BASE":2258668712,"TILE59K_2500_BASE":2258703188,"DESC59K_2400_BASE":2258668828,"TILE59K_2400_BASE":2258703572,"DESC59K_2398_BASE":2258668944,"TILE59K_2398_BASE":2258703956,"DESC4K_5994_BASE":2258664768,"TILE4K_5994_BASE":2258690132,"DESC4K_5000_BASE":2258664884,"TILE4K_5000_BASE":2258690516,"DESC4K_4795_BASE":2258669872,"TILE4K_4795_BASE":2258707028,"DESC4K_4800_BASE":2258669756,"TILE4K_4800_BASE":2258706644}};
+  const L = PB2.layout, UI = PB2.ui_wl, TB = PB2.tables, RS = PB2.res, T4 = PB2.t4_str, DS = PB2.desc;
+  const V21_IMG_SIZE = L.IMG_SIZE, COPY_BLOB_LEN = L.COPY_BLOB_LEN;
+  const RAM_MAGIC = 1380011314, RAM_CMD_U32_OFF = 16, RAM_CMD_U16_OFF = 2048;
+  const RAM_CMD_COPY_OFF = 4352, RAM_CMD_TOTAL_LEN = 6912;
   const STOCK_PB2_SHA256 = '76a627dc813626668f242f3da0001e9c7df6cb6983a68093951b42d4b8a81284';
   const STOCK_HOOK_SHA256 = '5063cc1595c737725b3748669af77d350189a201042fb400115da9b67d95d21b';
   const BLOCK_BYTES = 1024, BLOCK_FRAME = 1030;
@@ -887,126 +930,32 @@
   const HOOK_ADDR = 0x866930EA, REC_FLAGS_ADDR = 0x08AF70D8;
   const HOOK_STOCK = [0xF021, 0xFBF6], HOOK_PATCH = [0xF249, 0xDF89];
 
-  const NEW_NTSC_UI = 0x870DD200, NEW_PAL_UI = 0x870DD360;
-  const NEW_NTSC_WL = 0x870DD440, NEW_PAL_WL = 0x870DD4C0, NEW_PAL_WL_PAL25 = 0x870DD4BC;
-
-  // Project-authored Thumb-16 4 KiB loader code (+0x028..+0x1EF); 8-byte hook window captured live into +0x1F0
-  const V21_LOADER_CODE_B64 = "8LRGTCBoRkmIQgDQaOBNTCBoASgA0XLgACgA0GDgPUw9Tj9IIWhCAYAYSEAENLRC+NMxaIhCANBS4DpMOk4gaAAoFtC0QgDTSuCBBwDQR+ABDkkGSQ4GOQcpANNA4ANoYWiLQgPQomiTQgDQOOAMNOXnLkwuTiBoACgW0LRCANMu4MEHANAr4AEOSQZJDgY5BykA0yTgA4ihiItCA9DiiJNCANAc4Ag05eciSCJJI0oDaAtgBDAEMQQ6+dEZTCBoACgD0KJoAmAMNPjnF0wgaAAoA9DiiAKACDT45wAlAOAXTRlIGUsZaFpoAWBCYBVMASAgYGVgFkuYRxZLmEfwvAAgFUuYRwAoAdEUSxhHFEsYRwC/AHBuh9B/bofAf26HUzUyMQBybodMd26HUHduh2h7bodwe26HANINhzAEAAAAIdW64H9uh+gwaYbwcW6Hd/9ABicAQQbbSGsGFTFpBvEwaQY=";
+  // Project-authored Thumb-16 8 KiB loader code (+0x028..+0x1EF); 8-byte hook window captured live into +0x1F0
+  const V21_LOADER_CODE_B64 = "8LRNTCBoTUmIQgDQbuBUTCBoASgA0YDgACgA0GbgRExETkZIIWhCAYAYSEAENLRC+NMxaIhCANBY4EFMQU4gaAAoFtC0QgDTUOCBBwDQTeABDkkGSQ4GOQcpANNG4ANoYWiLQgPQomiTQgDQPuAMNOXnNUw1TiBoACgW0LRCANM04MEHANAx4AEOSQZJDgY5BykA0yrgA4ihiItCA9DiiJNCANAi4Ag05efv8wCHR/CABobzAIEmSCZJJ0oDaAtgBDAEMQQ6+dEdTCBoACgD0KJoAmAMNPjnG0wgaAAoA9DiiAKACDT45wAlBuDv8wCHR/CABobzAIEYTRpIGksZaFpoAWBCYBZMASAgYGVgF0uYRxdLmEeH8wCB8LwAIBVLmEcAKAHRFEsYRxRLGEcAvwBwbofQj26HwI9uh1M1MjEAcm6HQH1uh1B9bodwhW6HoIVuhwDSDYcACgAAACHVuuCPbofoMGmG8HFuhwP+QAYnAEEG20hrBhUxaQbxMGkG";
 
   // Volatile on-camera cache-coherent RAM apply/restore stub @ 0x070DD000 (zero flash writes)
-  const RAM_STUB_HWS = [46591, 19504, 26656, 10240, 53561, 19759, 26664, 18735, 17032, 53543, 8193, 24608, 62447, 34560, 61511, 1664, 62342, 33024, 26728, 10240, 53510, 61440, 63532, 61440, 63542, 61440, 63549, 57349, 61440, 63546, 61440, 63535, 61440, 63521, 18467, 18724, 32769, 3081, 32833, 19235, 18328, 19235, 18328, 62343, 33024, 8192, 24672, 18459, 24736, 57356, 8193, 24608, 18457, 24672, 18457, 18714, 32769, 3081, 32833, 19225, 18328, 19225, 18328, 59581, 16639, 62935, 39978, 26794, 10752, 53255, 18453, 18710, 26627, 24587, 12292, 12548, 14852, 53753, 18288, 18451, 26625, 10496, 53251, 26690, 24586, 12296, 59384, 18288, 18447, 26625, 10496, 53251, 34946, 32778, 12296, 59384, 18288, 48896, 53504, 34573, 0, 34575, 19762, 21057, 8449, 47829, 12522, 34409, 61473, 64502, 65399, 1600, 39, 1601, 2176, 34575, 53760, 34573, 16, 34575, 1024, 34575];
+  const RAM_STUB_HWS = [46591,19504,26656,10240,53561,19759,26664,18735,17032,53543,8193,24608,62447,34560,61511,1664,62342,33024,26728,10240,53510,61440,63532,61440,63542,61440,63549,57349,61440,63546,61440,63535,61440,63521,18467,18724,32769,3081,32833,19235,18328,19235,18328,62343,33024,8192,24672,18459,24736,57356,8193,24608,18457,24672,18457,18714,32769,3081,32833,19225,18328,19225,18328,59581,16639,62935,39978,26794,10752,53255,18453,18710,26627,24587,12292,12548,14852,53753,18288,18451,26625,10496,53251,26690,24586,12296,59384,18288,18447,26625,10496,53251,34946,32778,12296,59384,18288,48896,53504,34573,0,34575,19762,21057,8449,47829,12522,34409,61473,64502,65027,1600,39,1601,4352,34575,53760,34573,16,34575,2048,34575];
 
-  const FLASH_STUB_4K = [
-    0xB57F,0x4C0F,0x6820,0xB9B0,0x2001,0x6020,0xF732,0xD7B3,
+  // 16-sector (0x2000 B) flash write+readback stub @ 0x070DD000 (uses DCCISW 0x0640FE02)
+  const FLASH_STUB_8K = [
+    0xB57F,0x4C0F,0x6820,0xB9B0,0x2001,0x6020,0xF732,0xD6F9,
     0x480C,0x490D,0x4A0D,0xF72C,0xDBB5,0x6060,0x480A,0x490C,
-    0x4A0A,0xF72C,0xDCB6,0x60A0,0xF732,0xD7A5,0x4D09,0x6828,
+    0x4A0A,0xF72C,0xDCB6,0x60A0,0xF732,0xD6EB,0x4D09,0x6828,
     0x60E0,0x68E8,0x6120,0xE8BD,0x407F,0xF5D7,0x9C4E,0xBF00,
-    0xD100,0x870D,0x0000,0x070F,0x0000,0x4048,0x1000,0x0000,
+    0xD100,0x870D,0x0000,0x070F,0x0000,0x4048,0x2000,0x0000,
     0x2000,0x070F,0x2000,0x870F
   ];
-  const STUB_ERASE_HWS = Math.max(FLASH_STUB_4K.length, RAM_STUB_HWS.length);
+  const STUB_ERASE_HWS = Math.max(FLASH_STUB_8K.length, RAM_STUB_HWS.length);
 
-  const NTSC_UI_STK = [
-    0x0092,0x8092,0x0094,0x8094,0x0095,0x8095,0x0096,0x8096,
-    0x0097,0x8097,0x009B,0x809B,0x009F,0x809F,0x00A1,0x80A1,
-    0x00A5,0x80A5,0x00A8,0x80A8,0x00A7,0x80A7,0x00BE,0x80BE,
-    0x00C0,0x80C0,0x00CC,0x80CC,0x00CE,0x80CE,0x00D1,0x80D1,
-    0x00D2,0x80D2
-  ];
-  const NTSC_UI_NEW = [0x00ED,0x80ED,0x00F4,0x80F4,0x00F1,0x80F1,...NTSC_UI_STK];
-  const PAL_UI_STK = [
-    0x0093,0x8093,0x00FE,0x80FE,0x00FF,0x80FF,0x009C,0x809C,
-    0x00A0,0x80A0,0x00A2,0x80A2,0x00A6,0x80A6,0x00BF,0x80BF,
-    0x00C1,0x80C1,0x00CD,0x80CD,0x00CF,0x80CF
-  ];
-  const PAL_UI_NEW = [0x00F3,0x80F3,...PAL_UI_STK];
-  const PAL_UI_PAL25 = [0x00ED,0x80ED,...PAL_UI_NEW];
-  const NTSC_WL_NEW = [
-    0x00ED,0x80ED,0x00F4,0x80F4,0x00F1,0x80F1,
-    0x0021,0x8021,0x0023,0x8023,0x0026,0x8026,0x001C,0x801C,
-    0x001F,0x801F,0x00F9,0x80F9,0x00FB,0x80FB,0x00FD,0x80FD,
-    0x008B,0x808B,0x0092,0x8092,0x0094,0x8094,0x0095,0x8095,
-    0x0096,0x8096,0x0097,0x8097,0x009F,0x809F,0x00A5,0x80A5,
-    0x00A7,0x80A7,0x009B,0x809B,0x00A1,0x80A1,0x00A8,0x80A8,
-    0x00BE,0x80BE,0x00C0,0x80C0,0x00CC,0x80CC,0x00CE,0x80CE,
-    0x00D1,0x80D1,0x00D2,0x80D2
-  ];
-  const PAL_WL_NEW = [
-    0x00F3,0x80F3,0x0022,0x8022,0x0024,0x8024,0x001D,0x801D,
-    0x00FA,0x80FA,0x00FC,0x80FC,0x008C,0x808C,0x0093,0x8093,
-    0x00FF,0x80FF,0x00FE,0x80FE,0x00A0,0x80A0,0x00A6,0x80A6,
-    0x009C,0x809C,0x00A2,0x80A2,0x00BF,0x80BF,0x00C1,0x80C1,
-    0x00CD,0x80CD,0x00CF,0x80CF
-  ];
-  const PAL_WL_PAL25 = [0x00ED,0x80ED,...PAL_WL_NEW];
-
-  const BASE_U32 = [
-    [0x86462C34, 0x06F15E30, NEW_NTSC_WL], [0x86462C40, 0x06F15E9A, NEW_PAL_WL],
-    [0x866931B8, 0x08A68B6C, NEW_NTSC_UI], [0x866931D4, 0x08A68C84, NEW_PAL_UI],
-  ];
-  const BASE_U16 = [
-    [0x868261B6, 0x4628, 0x2000], [0x866ACC9C, 0xD1E7, 0xBF00], [0x8664425C, 0xD17B, 0xBF00],
-  ];
-  const CINEMA_U16 = [
-    [0x86514FBC, 0xD006, 0xE006], [0x8652DA84, 0x201D, 0x200B], [0x867CD284, 0x201E, 0x200B],
-    [0x865256B4, 0x4879, 0x2301], [0x865256B6, 0xF24D, 0xE7F9], [0x865256B8, 0x433C, 0xBF00],
-    [0x867C936A, 0x488B, 0x2001], [0x867C936C, 0xF64D, 0xE0B5], [0x867C936E, 0x734E, 0xBF00],
-    [0x86524AA8, 0x4891, 0x2001], [0x86524AAA, 0xF64E, 0xE006], [0x86524AAC, 0x61F4, 0xBF00],
-  ];
-  const TRUE24_U16 = [[0x86825ABE, 0x20A9, 0x20AA], [0x86FC02A4, 0x671C, 0x6758], [0x878945EE, 0x68C0, 0x2001]];
-  const PAL25_U16 = [
-    [0x86825ABE, 0x20A9, 0x20AA], [0x86FC02A4, 0x671C, 0x66E0],
-    [0x8745264C, 0x3535, 0x1A1B], [0x8746F3C4, 0x3535, 0x1349],
-  ];
-  const PAL25_U32 = [
-    [0x86A08A8C, 0x00000008, 0x00000007], [0x86E3DA50, 0x00000008, 0x00000001],
-    [0x86E3DA54, 0x0000000A, 0x00000005], [0x08AA65A4, 0x00000000, 0x00000002],
-    [0x87452BFC, 0x00003535, 0x00002F99], [0x874538E4, 0x00003535, 0x00001780],
-    [0x87453FD4, 0x00003535, 0x00001349],
-  ];
-  const HDMI1080_U16 = [[0x866BF65E, 0xD109, 0xE02C]];
-  const FHD120_U16 = [
-    [0x868251F6, 0x247D, 0x249B],
-    [0x874517DA, 0x2F93, 0x2FBA],
-    [0x874521C2, 0x1A15, 0x1A3D],
-    [0x87452772, 0x2F93, 0x2FBA],
-  ];
-
-  const OG_RES = {
-    '6k':[5952,3968,3072,2880], '46k':[4608,3072,2304,2304], '42k':[4224,2816,2176,2048],
-    '384k':[3840,2560,1920,1920], '288k':[2880,1920,1536,1344],
-  };
-  const SCOPE24_RES = {
-    '6k_scope':[5952,2432,3072,2880,93,38,'CS6K'],
-    '4k_scope':[4096,1664,2048,2048,32,13,'CS4K'],
-    'uhd_scope':[3840,1536,1920,1920,5,2,'CS4K'],
-    '288k_scope':[2880,1152,1408,1472,5,2,'CS3K'],
-  };
-  const HEVC_BITRATES = {
-    '200m':[200000000,200000000,192000000], '150m':[150000000,150000000,144000000],
-    '100m':[100000000,100000000,96000000],  '72m':[72000000,72000000,69120000],
-  };
-
-  const T4_STR_6K_ADDR = 0x874DBE96, T4_STR_6K_STOCK = '5952x3968(3:2),23.98p';
-  const T4_STR_59K_ADDR = 0x874DBF1C, T4_STR_59K_STOCK = '5888x3312(16:9),23.98p';
-  const T4_STR_4K60_ADDR = 0x874DBD54, T4_STR_4K60_STOCK = '3840x2160(16:9),59.94p';
-
-  const DESC24_BASE = 0x86A08A64, DESC2398_BASE = 0x86A08AD8;
-  const TILE1_BASE = 0x86A10BD4, TILE2_BASE = 0x86A10D54;
-  const DESC59K_2398_BASE = 0x86A08D90, DESC59K_2400_BASE = 0x86A08D1C;
-  const TILE59K_2398_BASE = 0x86A11654, TILE59K_2400_BASE = 0x86A114D4;
-  const DESC4K_4795_BASE = 0x86A09130, TILE4K_4795_BASE = 0x86A12254;
-  const DESC4K_4800_BASE = 0x86A090BC, TILE4K_4800_BASE = 0x86A120D4;
-
-  // Full 50 static MC801 FW 2.9 anchors (parity with v2.0)
+  // Full 51 static MC801 FW 2.9 anchors (includes DCCISW 0x8640FE02)
   const SIG_CHECKS = [
     [0x8647F5DC,[0x434D],'model_mc801_0'], [0x8647F5DE,[0x3038],'model_mc801_1'], [0x8647F5E0,[0x0031],'model_mc801_2'],
     [0x866B493A,[0x2801],'rtos_sig1'], [0x866B493E,[0xB2E0],'rtos_sig2'], [0x866B4952,[0x486B],'rtos_sig3'], [0x866B4956,[0xBD10],'rtos_sig4'],
     [0x868261B4,[0x460D],'cap_prev'], [0x868261B6,[0x4628,0x2000],'cap_ret'], [0x868261B8,[0xE8BD],'cap_pop'],
     [0x866ACC9C,[0xD1E7,0xBF00],'hdmi_6k_rec1'], [0x8664425C,[0xD17B,0xBF00],'hdmi_6k_rec2'],
-    [0x86462C34,[0x5E30,0xD440],'ptr_ntsc_wl_lo'], [0x86462C36,[0x06F1,0x870D],'ptr_ntsc_wl_hi'],
+    [0x86462C34,[0x5E30,0xD440,0xDB00,0xDB40],'ptr_ntsc_wl_lo'], [0x86462C36,[0x06F1,0x870D],'ptr_ntsc_wl_hi'],
     [0x86462C40,[0x5E9A,0xD4C0,0xD4BC],'ptr_pal_wl_lo'], [0x86462C42,[0x06F1,0x870D],'ptr_pal_wl_hi'],
-    [0x866931B8,[0x8B6C,0xD200],'ptr_ntsc_ui_lo'], [0x866931BA,[0x08A6,0x870D],'ptr_ntsc_ui_hi'],
+    [0x866931B8,[0x8B6C,0xD200,0xD910],'ptr_ntsc_ui_lo'], [0x866931BA,[0x08A6,0x870D],'ptr_ntsc_ui_hi'],
     [0x866931D4,[0x8C84,0xD360],'ptr_pal_ui_lo'], [0x866931D6,[0x08A6,0x870D],'ptr_pal_ui_hi'],
     [0x86F15E84,[0x00C0],'ntsc_wl_anchor'], [0x86F15E98,[0xFFFF],'ntsc_wl_sentinel'],
     [0x86F15ED2,[0x00C1],'pal_wl_anchor'], [0x86F15EDE,[0xFFFF],'pal_wl_sentinel'],
@@ -1014,7 +963,7 @@
     [0x870896BC,[0x00C1],'pal_rom_anchor'], [0x870896EC,[0xFFFF],'pal_rom_sentinel'],
     [0x86809784,[0xE92D],'flash_write'], [0x86809992,[0xB570],'flash_read'],
     [0x86860964,[0x2801],'flash_lock'], [0x86860990,[0x2008],'flash_unlock'],
-    [0x8640FF76,[0xB5F8],'dcache_clean'], [0x86410026,[0xB508],'icache_inval'],
+    [0x8640FE02,[0xB5F8],'dcache_clean_inval'], [0x8640FF76,[0xB5F8],'dcache_clean'], [0x86410026,[0xB508],'icache_inval'],
     [0x877C20BE,[0xF241,0xF640],'vcl_w_hw0'], [0x877C20C0,[0x7040,0x2000,0x0080,0x7000,0x4000,0x3040],'vcl_w_hw1'],
     [0x877C20C4,[0xF640,0xF240],'vcl_h_hw0'], [0x877C20C6,[0x7080,0x4000,0x3000,0x2000,0x0000],'vcl_h_hw1'],
     [0x8656E0F0,[0xF241,0xF640],'s3_w_hw0'], [0x8656E0F2,[0x7040,0x2000,0x0080,0x7000,0x4000,0x3040],'s3_w_hw1'],
@@ -1052,14 +1001,16 @@
   function encodeBw(pcAddr, targetAddr) {
     const imm = targetAddr - (pcAddr + 4);
     if (imm < -16777216 || imm > 16777214 || (imm & 1) !== 0) throw new Error('B.W out of range');
-    const s = (imm >> 24) & 1;
-    const i1 = (imm >> 23) & 1;
-    const i2 = (imm >> 22) & 1;
-    const j1 = (~(i1 ^ s)) & 1;
-    const j2 = (~(i2 ^ s)) & 1;
-    const imm10 = (imm >> 12) & 0x3FF;
-    const imm11 = (imm >> 1) & 0x7FF;
-    return [0xF000 | (s << 10) | imm10, 0x9000 | (j1 << 13) | (1 << 12) | (j2 << 11) | imm11];
+    const s = (imm >> 24) & 1, i1 = (imm >> 23) & 1, i2 = (imm >> 22) & 1;
+    const j1 = (~(i1 ^ s)) & 1, j2 = (~(i2 ^ s)) & 1;
+    return [0xF000 | (s << 10) | ((imm >> 12) & 0x3FF), 0x9000 | (j1 << 13) | (1 << 12) | (j2 << 11) | ((imm >> 1) & 0x7FF)];
+  }
+  function encodeBl(pcAddr, targetAddr) {
+    const imm = targetAddr - (pcAddr + 4);
+    if (imm < -16777216 || imm > 16777214 || (imm & 1) !== 0) throw new Error('BL out of range');
+    const s = (imm >> 24) & 1, i1 = (imm >> 23) & 1, i2 = (imm >> 22) & 1;
+    const j1 = (~(i1 ^ s)) & 1, j2 = (~(i2 ^ s)) & 1;
+    return [0xF000 | (s << 10) | ((imm >> 12) & 0x3FF), 0xD000 | (j1 << 13) | (1 << 12) | (j2 << 11) | ((imm >> 1) & 0x7FF)];
   }
   function encBcond(pc, target, cond) {
     const off = target - (pc + 4);
@@ -1072,15 +1023,16 @@
     return 0xE000 | ((off >> 1) & 0x7FF);
   }
   function encLdrPc(pc, target, rt) {
-    const base = (pc + 4) & ~3;
-    const off = target - base;
+    const off = target - ((pc + 4) & ~3);
     if (off < 0 || off > 1020 || (off & 3) !== 0) throw new Error('ldr_pc range ' + off);
     return 0x4800 | (rt << 8) | (off >> 2);
   }
 
-  function buildRuntimeHooks(scope24En, scope24Aspect, scope48En, scope48Aspect) {
-    const base = HOOKS_CACHED_BASE;
-    const labels = {};
+  function buildRuntimeHooks(
+    scope24En, scope24Aspect, scope48En, scope48Aspect,
+    scope24Qid = 0xF1, scope24Fw = 5952, scope24Fh = 2432, scope48Qid = 0x9B, scope48H = 1600
+  ) {
+    const base = L.HOOKS_CACHED_BASE, labels = {};
     let hws = [];
     for (let pass = 0; pass < 2; pass++) {
       hws = [];
@@ -1092,122 +1044,201 @@
       const eu32 = v => hws.push(v & 0xFFFF, (v >>> 16) & 0xFFFF);
 
       mark('hook_lut');
-      e16(encLdrPc(cur(), lbl('c_lut'), 1));
-      e32(0xF851, 0x0020);
-      e16(encLdrPc(cur(), lbl('c_qid'), 2));
-      e16(0x8812);
-      e16(0x0452);
-      e16(0x0C52);
+      e16(encLdrPc(cur(), lbl('c_lut'), 1)); e32(0xF851, 0x0020);
+      e16(0xB501); e32(...encodeBl(cur(), lbl('get_eff_mov_qid'))); e16(0x4602); e32(0xE8BD, 0x4001);
       if (scope24En) {
-        e16(0x2AF1);
-        e16(encBcond(cur(), lbl('lut_chk48'), 1));
-        e16(0x2801);
-        e16(encBcond(cur(), lbl('lut_ret'), 1));
-        e16(0x200B);
-        e16(0x4770);
+        e16(0x2A00 | (scope24Qid & 0xFF)); e16(encBcond(cur(), lbl('lut_chk48'), 1));
+        e16(0x2801); e16(encBcond(cur(), lbl('lut_ret'), 1));
+        e16(0x200B); e16(0x4770);
       }
       mark('lut_chk48');
       if (scope48En) {
-        e16(0x2A9B);
-        e16(encBcond(cur(), lbl('lut_ret'), 1));
-        e16(0x280D);
-        e16(encBcond(cur(), lbl('lut_ret'), 1));
+        e16(0x2A00 | (scope48Qid & 0xFF)); e16(encBcond(cur(), lbl('lut_ret'), 1));
+        e16(0x280D); e16(encBcond(cur(), lbl('lut_ret'), 1));
         e16(0x200B);
       }
-      mark('lut_ret');
-      e16(0x4770);
+      mark('lut_ret'); e16(0x4770);
 
       mark('hook_lv');
-      e16(0xB40C);
-      e16(encLdrPc(cur(), lbl('c_uist'), 2));
-      e16(0x8812);
-      e16(encLdrPc(cur(), lbl('c_1001'), 3));
-      e16(0x429A);
-      e16(encBcond(cur(), lbl('lv_done'), 1));
-      e16(encLdrPc(cur(), lbl('c_qid'), 2));
-      e16(0x8812);
-      e16(0x0452);
-      e16(0x0C52);
+      e16(0xB50D);
+      e16(encLdrPc(cur(), lbl('c_uist'), 2)); e16(0x8812);
+      e16(encLdrPc(cur(), lbl('c_1001'), 3)); e16(0x429A); e16(encBcond(cur(), lbl('lv_done'), 1));
+      e16(encLdrPc(cur(), lbl('c_169'), 2)); e16(0x4291); e16(encBcond(cur(), lbl('lv_is_vid'), 0));
+      e16(encLdrPc(cur(), lbl('c_256'), 2)); e16(0x4291); e16(encBcond(cur(), lbl('lv_done'), 1));
+      mark('lv_is_vid');
+      e32(...encodeBl(cur(), lbl('get_eff_mov_qid'))); e16(0x4602);
       if (scope24En && scope24Aspect) {
-        e16(0x2AF1);
-        e16(encBcond(cur(), lbl('lv_chk48'), 1));
-        e16(encLdrPc(cur(), lbl('c_asp24'), 1));
-        e16(encB(cur(), lbl('lv_done')));
+        e16(0x2A00 | (scope24Qid & 0xFF)); e16(encBcond(cur(), lbl('lv_chk48'), 1));
+        e16(encLdrPc(cur(), lbl('c_asp24'), 1)); e16(encB(cur(), lbl('lv_done')));
       }
       mark('lv_chk48');
       if (scope48En && scope48Aspect) {
-        e16(0x2A9B);
-        e16(encBcond(cur(), lbl('lv_done'), 1));
+        e16(0x2A00 | (scope48Qid & 0xFF)); e16(encBcond(cur(), lbl('lv_done'), 1));
         e16(encLdrPc(cur(), lbl('c_asp48'), 1));
       }
       mark('lv_done');
-      e16(0xBC0C);
-      e32(0xE92D, 0x41F0);
-      e32(...encodeBw(cur(), 0x0679FA9E));
+      e32(0xE8BD, 0x400D); e32(0xE92D, 0x41F0); e32(...encodeBw(cur(), 0x0679FA9E));
+
+      if (scope24En || scope48En) {
+        const emitCropHook = (name, wReg, hReg, preInst, postInst, resumeAddr) => {
+          mark(name);
+          if (preInst) e32(preInst[0], preInst[1]);
+          e16(0xB50C); e16(0xB401);
+          e32(...encodeBl(cur(), lbl('get_eff_mov_qid'))); e16(0x4602); e16(0xBC01);
+          if (scope24En) {
+            e16(0x2A00 | (scope24Qid & 0xFF)); e16(encBcond(cur(), lbl(name + (scope48En ? '_chk48' : '_done')), 1));
+            e32(...encodeMovw(3, 5888)); e16(0x4298 | wReg); e16(encBcond(cur(), lbl(name + '_done'), 1));
+            e32(...encodeMovw(3, 3312)); e16(0x4298 | hReg); e16(encBcond(cur(), lbl(name + '_done'), 1));
+            if (scope48En) e16(encB(cur(), lbl(name + '_set')));
+          }
+          mark(name + '_chk48');
+          if (scope48En) {
+            e16(0x2A00 | (scope48Qid & 0xFF)); e16(encBcond(cur(), lbl(name + '_done'), 1));
+            e32(...encodeMovw(3, 3984)); e16(0x4298 | wReg); e16(encBcond(cur(), lbl(name + '_c4k'), 1));
+            e32(...encodeMovw(3, 2240)); e16(0x4298 | hReg); e16(encBcond(cur(), lbl(name + '_set'), 0));
+            mark(name + '_c4k');
+            e32(...encodeMovw(3, 4128)); e16(0x4298 | wReg); e16(encBcond(cur(), lbl(name + '_done'), 1));
+            e32(...encodeMovw(3, 2176)); e16(0x4298 | hReg); e16(encBcond(cur(), lbl(name + '_done'), 1));
+          }
+          mark(name + '_set');
+          e32(...encodeMovw(wReg, 6000)); e32(...encodeMovw(hReg, 2436));
+          mark(name + '_done');
+          e32(0xE8BD, 0x400C);
+          if (postInst) e32(postInst[0], postInst[1]);
+          e32(...encodeBw(cur(), resumeAddr));
+        };
+        emitCropHook('hook_59k_crop',  0, 1, [0xE9D5, 0x0146], null,             0x0653D244);
+        emitCropHook('hook_59k_crop2', 1, 0, [0xE9D0, 0x1046], null,             0x0653DB80);
+        emitCropHook('hook_59k_crop3', 0, 1, null,             [0xE9C5, 0x0100], 0x0653D6D4);
+
+        mark('hook_m11_vstart');
+        e16(0xB502); e32(...encodeBl(cur(), lbl('get_eff_mov_qid'))); e32(0xE8BD, 0x4002);
+        if (scope24En) { e16(0x2800 | (scope24Qid & 0xFF)); e16(encBcond(cur(), lbl('m11_vs_zero'), 0)); }
+        if (scope48En) { e16(0x2800 | (scope48Qid & 0xFF)); e16(encBcond(cur(), lbl('m11_vs_zero'), 0)); }
+        e32(0xF8D8, 0x0054); e32(...encodeBw(cur(), 0x06709AAC));
+        mark('m11_vs_zero');
+        e16(0x2000); e32(...encodeBw(cur(), 0x06709AAC));
+      }
+
+      if (scope24En) {
+        mark('hook_s3_59k');
+        e16(0xB502); e32(...encodeBl(cur(), lbl('get_eff_mov_qid'))); e32(0xE8BD, 0x4002);
+        e16(0x2800 | (scope24Qid & 0xFF)); e16(encBcond(cur(), lbl('s3_59k_stk'), 1));
+        e32(...encodeMovw(0, scope24Fw)); e16(0x6028); e32(...encodeMovw(0, scope24Fh));
+        e32(...encodeBw(cur(), 0x0656E0EE));
+        mark('s3_59k_stk');
+        e32(...encodeMovw(0, 5888)); e16(0x6028); e32(...encodeMovw(0, 3312));
+        e32(...encodeBw(cur(), 0x0656E0EE));
+
+        mark('hook_s4_59k');
+        e16(0xB502); e32(...encodeBl(cur(), lbl('get_eff_mov_qid'))); e32(0xE8BD, 0x4002);
+        e16(0x2800 | (scope24Qid & 0xFF)); e16(encBcond(cur(), lbl('s4_59k_stk'), 1));
+        e32(...encodeMovw(0, scope24Fw)); e16(0x8010); e32(...encodeMovw(0, scope24Fh)); e16(0x8050);
+        e32(...encodeBw(cur(), 0x066DF8A2));
+        mark('s4_59k_stk');
+        e32(...encodeMovw(0, 5888)); e16(0x8010); e32(...encodeMovw(0, 3312)); e16(0x8050);
+        e32(...encodeBw(cur(), 0x066DF8A2));
+
+        mark('hook_vcl_59k');
+        e16(0xB403); e32(0xF3EF, 0x8100);
+        e32(...encodeBl(cur(), lbl('get_eff_mov_qid')));
+        e16(0x2800 | (scope24Qid & 0xFF)); e16(encBcond(cur(), lbl('vcl_59k_stk'), 1));
+        e32(...encodeMovw(14, scope24Fw)); e32(...encodeMovw(11, scope24Fh));
+        e16(encB(cur(), lbl('vcl_59k_end')));
+        mark('vcl_59k_stk');
+        e32(...encodeMovw(14, 5888)); e32(...encodeMovw(11, 3312));
+        mark('vcl_59k_end');
+        e32(0xF381, 0x8800); e16(0xBC03); e32(...encodeBw(cur(), 0x077C1EA6));
+      }
 
       if (scope48En) {
         const emitCondMovw = (name, rd, stockVal, scopeVal, resumeAddr) => {
           mark(name);
-          e16(0xB403);
-          e32(0xF3EF, 0x8100);
-          e16(encLdrPc(cur(), lbl('c_qid'), 0));
-          e16(0x8800);
-          e16(0x0440);
-          e16(0x0C40);
-          e16(0x289B);
-          e16(encBcond(cur(), lbl(name + '_stk'), 1));
-          e32(...encodeMovw(rd, scopeVal));
-          e16(encB(cur(), lbl(name + '_end')));
-          mark(name + '_stk');
-          e32(...encodeMovw(rd, stockVal));
-          mark(name + '_end');
-          e32(0xF381, 0x8800);
-          e16(0xBC03);
-          e32(...encodeBw(cur(), resumeAddr));
+          e16(0xB503); e32(0xF3EF, 0x8100);
+          e32(...encodeBl(cur(), lbl('get_eff_mov_qid')));
+          e16(0x2800 | (scope48Qid & 0xFF)); e16(encBcond(cur(), lbl(name + '_stk'), 1));
+          e32(...encodeMovw(rd, scopeVal)); e16(encB(cur(), lbl(name + '_end')));
+          mark(name + '_stk'); e32(...encodeMovw(rd, stockVal));
+          mark(name + '_end'); e32(0xF381, 0x8800); e32(0xE8BD, 0x4003); e32(...encodeBw(cur(), resumeAddr));
         };
-        emitCondMovw('hook_s3_h',  7,  2160, 1600, 0x0656E02A);
-        emitCondMovw('hook_s4_h',  10, 2160, 1600, 0x066DF86A);
-        emitCondMovw('hook_sel_h', 11, 2160, 1600, 0x06794EB8);
-        emitCondMovw('hook_vcl_h', 2,  1080,  800, 0x077C1824);
+        mark('hook_c4k_crop');
+        e16(0xB502); e32(...encodeBl(cur(), lbl('get_eff_mov_qid'))); e32(0xE8BD, 0x4002);
+        e16(0x2800 | (scope48Qid & 0xFF)); e16(encBcond(cur(), lbl('c4k_crop_stk'), 1));
+        e32(...encodeMovw(0, 6000)); e16(0x6020); e32(...encodeMovw(0, 2436)); e16(0x6060);
+        e32(...encodeBw(cur(), 0x0653D23E));
+        mark('c4k_crop_stk');
+        e32(...encodeMovw(0, 4128)); e16(0x6020); e32(...encodeMovw(0, 2176)); e16(0x6060);
+        e32(...encodeBw(cur(), 0x0653D23E));
+
+        emitCondMovw('hook_s3_h',  7,  2160, scope48H,       0x0656E02A);
+        emitCondMovw('hook_s4_h',  10, 2160, scope48H,       0x066DF86A);
+        emitCondMovw('hook_sel_h', 11, 2160, scope48H,       0x06794EB8);
+        emitCondMovw('hook_lvc1',  7,  1844, 1328,           0x06794F12);
+        emitCondMovw('hook_lvc2',  7,  1844, 1328,           0x06794F22);
+        emitCondMovw('hook_vcl_h', 2,  1080, scope48H >>> 1, 0x077C1824);
       }
+
+      mark('get_eff_mov_qid');
+      e16(encLdrPc(cur(), lbl('c_ovrf'), 0)); e16(0x7800); e16(0x2801); e16(encBcond(cur(), lbl('eff_chk_fmt'), 1));
+      e16(encLdrPc(cur(), lbl('c_ovrq'), 0)); e16(encB(cur(), lbl('eff_load_q')));
+      mark('eff_chk_fmt');
+      e16(encLdrPc(cur(), lbl('c_fmt'), 0)); e16(0x7800); e16(0x2806); e16(encBcond(cur(), lbl('eff_mov'), 0));
+      e16(0x2000); e16(0x4770);
+      mark('eff_mov');
+      e16(encLdrPc(cur(), lbl('c_qid'), 0));
+      mark('eff_load_q');
+      e16(0x8800); e16(0x0440); e16(0x0C40); e16(0x4770);
 
       if (cur() & 3) e16(0xBF00);
       mark('c_lut');  eu32(0x06FB0820);
       mark('c_qid');  eu32(0x08CC553A);
+      mark('c_fmt');  eu32(0x08CC4B76);
+      mark('c_ovrf'); eu32(0x08CC59E6);
+      mark('c_ovrq'); eu32(0x08CC5A06);
+      if (scope48En) { mark('c_dial'); eu32(L.MODE_DIAL_ADDR); }
       mark('c_uist'); eu32(0x08A9288C);
       mark('c_1001'); eu32(0x00001001);
+      mark('c_169');  eu32(0x00090010);
+      mark('c_256');  eu32(0x00870100);
       if (scope24En && scope24Aspect) { mark('c_asp24'); eu32(scope24Aspect); }
       if (scope48En && scope48Aspect) { mark('c_asp48'); eu32(scope48Aspect); }
     }
     const rawLen = hws.length * 2;
-    if (rawLen > HOOKS_MAX_LEN) throw new Error('Runtime hooks too large: ' + rawLen);
-    const out = new Uint8Array(HOOKS_MAX_LEN);
-    out.fill(0xFF);
+    if (rawLen > L.HOOKS_MAX_LEN) throw new Error('Runtime hooks too large: ' + rawLen);
+    const out = new Uint8Array(L.HOOKS_MAX_LEN); out.fill(0xFF);
     const dv = new DataView(out.buffer);
     for (let i = 0; i < hws.length; i++) dv.setUint16(i * 2, hws[i], true);
     return { hooksBlob: out, labels };
   }
 
-  function buildCopyBlob(pal25, hooksBlob = null) {
+  function buildCopyBlob(pal25, hooksBlob = null, allI = false) {
     const cb = new Uint8Array(COPY_BLOB_LEN); cb.fill(0xFF);
     const dv = new DataView(cb.buffer);
     let off = 0x000;
-    for (const q of NTSC_UI_NEW) { dv.setUint16(off, q, true); dv.setUint16(off+2, 0x0101, true); dv.setUint32(off+4, 0, true); off += 8; }
+    for (const q of UI.NTSC_UI_NEW) { dv.setUint16(off, q, true); dv.setUint16(off+2, 0x0101, true); dv.setUint32(off+4, 0, true); off += 8; }
     dv.setUint16(off, 0xFFFF, true); dv.setUint16(off+2, 0, true); dv.setUint32(off+4, 0, true);
-    const palUi = pal25 ? PAL_UI_PAL25 : PAL_UI_NEW;
+    const palUi = pal25 ? UI.PAL_UI_PAL25 : UI.PAL_UI_NEW;
     off = 0x160;
     for (const q of palUi) { dv.setUint16(off, q, true); dv.setUint16(off+2, 0x0101, true); dv.setUint32(off+4, 0, true); off += 8; }
     dv.setUint16(off, 0xFFFF, true); dv.setUint16(off+2, 0, true); dv.setUint32(off+4, 0, true);
     off = 0x240;
-    for (const q of NTSC_WL_NEW) { dv.setUint16(off, q, true); off += 2; }
+    for (const q of UI.NTSC_WL_NEW) { dv.setUint16(off, q, true); off += 2; }
     dv.setUint16(off, 0xFFFF, true);
-    const palWl = pal25 ? PAL_WL_PAL25 : PAL_WL_NEW;
+    const palWl = pal25 ? UI.PAL_WL_PAL25 : UI.PAL_WL_NEW;
     off = pal25 ? 0x2BC : 0x2C0;
     for (const q of palWl) { dv.setUint16(off, q, true); off += 2; }
     dv.setUint16(off, 0xFFFF, true);
     if (hooksBlob) {
-      if (hooksBlob.length !== HOOKS_MAX_LEN) throw new Error('Invalid hooksBlob length');
-      cb.set(hooksBlob, HOOKS_OFF_IN_BLOB);
+      if (hooksBlob.length !== L.HOOKS_MAX_LEN) throw new Error('Invalid hooksBlob length');
+      cb.set(hooksBlob, L.HOOKS_OFF_IN_BLOB);
+    }
+    if (allI && !pal25) {
+      off = L.ALLI_UI_OFF_IN_BLOB;
+      for (const q of UI.NTSC_UI_ALLI) { dv.setUint16(off, q, true); dv.setUint16(off+2, 0x0101, true); dv.setUint32(off+4, 0, true); off += 8; }
+      dv.setUint16(off, 0xFFFF, true); dv.setUint16(off+2, 0, true); dv.setUint32(off+4, 0, true);
+      off = L.ALLI_WL_OFF_IN_BLOB;
+      for (const q of UI.NTSC_WL_ALLI) { dv.setUint16(off, q, true); off += 2; }
+      dv.setUint16(off, 0xFFFF, true);
     }
     return cb;
   }
@@ -1220,19 +1251,10 @@
     dv.setUint32(8, copyBytes ? copyBytes.length : 0, true);
     dv.setUint32(12, 0, true);
     let off = RAM_CMD_U32_OFF;
-    for (const [a, v] of u32List) {
-      dv.setUint32(off, a >>> 0, true);
-      dv.setUint32(off + 4, v >>> 0, true);
-      off += 8;
-    }
+    for (const [a, v] of u32List) { dv.setUint32(off, a >>> 0, true); dv.setUint32(off + 4, v >>> 0, true); off += 8; }
     dv.setUint32(off, 0, true);
     off = RAM_CMD_U16_OFF;
-    for (const [a, v] of u16List) {
-      dv.setUint32(off, a >>> 0, true);
-      dv.setUint16(off + 4, v & 0xFFFF, true);
-      dv.setUint16(off + 6, 0, true);
-      off += 8;
-    }
+    for (const [a, v] of u16List) { dv.setUint32(off, a >>> 0, true); dv.setUint16(off + 4, v & 0xFFFF, true); dv.setUint16(off + 6, 0, true); off += 8; }
     dv.setUint32(off, 0, true);
     if (copyBytes) buf.set(copyBytes, RAM_CMD_COPY_OFF);
     return buf;
@@ -1249,69 +1271,76 @@
     return out;
   }
   function formatOgT4Label(resKey, bitrate, fps) {
-    const [fw, fh] = OG_RES[resKey];
+    const [fw, fh] = RS.OG_RES[resKey];
     return bitrate !== '200m' ? `${fw}x${fh},${bitrate.toUpperCase()},${fps}` : `${fw}x${fh}(3:2),${fps}`;
   }
-  function formatScope24T4Label(mode, resKey, bitrate) {
-    const [fw, fh, , , , , tag] = SCOPE24_RES[resKey];
-    const fps = mode === 'scope_2400' ? '24.00p' : '23.98p';
+  function formatScope24T4Label(mode, resKey, bitrate, pal25 = false) {
+    const [fw, fh, , , , , tag] = RS.SCOPE24_RES[resKey];
+    const fps = pal25 ? '25.00p' : (mode === 'scope_2400' ? '24.00p' : '23.98p');
     return bitrate !== '200m' ? `${fw}x${fh},${bitrate.toUpperCase()},${fps}` : `${fw}x${fh}(${tag}),${fps}`;
   }
-  function formatScope48T4Label(bitrate, exact) {
-    const fps = exact ? '48.00p' : '47.95p';
-    return bitrate !== '200m' ? `3840x1600,${bitrate.toUpperCase()},${fps}` : `3840x1600(CS4K),${fps}`;
+  function formatScope48T4Label(bitrate, rate = '4795p') {
+    const fpsMap = {
+      '4795p': ['3840x1600', '47.95p'],
+      '4800p': ['3840x1600', '48.00p'],
+      '5994p': ['3840x1664', '59.94p'],
+      '5000p': ['3840x1664', '50.00p'],
+    };
+    const [dim, fps] = fpsMap[rate];
+    return bitrate !== '200m' ? `${dim},${bitrate.toUpperCase()},${fps}` : `${dim}(CS4K),${fps}`;
   }
   function appendBitrate(p32, bases, br) {
     if (br === '200m') return;
-    const [tgt, mx, avg] = HEVC_BITRATES[br];
+    const [tgt, mx, avg] = RS.HEVC_BITRATES[br];
     for (const b of bases) p32.push([b+0x18,200000000,tgt],[b+0x1C,200000000,mx],[b+0x48,192000000,avg]);
   }
 
   function collectV21Patches(opts = {}) {
-    const mode = opts.mode || 'standard';
-    const resKey = opts.res_key || '6k';
-    const bitrate = opts.bitrate || '200m';
-    const cinema = !!opts.cinema;
-    const hdmi1080 = !!opts.hdmi1080;
-    const fhd120 = !!opts.fhd120;
-    const scope24 = !!opts.scope24;
-    const scope24Mode = opts.scope24_mode || 'scope_2398';
-    const scope24Res = opts.scope24_res || '6k_scope';
-    const scope24Bitrate = opts.scope24_bitrate || '200m';
-    const scope48 = !!opts.scope48;
-    const scope48Bitrate = opts.scope48_bitrate || '200m';
-    const scope48Exact = !!opts.scope48_exact;
-    const openGateTrue24 = !!opts.open_gate_true24;
-    const lvLetterbox = opts.lv_letterbox !== false;
-    const t4Labels = opts.t4_labels !== false;
+    const mode = opts.mode || 'standard', resKey = opts.res_key || '6k', bitrate = opts.bitrate || '200m';
+    const cinema = !!opts.cinema, hdmi1080 = !!opts.hdmi1080, fhd120 = !!opts.fhd120;
+    const scope24 = !!opts.scope24, scope24Mode = opts.scope24_mode || 'scope_2398';
+    const scope24Res = opts.scope24_res || '6k_scope', scope24Bitrate = opts.scope24_bitrate || '200m';
+    const scope48 = !!opts.scope48, scope48Bitrate = opts.scope48_bitrate || '200m';
+    const scope48Exact = !!opts.scope48_exact, openGateTrue24 = !!opts.open_gate_true24;
+    const lvLetterbox = opts.lv_letterbox !== false, t4Labels = opts.t4_labels !== false;
 
     const pal25 = (mode === 'pal_standard' || mode === 'pal_cinema');
     if (scope48Exact && (!scope48 || pal25)) throw new Error('Exact 48p requires NTSC CinemaScope 48p');
     if (openGateTrue24 && pal25) throw new Error('PAL Open Gate uses 25p');
+    let effRate = opts.scope48_rate;
+    if (!effRate) effRate = pal25 ? '5000p' : (scope48Exact ? '4800p' : '4795p');
+    else if (scope48) {
+      if (pal25 && effRate !== '5000p') throw new Error('PAL high-FPS CinemaScope uses 5000p');
+      if (!pal25 && effRate !== '4795p' && effRate !== '4800p' && effRate !== '5994p') throw new Error('Unsupported NTSC high-FPS rate: ' + effRate);
+    }
     const true24 = openGateTrue24 || (mode === 'true_cinema');
     const wantCinema = cinema || (mode === 'cinema' || mode === 'true_cinema' || mode === 'pal_cinema');
 
-    const all32 = BASE_U32.map(([a, s, p]) => [a, s, (pal25 && a === 0x86462C40) ? NEW_PAL_WL_PAL25 : p]);
-    const all16 = BASE_U16.map(e => e.slice());
-    if (wantCinema) for (const e of CINEMA_U16) all16.push(e);
-    if (hdmi1080) for (const e of HDMI1080_U16) all16.push(e);
-    if (fhd120) for (const e of FHD120_U16) all16.push(e);
+    const wantAllI = !!opts.all_i && !pal25;
+    const all32 = TB.BASE_U32.map(([a, s, p]) => [
+      a, s,
+      (pal25 && a === 0x86462C40) ? L.NEW_PAL_WL_PAL25 :
+      (wantAllI && a === 0x866931B8) ? L.NEW_NTSC_UI_ALLI :
+      (wantAllI && a === 0x86462C34) ? L.NEW_NTSC_WL_ALLI : p
+    ]);
+    const all16 = TB.BASE_U16.map(e => e.slice());
+    if (!pal25) { all32.push(...TB.TRUE24_4K_U32); all16.push(...TB.NTSC_FPS_ADMIT_U16); }
+    if (wantAllI) all32.push(...TB.ALLI_U32);
+    if (wantCinema) all16.push(...TB.CINEMA_U16);
+    if (hdmi1080) all16.push(...TB.HDMI1080_U16);
+    if (fhd120 && !pal25) { all32.push(...TB.FHD120_U32); all16.push(...TB.FHD120_U16); }
 
     // 1. Open Gate
-    if (true24) {
-      for (const e of TRUE24_U16) all16.push(e);
-    } else if (pal25) {
-      for (const e of PAL25_U16) all16.push(e);
-      for (const e of PAL25_U32) all32.push(e);
-    }
+    if (true24) all16.push(...TB.TRUE24_U16);
+    else if (pal25) { all16.push(...TB.PAL25_U16); all32.push(...TB.PAL25_U32); }
     if (resKey !== '6k') {
-      const [fw, fh, w0, w1] = OG_RES[resKey];
+      const [fw, fh, w0, w1] = RS.OG_RES[resKey];
       const h32 = fh >>> 5, mbs = ((fw >>> 4) * (fh >>> 4)) >>> 1;
       const f00 = (((w0 >>> 5) << 16) | 2) >>> 0, qh = (fh >>> 5) >>> 2, f44 = ((qh << 16) | qh) >>> 0;
       const sf00 = (((3072 >>> 5) << 16) | 2) >>> 0, sqh = (3968 >>> 5) >>> 2, sf44 = ((sqh << 16) | sqh) >>> 0;
-      for (const b of (pal25 ? [DESC24_BASE] : [DESC24_BASE, DESC2398_BASE]))
+      for (const b of (pal25 ? [DS.DESC24_BASE] : [DS.DESC24_BASE, DS.DESC2398_BASE]))
         all32.push([b+0x20,5952,fw],[b+0x24,3968,fh],[b+0x54,124,h32],[b+0x5C,124,h32],[b+0x60,46128,mbs]);
-      for (const b of [TILE1_BASE, TILE2_BASE])
+      for (const b of [DS.TILE1_BASE, DS.TILE2_BASE])
         all32.push([b+0x000,sf00,f00],[b+0x044,sf44,f44],[b+0x048,sqh,qh],
           [b+0x0D8,3072,w0],[b+0x0DC,3968,fh],[b+0x0E0,5952,fw],[b+0x0E4,3968,fh],
           [b+0x0F8,3072,w0],[b+0x100,2880,w1],[b+0x104,3968,fh],[b+0x108,5952,fw],[b+0x10C,3968,fh],
@@ -1324,86 +1353,90 @@
         [0x8656E0F0,sw0r0,nw0r0],[0x8656E0F2,sw1r0,nw1r0],[0x8656E0F6,sh0r0,nh0r0],[0x8656E0F8,sh1r0,nh1r0],
         [0x866DF88A,sw0r1,nw0r1],[0x866DF88C,sw1r1,nw1r1],[0x866DF890,sh0r1,nh0r1],[0x866DF892,sh1r1,nh1r1]);
     }
-    appendBitrate(all32, pal25 ? [DESC24_BASE] : [DESC24_BASE, DESC2398_BASE], bitrate);
+    appendBitrate(all32, pal25 ? [DS.DESC24_BASE] : [DS.DESC24_BASE, DS.DESC2398_BASE], bitrate);
     if (t4Labels) {
       const fps = true24 ? '24.00p' : (pal25 ? '25.00p' : '23.98p');
-      for (const e of utf16DiffU16(T4_STR_6K_ADDR, T4_STR_6K_STOCK, formatOgT4Label(resKey, bitrate, fps))) all16.push(e);
+      all16.push(...utf16DiffU16(T4['6k'][0], T4['6k'][1], formatOgT4Label(resKey, bitrate, fps)));
     }
 
-    // 2. CinemaScope 24p
-    let scope24Aspect = 0;
+    // 2. CinemaScope 24p (NTSC 0x00F1) / 25p (PAL 0x00F3) — full conditional 5.9K isolation
+    let scope24Aspect = 0, scope24Fw = 5952, scope24Fh = 2432;
+    const scope24Qid = pal25 ? 0xF3 : 0xF1;
     if (scope24) {
-      const true24Sc = (scope24Mode === 'scope_2400');
-      const [fw, fh, w0, w1, aspW, aspH] = SCOPE24_RES[scope24Res];
+      const true24Sc = !pal25 && (scope24Mode === 'scope_2400');
+      const [fw, fh, w0, w1, aspW, aspH] = RS.SCOPE24_RES[scope24Res];
+      scope24Fw = fw; scope24Fh = fh;
       const h32 = fh >>> 5, mbs = ((fw >>> 4) * (fh >>> 4)) >>> 1;
       const f00 = (((w0 >>> 5) << 16) | 2) >>> 0, qh = ((fh + 127) / 128) | 0, f44 = ((qh << 16) | qh) >>> 0;
-      const db = true24Sc ? DESC59K_2400_BASE : DESC59K_2398_BASE;
-      const tb = true24Sc ? TILE59K_2400_BASE : TILE59K_2398_BASE;
+      let db, tb;
+      if (pal25) {
+        db = DS.DESC59K_2500_BASE; tb = DS.TILE59K_2500_BASE;
+        all32.push(...TB.SCOPE25_PAL_TG_U32);
+        all16.push(...TB.SCOPE25_PAL_TG_U16);
+      } else {
+        db = true24Sc ? DS.DESC59K_2400_BASE : DS.DESC59K_2398_BASE;
+        tb = true24Sc ? DS.TILE59K_2400_BASE : DS.TILE59K_2398_BASE;
+        all32.push(...TB.SCOPE24_NTSC_TG_BASE_U32, [0x86FBDD98, 3240, true24Sc ? 6750 : 6825]);
+        if (!true24Sc) all32.push(...TB.SCOPE24_2398_EXTRA_U32);
+        all16.push([0x86FC03F0, 5000, 2398]);
+        if (true24Sc) all16.push(...TB.SCOPE24_TRUE24_U16);
+      }
       all32.push(
-        [0x86FB300C,5888,6000],[0x86FB3010,3312,2436],
-        [0x86FBDD98,3240,true24Sc?6750:6825],[0x86FBDDAC,0x06FBD830,0x06FBD5A0],
         [db+0x20,5888,fw],[db+0x24,3312,fh],[db+0x54,103,h32],[db+0x5C,104,h32],[db+0x60,37904,mbs],
         [tb+0x000,0x005C0002,f00],[tb+0x044,0x001A001A,f44],[tb+0x048,0x0000001A,qh],
         [tb+0x0D8,2944,w0],[tb+0x0DC,3312,fh],[tb+0x0E0,5888,fw],[tb+0x0E4,3312,fh],
         [tb+0x0F8,2944,w0],[tb+0x100,2944,w1],[tb+0x104,3312,fh],[tb+0x108,5888,fw],[tb+0x10C,3312,fh],
-        [tb+0x160,2944,w0],[tb+0x164,3312,fh],[tb+0x168,2944,w1],[tb+0x16C,3312,fh]
-      );
-      if (!true24Sc) all32.push([0x86FBDD94,0x01F401F4,0x01EF01EF]);
+        [tb+0x160,2944,w0],[tb+0x164,3312,fh],[tb+0x168,2944,w1],[tb+0x16C,3312,fh]);
       appendBitrate(all32, [db], scope24Bitrate);
-      const [sw0,sw1]=encodeMovw(0,5888),[sh0,sh1]=encodeMovw(0,3312),[nw0,nw1]=encodeMovw(0,fw),[nh0,nh1]=encodeMovw(0,fh);
-      const [sw0l,sw1l]=encodeMovw(14,5888),[sh0b,sh1b]=encodeMovw(11,3312),[nw0l,nw1l]=encodeMovw(14,fw),[nh0b,nh1b]=encodeMovw(11,fh);
-      all16.push([0x86FC03F0,5000,2398],
-        [0x8656E0E4,sw0,nw0],[0x8656E0E6,sw1,nw1],[0x8656E0EA,sh0,nh0],[0x8656E0EC,sh1,nh1],
-        [0x866DF896,sw0,nw0],[0x866DF898,sw1,nw1],[0x866DF89C,sh0,nh0],[0x866DF89E,sh1,nh1],
-        [0x877C1E9E,sw0l,nw0l],[0x877C1EA0,sw1l,nw1l],[0x877C1EA2,sh0b,nh0b],[0x877C1EA4,sh1b,nh1b]);
-      if (true24Sc) all16.push([0x86825AD0,0x20AD,0x20AE],[0x878945EE,0x68C0,0x2001]);
       scope24Aspect = lvLetterbox ? ((((aspH & 0xFFFF) << 16) | (aspW & 0xFFFF)) >>> 0) : 0;
       if (t4Labels) {
-        for (const e of utf16DiffU16(T4_STR_59K_ADDR, T4_STR_59K_STOCK, formatScope24T4Label(scope24Mode, scope24Res, scope24Bitrate))) all16.push(e);
+        const t4 = pal25 ? T4['59k25'] : T4['59k'];
+        all16.push(...utf16DiffU16(t4[0], t4[1], formatScope24T4Label(scope24Mode, scope24Res, scope24Bitrate, pal25)));
       }
     }
 
-    // 3. CinemaScope 48p
-    let scope48Aspect = 0;
+    // 3. CinemaScope High-FPS (NTSC 0x009B 47.95p/48.00p/59.94p or PAL 0x009C 50.00p)
+    let scope48Aspect = 0, scope48H = 1600;
+    const scope48Qid = pal25 ? 0x9C : 0x9B;
     if (scope48) {
-      const db = scope48Exact ? DESC4K_4800_BASE : DESC4K_4795_BASE;
-      const tb = scope48Exact ? TILE4K_4800_BASE : TILE4K_4795_BASE;
-      all32.push(
-        [0x870C628C,7,4],[0x08AA58D4,7,4],
-        [0x86FAFD48,0x00000067,0x00000062],[0x86FAFD58,0x08AABEE1,0x08AABE9F],
-        [0x86FAFD98,0x00000097,0x00000092],[0x86FAFDA8,0x08AABFA7,0x08AABF65],
-        [0x86FB2EF4,3984,6000],[0x86FB2EF8,2240,2436],[0x86FB2F2C,3984,6000],[0x86FB2F30,2240,2436],
-        [0x86FB2FD4,3984,6000],[0x86FB2FD8,2240,2436],[0x86FB2FE4,4128,6000],[0x86FB2FE8,2176,2436],
-        [db+0x24,2160,1600],[db+0x54,67,50],[db+0x5C,68,50],[db+0x60,16080,12000],
-        [tb+0x044,0x00110011,0x000D000D],[tb+0x048,0x00000011,0x0000000D],
-        [tb+0x0DC,2160,1600],[tb+0x0E4,2160,1600],[tb+0x104,2160,1600],
-        [tb+0x10C,2160,1600],[tb+0x164,2160,1600],[tb+0x16C,2160,1600]
-      );
-      appendBitrate(all32, [db], scope48Bitrate);
-      all16.push(
-        [0x86825536,0xE1E2,scope48Exact?0xDFE2:0xE0E2],
-        [0x8653D234,0x0020,0x7070],[0x8653D23A,0x0080,0x1084],
-        [0x86794F10,0x7734,0x5730],[0x86794F20,0x7734,0x5730],
-        [0x8649DB08,0x0C12,0x0C62],
-        [0x866B7898,0xB138,0x2199],[0x866B789A,0x2803,0x40C1],
-        [0x866B789C,0xD005,0x07C9],[0x866B789E,0x2807,0xD404],
-        [0x866B78A0,0xD003,0xBF00]
-      );
-      if (scope48Exact) {
-        all16.push([0x86FB0A56,4795,4800],[0x86FB0A96,4795,4800],[0x878945EE,0x68C0,0x2001]);
-        all32.push([0x86FBDE0C,0x01EA01EE,0x01EA01F4],[0x86FBDE10,3416,3375],[0x86FBDE24,0x00000000,0x06FBDAC0]);
+      all32.push(...TB.SCOPE_HIFPS_CROP_U32);
+      all16.push(...TB.SCOPE_HIFPS_CROP_U16);
+      let db, tb, descOffs, tileOffs, asp48;
+      if (effRate === '5994p') {
+        db = DS.DESC4K_5994_BASE; tb = DS.TILE4K_5994_BASE;
+        descOffs = TB.SCOPE48_DESC_1664_OFFSETS_U32; tileOffs = TB.SCOPE48_TILE_1664_OFFSETS_U32;
+        scope48H = 1664; asp48 = ((13 << 16) | 30) >>> 0;
+      } else if (effRate === '5000p') {
+        db = DS.DESC4K_5000_BASE; tb = DS.TILE4K_5000_BASE;
+        descOffs = TB.SCOPE48_DESC_1664_OFFSETS_U32; tileOffs = TB.SCOPE48_TILE_1664_OFFSETS_U32;
+        scope48H = 1664; asp48 = ((13 << 16) | 30) >>> 0;
+      } else {
+        const exact = (effRate === '4800p');
+        db = exact ? DS.DESC4K_4800_BASE : DS.DESC4K_4795_BASE;
+        tb = exact ? DS.TILE4K_4800_BASE : DS.TILE4K_4795_BASE;
+        descOffs = TB.SCOPE48_DESC_1600_OFFSETS_U32; tileOffs = TB.SCOPE48_TILE_1600_OFFSETS_U32;
+        scope48H = 1600; asp48 = ((5 << 16) | 12) >>> 0;
+        all32.push(...TB.SCOPE48_48P_EXTRA_U32);
+        all16.push([0x86825536, 0xE1E2, exact ? 0xDFE2 : 0xE0E2], ...TB.SCOPE48_48P_EXTRA_U16);
+        if (exact) { all16.push(...TB.SCOPE48_EXACT_U16); all32.push(...TB.SCOPE48_EXACT_U32); }
       }
-      scope48Aspect = lvLetterbox ? (((5 << 16) | 12) >>> 0) : 0;
+      for (const [off, s, p] of descOffs) all32.push([db + off, s, p]);
+      for (const [off, s, p] of tileOffs) all32.push([tb + off, s, p]);
+      appendBitrate(all32, [db], scope48Bitrate);
+      scope48Aspect = lvLetterbox ? asp48 : 0;
       if (t4Labels) {
-        for (const e of utf16DiffU16(T4_STR_4K60_ADDR, T4_STR_4K60_STOCK, formatScope48T4Label(scope48Bitrate, scope48Exact))) all16.push(e);
+        const t4 = pal25 ? T4['4k50'] : T4['4k60'];
+        all16.push(...utf16DiffU16(t4[0], t4[1], formatScope48T4Label(scope48Bitrate, effRate)));
       }
     }
 
     // 4. Runtime conditional hooks
-    let hooksBlob = new Uint8Array(HOOKS_MAX_LEN);
-    hooksBlob.fill(0xFF);
+    let hooksBlob = new Uint8Array(L.HOOKS_MAX_LEN); hooksBlob.fill(0xFF);
     if (scope24 || scope48) {
-      const built = buildRuntimeHooks(scope24, scope24Aspect, scope48, scope48Aspect);
+      const built = buildRuntimeHooks(
+        scope24, scope24Aspect, scope48, scope48Aspect,
+        scope24Qid, scope24Fw, scope24Fh, scope48Qid, scope48H
+      );
       hooksBlob = built.hooksBlob;
       const hl = built.labels;
       let [bw0, bw1] = encodeBw(0x0649F870, hl.hook_lut);
@@ -1412,13 +1445,18 @@
         [bw0, bw1] = encodeBw(0x0679FA9A, hl.hook_lv);
         all16.push([0x8679FA9A, 0xE92D, bw0], [0x8679FA9C, 0x41F0, bw1]);
       }
+      for (const [site, stk0, stk1, lblName] of TB.SCOPE_CROP_HOOK_SITES) {
+        [bw0, bw1] = encodeBw((site & 0x7FFFFFFF) >>> 0, hl[lblName]);
+        all16.push([site, stk0, bw0], [site + 2, stk1, bw1]);
+      }
+      if (scope24) {
+        for (const [site, stk0, stk1, lblName] of TB.SCOPE24_ISOLATION_HOOK_SITES) {
+          [bw0, bw1] = encodeBw((site & 0x7FFFFFFF) >>> 0, hl[lblName]);
+          all16.push([site, stk0, bw0], [site + 2, stk1, bw1]);
+        }
+      }
       if (scope48) {
-        for (const [site, stk0, stk1, lblName] of [
-          [0x8656E026, 0xF640, 0x0770, 'hook_s3_h'],
-          [0x866DF866, 0xF640, 0x0A70, 'hook_s4_h'],
-          [0x86794EB4, 0xF640, 0x0B70, 'hook_sel_h'],
-          [0x877C1820, 0xF240, 0x4238, 'hook_vcl_h'],
-        ]) {
+        for (const [site, stk0, stk1, lblName] of TB.SCOPE48_HOOK_SITES) {
           [bw0, bw1] = encodeBw((site & 0x7FFFFFFF) >>> 0, hl[lblName]);
           all16.push([site, stk0, bw0], [site + 2, stk1, bw1]);
         }
@@ -1426,13 +1464,11 @@
     }
 
     let tag = 0x00210000;
-    if (pal25)       tag |= 0x0001;
-    if (wantCinema)  tag |= 0x0002;
-    if (hdmi1080)    tag |= 0x0004;
-    if (fhd120)      tag |= 0x0008;
-    if (scope24)     tag |= 0x0010;
-    if (scope48)     tag |= 0x0020;
+    if (pal25) tag |= 0x0001; if (wantCinema) tag |= 0x0002; if (hdmi1080) tag |= 0x0004;
+    if (fhd120 && !pal25) tag |= 0x0008; if (scope24) tag |= 0x0010; if (scope48) tag |= 0x0020;
     if (true24 && !wantCinema) tag |= 0x0040;
+    if (scope48 && effRate === '5994p') tag |= 0x0080;
+    if (wantAllI) tag |= 0x0100;
 
     const dedup = arr => {
       const seen = new Map(), out = [];
@@ -1448,15 +1484,15 @@
       return out;
     };
     const d32 = dedup(all32), d16 = dedup(all16);
-    if (d32.length > MAX_U32_ENTRIES) throw new Error('u32 table overflow: ' + d32.length);
-    if (d16.length > MAX_U16_ENTRIES) throw new Error('u16 table overflow: ' + d16.length);
+    if (d32.length > L.MAX_U32_ENTRIES) throw new Error('u32 table overflow: ' + d32.length);
+    if (d16.length > L.MAX_U16_ENTRIES) throw new Error('u16 table overflow: ' + d16.length);
     return { all32: d32, all16: d16, pal25, tag: tag >>> 0, hooksBlob };
   }
 
-  function computeV21Digest(bytes) {
+  function computeV21Digest(bytes, offDigest = L.OFF_DIGEST) {
     const dv = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
-    let h = V21_MAGIC >>> 0;
-    for (let off = 0; off < V21_OFF_DIGEST; off += 4) {
+    let h = L.MAGIC_V21 >>> 0;
+    for (let off = 0; off < offDigest; off += 4) {
       const w = dv.getUint32(off, true);
       h = (((((h << 5) >>> 0) + h) >>> 0) ^ w) >>> 0;
     }
@@ -1472,27 +1508,27 @@
     dv.setUint32(0x20, 0xF000F8DF, true);
     dv.setUint32(0x24, 0x076E7029, true);
     img.set(decodeB64(V21_LOADER_CODE_B64), 0x28);
-    if (hookWindowBytes && hookWindowBytes.length === 8) img.set(hookWindowBytes, V21_OFF_HOOK_WIN);
-    else img.fill(0x00, V21_OFF_HOOK_WIN, V21_OFF_HOOK_WIN + 8);
+    if (hookWindowBytes && hookWindowBytes.length === 8) img.set(hookWindowBytes, L.OFF_HOOK_WIN);
+    else img.fill(0x00, L.OFF_HOOK_WIN, L.OFF_HOOK_WIN + 8);
 
-    let off = V21_OFF_U32;
+    let off = L.OFF_U32_TBL;
     for (const [a, s, p] of all32) { dv.setUint32(off, a, true); dv.setUint32(off+4, s, true); dv.setUint32(off+8, p, true); off += 12; }
     dv.setUint32(off, 0, true);
-    off = V21_OFF_U16;
+    off = L.OFF_U16_TBL;
     for (const [a, s, p] of all16) { dv.setUint32(off, a, true); dv.setUint16(off+4, s & 0xFFFF, true); dv.setUint16(off+6, p & 0xFFFF, true); off += 8; }
     dv.setUint32(off, 0, true);
 
-    img.set(buildCopyBlob(pal25, hooksBlob), V21_OFF_COPY);
-    dv.setUint32(V21_OFF_META + 0, V21_MAGIC, true);
-    dv.setUint32(V21_OFF_META + 4, V21_SCHEMA, true);
-    dv.setUint32(V21_OFF_META + 8, V21_IMG_SIZE, true);
-    dv.setUint32(V21_OFF_META + 12, tag >>> 0, true);
-    dv.setUint32(V21_OFF_DIGEST, computeV21Digest(img), true);
-    img.fill(0x00, V21_OFF_TELEM, V21_OFF_TELEM + 16);
+    img.set(buildCopyBlob(pal25, hooksBlob, !!opts.all_i && !pal25), L.OFF_COPY_BLOB);
+    dv.setUint32(L.OFF_META + 0, L.MAGIC_V21, true);
+    dv.setUint32(L.OFF_META + 4, L.SCHEMA_V21, true);
+    dv.setUint32(L.OFF_META + 8, V21_IMG_SIZE, true);
+    dv.setUint32(L.OFF_META + 12, tag >>> 0, true);
+    dv.setUint32(L.OFF_DIGEST, computeV21Digest(img), true);
+    img.fill(0x00, L.OFF_TELEM, L.OFF_TELEM + 16);
     return img;
   }
 
-  function makeStockPb24k() {
+  function makeStockPb28k() {
     const out = new Uint8Array(V21_IMG_SIZE); out.fill(0xFF);
     const dv = new DataView(out.buffer);
     [0x44414F4C,0x0B3C7000,0x0B3C7000,0x0B3C7000,0x0B3C7000,0x076E701C,0x076E701C,0xFFFFFFFF]
@@ -1564,12 +1600,16 @@
     sc48Fps: '47.95p',
     sc48Br: '200m',
     hdmi1080: false,
+    allI: false,
   };
 
   function selectedProfile() {
     const pal = st.region === 'pal';
-    const scope24 = !pal && st.scope24;
-    const scope48 = !pal && st.scope48;
+    const scope24 = st.scope24;
+    const scope48 = st.scope48;
+    const scope48Rate = pal
+      ? '5000p'
+      : (st.sc48Fps === '59.94p' ? '5994p' : (st.sc48Fps === '48.00p' ? '4800p' : '4795p'));
     return {
       installMode: st.installMode,
       options: {
@@ -1580,15 +1620,17 @@
         open_gate_true24: !pal && st.ogFps === '24.00p',
         hdmi1080: st.hdmi1080,
         fhd120: !pal,
+        all_i: !pal && st.allI,
         scope24,
         ...(scope24 && {
-          scope24_mode: st.sc24Fps === '24.00p' ? 'scope_2400' : 'scope_2398',
+          scope24_mode: (!pal && st.sc24Fps === '24.00p') ? 'scope_2400' : 'scope_2398',
           scope24_res: st.sc24Res,
           scope24_bitrate: st.sc24Br,
         }),
         scope48,
         ...(scope48 && {
-          scope48_exact: st.sc48Fps === '48.00p',
+          scope48_rate: scope48Rate,
+          scope48_exact: !pal && st.sc48Fps === '48.00p',
           scope48_bitrate: st.sc48Br,
         }),
       },
@@ -1649,18 +1691,23 @@
     const optb = dv.getUint32(0x00,true)===0x44414F4C && dv.getUint32(0x0C,true)===0x066930E8 &&
                  dv.getUint32(0x20,true)===0xF000F8DF && dv.getUint32(0x24,true)===0x076E7029;
     const allFf = start => { for (let i = start; i < PB2_SIZE; i++) if (buf[i] !== 0xFF) return false; return true; };
+    if (optb && dv.getUint32(L.OFF_META,true)===L.MAGIC_V21 &&
+        dv.getUint32(L.OFF_META+4,true)===L.SCHEMA_V21 &&
+        dv.getUint32(L.OFF_META+8,true)===V21_IMG_SIZE &&
+        dv.getUint32(L.OFF_DIGEST,true)===computeV21Digest(buf.subarray(0, V21_IMG_SIZE), L.OFF_DIGEST) &&
+        allFf(V21_IMG_SIZE)) {
+      return { kind:'v21_8k', digest, ran:dv.getUint32(L.OFF_TELEM,true), rc:dv.getUint32(L.OFF_TELEM+4,true) };
+    }
+    if (optb && dv.getUint32(0x0FC0,true)===L.MAGIC_V21 &&
+        dv.getUint32(0x0FC4,true)===2 &&
+        dv.getUint32(0x0FC8,true)===0x1000 &&
+        dv.getUint32(0x0FD0,true)===computeV21Digest(buf.subarray(0, 0x1000), 0x0FD0) &&
+        allFf(0x1000)) {
+      return { kind:'v20_4k', digest, ran:dv.getUint32(0x0FE0,true), rc:dv.getUint32(0x0FE4,true) };
+    }
     let isV21Loader = true;
     for (let i = 0; i < V21_LOADER_PREFIX.length; i++) if (buf[0x28 + i] !== V21_LOADER_PREFIX[i]) { isV21Loader = false; break; }
-    if (isV21Loader) {
-      if (optb && dv.getUint32(V21_OFF_META,true)===V21_MAGIC &&
-          dv.getUint32(V21_OFF_META+4,true)===V21_SCHEMA &&
-          dv.getUint32(V21_OFF_META+8,true)===V21_IMG_SIZE &&
-          dv.getUint32(V21_OFF_DIGEST,true)===computeV21Digest(buf.subarray(0, V21_IMG_SIZE)) &&
-          allFf(V21_IMG_SIZE)) {
-        return { kind:'v21_4k', digest, ran:dv.getUint32(V21_OFF_TELEM,true), rc:dv.getUint32(V21_OFF_TELEM+4,true) };
-      }
-      return { kind:'unknown', digest };
-    }
+    if (isV21Loader) return { kind:'unknown', digest };
     if (optb && allFf(0x800)) {
       return { kind:'legacy_2k', digest, ran:dv.getUint32(0x7E0,true), rc:dv.getUint32(0x7E4,true) };
     }
@@ -1727,7 +1774,7 @@
   }
 
   async function detectActiveTempRam() {
-    for (const [addr] of BASE_U32) {
+    for (const [addr] of TB.BASE_U32) {
       const v = await readU32(addr);
       if (((v >>> 16) & 0xFFFF) === 0x870D) return true;
     }
@@ -1783,13 +1830,15 @@
 
     // Step 4
     $('extrasLead').textContent = pal
-      ? 'Keep your current HDMI output or switch to 1080p while shooting.'
+      ? 'CinemaScope 25p is ready to go. Turn on extra options below if you want them.'
       : 'CinemaScope 24p is ready to go. Turn on extra options below if you want them.';
-    $('rowScope24').classList.toggle('hidden', pal);
-    $('rowScope48').classList.toggle('hidden', pal);
+    $('rowScope24').classList.remove('hidden');
+    $('rowScope48').classList.remove('hidden');
+    $('sc24Title').textContent = pal ? 'CinemaScope 25p' : 'CinemaScope 24p';
+    $('sc24FpsRow').classList.toggle('hidden', pal);
     $('btnToggleScope24').className = 'switch' + (st.scope24 ? ' on' : '');
     $('sc24Summary').textContent = st.scope24
-      ? ['Full width', sc.label, st.sc24Fps, st.sc24Br.toUpperCase()].join(' · ')
+      ? ['Full width', sc.label, pal ? '25.00p' : st.sc24Fps, st.sc24Br.toUpperCase()].join(' · ')
       : 'Off';
     $('btnEditScope24').className = 'edit-btn' + (st.sc24Open ? ' open' : '') + (!st.scope24 ? ' hidden' : '');
     $('btnEditScope24').setAttribute('aria-expanded', String(st.scope24 && st.sc24Open));
@@ -1804,13 +1853,17 @@
       $(id).className = 'pill' + (st.sc24Br === b ? ' active' : '');
     }
 
+    $('sc48Title').textContent = pal ? 'CinemaScope 50p' : 'CinemaScope 48p / 60p';
+    $('sc48FpsRow').classList.toggle('hidden', pal);
     $('btnToggleScope48').className = 'switch' + (st.scope48 ? ' on' : '');
-    const scope48Text = `3840×1600 · ${st.sc48Fps} · ${st.sc48Br.toUpperCase()}`;
+    const sc48Dim = (pal || st.sc48Fps === '59.94p') ? '3840×1664' : '3840×1600';
+    const sc48FpsTxt = pal ? '50.00p' : st.sc48Fps;
+    const sc48Slot = pal ? 'Replaces 4K 50p' : 'Replaces 4K 60p';
     $('sc48Summary').textContent = st.scope48
-      ? `${scope48Text} · Replaces 4K 60p`
-      : '3840×1600 · Replaces 4K 60p';
+      ? `${sc48Dim} · ${sc48FpsTxt} · ${st.sc48Br.toUpperCase()} · ${sc48Slot}`
+      : `${sc48Dim} · ${sc48Slot}`;
     $('bodyScope48').classList.toggle('hidden', !st.scope48);
-    for (const [id, fps] of [['sc48_4795', '47.95p'], ['sc48_4800', '48.00p']]) {
+    for (const [id, fps] of [['sc48_4795', '47.95p'], ['sc48_4800', '48.00p'], ['sc48_5994', '59.94p']]) {
       const selected = st.sc48Fps === fps;
       $(id).className = 'pill' + (selected ? ' active' : '');
       $(id).setAttribute('aria-pressed', String(selected));
@@ -1819,24 +1872,32 @@
       $(id).className = 'pill' + (st.sc48Br === b ? ' active' : '');
     }
     $('btnToggleHdmi').className = 'switch' + (st.hdmi1080 ? ' on' : '');
+    $('rowAllI').classList.toggle('hidden', pal);
+    $('btnToggleAllI').className = 'switch' + (st.allI ? ' on' : '');
 
     // Step 5 Review
     $('sumMethod').textContent = isP ? 'Always On' : 'Temporary';
     const ogFps = pal ? '25.00p' : options.open_gate_true24 ? '24.00p' : '23.98p';
     const ogLookTxt = options.cinema ? '0% NR' : 'Standard';
     $('sumOpenGate').textContent = `${og.label} (${og.dim}) · ${pal ? '25p (PAL)' : ogFps} · ${ogLookTxt} · ${options.bitrate.toUpperCase()}`;
-    $('sumRowScope24').classList.toggle('hidden', pal);
+    $('sumRowScope24').classList.remove('hidden');
+    $('sumLabelScope24').textContent = pal ? 'CinemaScope 25p' : 'CinemaScope 24p';
     $('sumRowSlowMotion').classList.toggle('hidden', !options.fhd120);
-    const scope24Fps = options.scope24_mode === 'scope_2400' ? '24.00p' : '23.98p';
+    const scope24Fps = pal ? '25.00p' : (options.scope24_mode === 'scope_2400' ? '24.00p' : '23.98p');
     $('sumScope24').textContent = options.scope24
       ? `${sc.label} (${sc.dim}) · ${scope24Fps} · ${options.scope24_bitrate.toUpperCase()}`
       : 'Off';
     $('sumRowScope48').classList.toggle('hidden', !options.scope48);
     if (options.scope48) {
-      const scope48Fps = options.scope48_exact ? '48.00p' : '47.95p';
-      $('sumScope48').textContent = `3840×1600 · ${scope48Fps} · ${options.scope48_bitrate.toUpperCase()} (replaces 4K 60p)`;
+      const sc48Rate = options.scope48_rate || (pal ? '5000p' : (options.scope48_exact ? '4800p' : '4795p'));
+      const sumSc48Dim = (sc48Rate === '5000p' || sc48Rate === '5994p') ? '3840×1664' : '3840×1600';
+      const sumSc48Fps = sc48Rate === '5000p' ? '50.00p' : (sc48Rate === '5994p' ? '59.94p' : (sc48Rate === '4800p' ? '48.00p' : '47.95p'));
+      const sumSc48Slot = pal ? 'replaces 4K 50p' : 'replaces 4K 60p';
+      $('sumLabelScope48').textContent = pal ? 'CinemaScope 50p' : (sc48Rate === '5994p' ? 'CinemaScope 60p' : 'CinemaScope 48p');
+      $('sumScope48').textContent = `${sumSc48Dim} · ${sumSc48Fps} · ${options.scope48_bitrate.toUpperCase()} (${sumSc48Slot})`;
     }
     $('sumRowHdmi').classList.toggle('hidden', !options.hdmi1080);
+    $('sumRowAllI').classList.toggle('hidden', !options.all_i);
     const badgeMayDiffer = pal || options.res_key !== '6k' || options.open_gate_true24
       || options.bitrate !== '200m' || options.scope24 || options.scope48;
     $('cameraBadgeNote').classList.toggle('hidden', !badgeMayDiffer);
@@ -1947,7 +2008,7 @@
       );
       return;
     }
-    if (info.kind === 'v21_4k' || info.kind === 'legacy_2k') {
+    if (info.kind === 'v21_8k' || info.kind === 'v20_4k' || info.kind === 'legacy_2k') {
       $('armedHeadline').textContent = 'Always On is installed';
       $('armedSub').textContent = 'Your setup stays on the camera across battery swaps.';
       st.installMode = 'persistent';
@@ -2049,11 +2110,11 @@
         }
         const snapScratch = new Uint8Array(COPY_BLOB_LEN);
         for (let off = 0; off < COPY_BLOB_LEN; off += 2) {
-          const hv = await readHalf(COPY_DST_UNCACHED + off);
+          const hv = await readHalf(L.COPY_DST_UNCACHED + off);
           snapScratch[off] = hv & 0xFF;
           snapScratch[off + 1] = (hv >>> 8) & 0xFF;
         }
-        const cb = buildCopyBlob(pal25, hooksBlob);
+        const cb = buildCopyBlob(pal25, hooksBlob, !!options.all_i && !pal25);
         cmdBuf = buildRamCommandBuffer(
           0,
           pre32.map(([a, , want]) => [a, want]),
@@ -2197,7 +2258,6 @@
       );
     }
 
-    // Ensure HOOK_ADDR is back to stock and erase RAM_STUB + STATUS_ADDR
     if ((await readHalf(HOOK_ADDR)) !== HOOK_STOCK[0] || (await readHalf(HOOK_ADDR + 2)) !== HOOK_STOCK[1]) {
       await restoreHook(false);
     }
@@ -2278,7 +2338,7 @@
         const v = img[off] | (img[off + 1] << 8);
         await writeHalf(SRC_RAM + off, v);
         if ((await readHalf(SRC_RAM + off)) !== v) throw makeErr('Staging verify failed at +' + hex4(off), 'Could not prepare your camera for saving.');
-        if ((off & 127) === 0) setProg(progW, progB, (off / V21_IMG_SIZE) * 90);
+        if ((off & 255) === 0) setProg(progW, progB, (off / V21_IMG_SIZE) * 90);
       }
       for (let k = 0; k < 8; k++) await writeU32(RB_RAM + k * 4, 0x00000000);
       await writeU32(STATUS_ADDR + 0, 0x00000000);
@@ -2287,9 +2347,9 @@
       await writeU32(STATUS_ADDR + 12, 0x00000000);
       await writeU32(STATUS_ADDR + 16, 0x00000000);
 
-      for (let k = 0; k < FLASH_STUB_4K.length; k++) {
-        await writeHalf(LOADER_ADDR + k * 2, FLASH_STUB_4K[k]);
-        if ((await readHalf(LOADER_ADDR + k * 2)) !== FLASH_STUB_4K[k]) throw makeErr('Loader verify failed', 'Could not prepare your camera for saving.');
+      for (let k = 0; k < FLASH_STUB_8K.length; k++) {
+        await writeHalf(LOADER_ADDR + k * 2, FLASH_STUB_8K[k]);
+        if ((await readHalf(LOADER_ADDR + k * 2)) !== FLASH_STUB_8K[k]) throw makeErr('Loader verify failed', 'Could not prepare your camera for saving.');
       }
       const recFlags1 = await readHalf(REC_FLAGS_ADDR);
       if (recFlags1 & 0x0006) throw makeErr('Camera started recording during staging', 'Your camera started recording. Stop recording and check your camera.');
@@ -2384,7 +2444,7 @@
     flashDirty = false;
     const isInstall = (pendingAction === 'install');
     pendingImg = null; pendingAction = ''; commitPhase = 'idle';
-    pb2Kind = isInstall ? 'v21_4k' : 'stock';
+    pb2Kind = isInstall ? 'v21_8k' : 'stock';
     if (isInstall) {
       $('armedHeadline').textContent = 'Saved — 2 quick steps left';
       $('armedSub').textContent = 'Your setup now stays on the camera across battery swaps.';
@@ -2475,6 +2535,8 @@
     if (!navigator.usb || busy) return;
     busy = true; syncUI();
     setHint('waitingHint', '');
+    const helpLink = $('linkConnectHelp');
+    if (helpLink) helpLink.classList.remove('highlight');
     try {
       const d = await navigator.usb.requestDevice({ filters: [{ vendorId: VID, productId: PID }] });
       dev = d; epOut = 0; epIn = 0;
@@ -2491,7 +2553,16 @@
     } catch (e) {
       log('ERROR: ' + e.message);
       $('logBar').classList.remove('hidden');
-      if (currentUi === 'waiting') setHint('waitingHint', friendlyError(e), true);
+      if (currentUi === 'waiting') {
+        const rawMsg = (e && e.message) ? String(e.message) : '';
+        const noDev = (e && e.name === 'NotFoundError') || /no device selected|no compatible device|not found|cancel/i.test(rawMsg);
+        if (noDev) {
+          if (helpLink) helpLink.classList.add('highlight');
+          setHint('waitingHint', 'No compatible camera found. Open Troubleshooting & FAQ above for help.', true);
+        } else {
+          setHint('waitingHint', friendlyError(e), true);
+        }
+      }
     } finally {
       busy = false; syncUI();
     }
@@ -2535,16 +2606,18 @@
   $('btnToggleScope48').onclick = () => { st.scope48 = !st.scope48; syncUI(); };
   $('sc48_4795').onclick = () => { st.sc48Fps = '47.95p'; syncUI(); };
   $('sc48_4800').onclick = () => { st.sc48Fps = '48.00p'; syncUI(); };
+  $('sc48_5994').onclick = () => { st.sc48Fps = '59.94p'; syncUI(); };
   for (const [id, b] of [['sc48Br200','200m'],['sc48Br150','150m'],['sc48Br100','100m'],['sc48Br72','72m']])
     $(id).onclick = () => { st.sc48Br = b; syncUI(); };
   $('btnToggleHdmi').onclick = () => { st.hdmi1080 = !st.hdmi1080; syncUI(); };
+  $('btnToggleAllI').onclick = () => { st.allI = !st.allI; syncUI(); };
 
   $('ackInstallFlash').onchange = syncUI;
   $('ackUninstallFlash').onchange = syncUI;
   $('btnUnlockRam').onclick = () => applyRam(true);
   $('btnRestoreRam').onclick = () => applyRam(false);
   $('btnInstallFlash').onclick = () => stageAndArm(hk => buildPostboot2V21Image(selectedProfile().options, hk), 'install', 'readyProgWrap', 'readyProgBar');
-  $('btnUninstallFlash').onclick = () => stageAndArm(makeStockPb24k(), 'uninstall', 'armedProgWrap', 'armedProgBar');
+  $('btnUninstallFlash').onclick = () => stageAndArm(makeStockPb28k(), 'uninstall', 'armedProgWrap', 'armedProgBar');
   $('btnSwitchToPersistent').onclick = () => {
     if (flashDirty || busy) return;
     if (ramSession !== null) {
