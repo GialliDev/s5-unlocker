@@ -15,8 +15,8 @@ This is an unofficial tool, not affiliated with Panasonic. **Only the original L
   - **4K Anamorphic 4:3 (`3328×2496`) 400M 10-bit 4:2:2 ALL-I:** `29.97p`, `23.98p`, and True `24.00p`.
   - **True `24.00p` ALL-I:** `C4K 400M`, `4K UHD 400M`, and `1080p 200M` alongside all existing `23.98p` / `29.97p` / `59.94p` ALL-I modes.
   - *(V60/V90 card recommended for sustained 400M recording; 1080p 200M works on V30.)*
-- **CinemaScope Isolation Hardening (#24):** All 16 CinemaScope runtime hooks now check the camera's active format and effective quality ID, preventing stale MOV quality slots from affecting Open Gate or MP4 modes.
-- **PAL S&Q Fix (#23):** 10-bit 4:2:2 1080p S&Q is now scoped strictly to live-verified **NTSC `23.98p` S&Q** (up to 120fps); PAL S&Q (`25p`/`50p`) and NTSC `29.97p`/`59.94p` S&Q remain 100% factory stock with zero playback corruption.
+- **CinemaScope Isolation Hardening (#24):** All 16 CinemaScope modes now prevent stale MOV quality slots from affecting Open Gate or MP4 modes.
+- **PAL S&Q Fix (#23):** 10-bit 4:2:2 1080p S&Q is now scoped strictly to live-verified **NTSC `23.98p` S&Q** (up to 120fps); PAL S&Q (`25p`/`50p`) and NTSC `29.97p`/`59.94p` S&Q remain 100% factory stock.
 - **Includes all v2.1 features & hotfixes:** Full PAL CinemaScope (`25p` / `50p`), NTSC CinemaScope `59.94p`, APS-C High-FPS crop isolation (`#18`/`#19`), PAL CinemaScope MF Assist fix, centered Mode 11 framing, and automatic upgrade/uninstall support for v1.x, v2.0, v2.1, and v2.2 installs.
 
 ---
