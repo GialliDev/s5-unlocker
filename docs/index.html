@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>S5 Unlocker v2.2</title>
+<title>S5 Unlocker v2.2.1</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 108 108'%3E%3Crect width='108' height='108' rx='0' fill='%23151515'/%3E%3Crect x='24' y='34' width='60' height='40' rx='0' fill='none' stroke='%23C1C1C1' stroke-width='4'/%3E%3Ccircle cx='54' cy='54' r='6.5' fill='%23B8212F'/%3E%3C/svg%3E">
 <style>
   /* Baxter Design Language — S5 Unlocker v2.1 */
@@ -424,7 +424,7 @@
         <rect x="1" y="1" width="26" height="18" fill="none" stroke="#C1C1C1" stroke-width="1.5"/>
         <circle cx="14" cy="10" r="2.6" fill="#B8212F"/>
       </svg>
-      <h1 class="brand">S5 Unlocker <span class="brand-ver">v2.2</span></h1>
+      <h1 class="brand">S5 Unlocker <span class="brand-ver">v2.2.1</span></h1>
     </div>
     <div id="statusWrap" class="status">
       <span id="statusDot" class="dot"></span>
@@ -1086,7 +1086,7 @@
           e16(0xB50C); e16(0xB401);
           e32(...encodeBl(cur(), lbl('get_eff_mov_qid'))); e16(0x4602); e16(0xBC01);
           if (scope24En) {
-            e16(0x2A00 | (scope24Qid & 0xFF)); e16(encBcond(cur(), lbl(name + '_chk48'), 1));
+            e16(0x2A00 | (scope24Qid & 0xFF)); e16(encBcond(cur(), lbl(name + (scope48En ? '_chk48' : '_done')), 1));
             e32(...encodeMovw(3, 5888)); e16(0x4298 | wReg); e16(encBcond(cur(), lbl(name + '_done'), 1));
             e32(...encodeMovw(3, 3312)); e16(0x4298 | hReg); e16(encBcond(cur(), lbl(name + '_done'), 1));
             if (scope48En) e16(encB(cur(), lbl(name + '_set')));

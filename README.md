@@ -1,8 +1,8 @@
-# S5 Unlocker v2.2
+# S5 Unlocker v2.2.1
 
 Free Chrome WebUSB tool that unlocks cinema-grade video modes on the original **Panasonic Lumix DC-S5**, including Open Gate, Full-Width CinemaScope, True 24.00p, 400M ALL-I, and 0% NR Cinema Mode.
 
-**[Open in Chrome (v2.2)](https://rileydeacon.github.io/s5-unlocker/)** · **[Troubleshooting & FAQ](https://rileydeacon.github.io/s5-unlocker/troubleshooting.html)** · **[Buy me a coffee](https://rileydeacon.com/tips/)**
+**[Open in Chrome (v2.2.1)](https://rileydeacon.github.io/s5-unlocker/)** · **[Troubleshooting & FAQ](https://rileydeacon.github.io/s5-unlocker/troubleshooting.html)** · **[Buy me a coffee](https://rileydeacon.com/tips/)**
 
 > *Unofficial tool, not affiliated with Panasonic. Supports **only the original Lumix DC-S5 on stock FW 2.9** (S5D, S5II, and S5IIX are not supported).*
 
@@ -27,13 +27,13 @@ Most unlocked modes are pure additions to your MOV menu. Only these optional set
 - **PAL CinemaScope `25p`** uses the `5.9K 25p` slot. *(In NTSC, stock `5.9K 29.97p` stays intact.)*
 - **0% NR / Force 1080p HDMI** *(both off by default)* turn off hardware 3D temporal NR or 4K HDMI output while active.
 
-### What's New in v2.2
+### What's New in v2.2.1
 
+- **Hotfix (#25):** Fixed an ISP crop-hook fallthrough that vertically stretched 6K Open Gate and froze recording when **CinemaScope 24p/25p was ON** and **CinemaScope 48p/60p was OFF**.
 - Native **True `24.00p`** in `4K UHD 150M`, `C4K 400M ALL-I`, `4K 400M ALL-I`, and `1080p 200M ALL-I` (NTSC).
 - **4K Anamorphic 4:3 (`3328×2496`) 400M ALL-I** (`29.97p` / `23.98p` / `24.00p`) — 13 native NTSC ALL-I modes total.
-- Hardened CinemaScope isolation so stale MOV quality slots never affect Open Gate or MP4 modes (#24).
-- Scoped 10-bit 1080p S&Q strictly to live-verified NTSC `23.98p` S&Q so PAL S&Q stays 100% factory stock (#23).
-- [Full v2.2 release notes](https://github.com/rileydeacon/s5-unlocker/releases/tag/v2.2)
+- Hardened CinemaScope isolation (#24) and scoped 10-bit 1080p S&Q strictly to live-verified NTSC `23.98p` S&Q (#23).
+- [Full v2.2.1 release notes](https://github.com/rileydeacon/s5-unlocker/releases/tag/v2.2.1)
 
 ---
 
