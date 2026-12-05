@@ -10,7 +10,7 @@ Key features include **6K Open Gate**, **3K 60p / 48p / 50p Open Gate**, **Full-
 
 ---
 ## Connection Guide
-S5 Unlocker connects to the camera via USB-C in Chrome or Edge on a Mac, Windows, Linux or Android device. It includes only project code, compatibility checks, and patch data — no Panasonic firmware image, updater, or decryption keys.
+S5 Unlocker connects to the camera via USB-C in Chrome or Edge on a Mac, Windows, Linux or Android device. It includes only project code, compatibility checks, and patch data.
 
 **S5 Unlocker also works offline.** Download the provided HTML file and run it on any compatible device's Chrome or Edge browser without an internet connection.
 ## Install Modes
