@@ -9,10 +9,9 @@ Key features include **6K Open Gate**, **3K 60p / 48p / 50p Open Gate**, **Full-
 > *S5 Unlocker is an unofficial community tool, not affiliated with, sponsored, or endorsed by Panasonic. It supports only the original Lumix DC-S5 on Firmware 2.9 and is provided as-is under the [MIT License](LICENSE) — use at your own risk.*
 
 ---
-## Connection Guide
-S5 Unlocker connects to the camera via USB-C in Chrome or Edge on a Mac, Windows, Linux or Android device. It includes only project code, compatibility checks, and patch data.
+## How it Works
+S5 Unlocker connects to the camera via USB-C in Chrome or Edge on a Mac, Windows, Linux or Android device. **S5 Unlocker also works offline.** Download the provided HTML file and run it on any compatible device's Chrome or Edge browser without an internet connection.
 
-**S5 Unlocker also works offline.** Download the provided HTML file and run it on any compatible device's Chrome or Edge browser without an internet connection.
 ## Install Modes
 **Temporary Mode** works only in temporary RAM and will disappear upon battery removal, battery depletion or after long periods of time powered off.
 
