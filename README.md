@@ -8,7 +8,6 @@ Key features include **6K Open Gate**, **3K 60p / 48p / 50p Open Gate**, **Full-
 
 > *S5 Unlocker is an unofficial community tool, not affiliated with, sponsored, or endorsed by Panasonic. It supports only the original Lumix DC-S5 on Firmware 2.9 and is provided as-is under the [MIT License](LICENSE) — use at your own risk.*
 
----
 ## How it Works
 S5 Unlocker connects to the camera via USB-C in Chrome or Edge on a Mac, Windows, Linux or Android device. **S5 Unlocker also works offline.** Download the provided HTML file and run it on any compatible device's Chrome or Edge browser without an internet connection.
 
@@ -16,8 +15,6 @@ S5 Unlocker connects to the camera via USB-C in Chrome or Edge on a Mac, Windows
 **Temporary Mode** works only in temporary RAM and will disappear upon battery removal, battery depletion or after long periods of time powered off.
 
 **Always On Mode** installs a small 12 KB helper into a separate flash slot so your modes automatically re-apply after a cold boot. You can remove it using S5 Unlocker while the camera can enter Service Mode — an interrupted flash write can prevent the camera from turning on and may require service.
-
----
 
 ## Feature List
 
@@ -34,8 +31,6 @@ S5 Unlocker connects to the camera via USB-C in Chrome or Edge on a Mac, Windows
 | **Additional Features** | • Force HDMI Output to 1080p<br>• True 24.00p 4K UHD (150M 10-bit 4:2:2)<br>• True 24.00p 4K Anamorphic 4:3 (150M 10-bit 4:2:2)<br>• Super35 4K UHD 48.00p (APS-C, 200M/150M/100M/72M 10-bit 4:2:0 HEVC) |
 
 > *Note that in PAL, CinemaScope 50p uses the `4K 50p` slot and CinemaScope 25p uses the `5.9K 25p` slot in the Rec Quality menu.*
-
----
 
 ## Shooting Tips & Unlock Quirks
 * Not all mode icons update to reflect the true recording format—this is a known and accepted quirk. Go to Menu > Rec Quality and read the text detail under each mode to confirm your recording mode.
@@ -59,8 +54,6 @@ S5 Unlocker connects to the camera via USB-C in Chrome or Edge on a Mac, Windows
 
 ### BMCC 6K Matching LUTs
 John Druzbik ([johndruzbik.com](https://johndruzbik.com/blog/five-camera-color-matrix-remapping/)) created a free set of BMCC 6K matching LUTs for use when matching the S5 to the BMCC 6K. Visit his website to view the comparisons and read about the LUT creation process.
-
----
 
 ## Credits & Links
 
