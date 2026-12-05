@@ -1,9 +1,32 @@
 <!DOCTYPE html>
+<!--
+MIT License
+
+Copyright (c) 2026 Riley Deacon (rileydeacon.com)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>S5 Unlocker v2.2.1</title>
+<title>S5 Unlocker v2.3</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 108 108'%3E%3Crect width='108' height='108' rx='0' fill='%23151515'/%3E%3Crect x='24' y='34' width='60' height='40' rx='0' fill='none' stroke='%23C1C1C1' stroke-width='4'/%3E%3Ccircle cx='54' cy='54' r='6.5' fill='%23B8212F'/%3E%3C/svg%3E">
 <style>
   /* Baxter Design Language — S5 Unlocker v2.1 */
@@ -424,7 +447,7 @@
         <rect x="1" y="1" width="26" height="18" fill="none" stroke="#C1C1C1" stroke-width="1.5"/>
         <circle cx="14" cy="10" r="2.6" fill="#B8212F"/>
       </svg>
-      <h1 class="brand">S5 Unlocker <span class="brand-ver">v2.2.1</span></h1>
+      <h1 class="brand">S5 Unlocker <span class="brand-ver">v2.3</span></h1>
     </div>
     <div id="statusWrap" class="status">
       <span id="statusDot" class="dot"></span>
@@ -437,17 +460,18 @@
     <!-- 00 · BEFORE YOU START (Original) -->
     <section id="viewDisclaimer" class="stage-card screen-anim">
       <h2 class="headline">Before you start</h2>
-      <p class="lead">S5&nbsp;Unlocker is an unofficial, community&#8209;made tool.<br>It is not made by or affiliated with Panasonic.</p>
+      <p class="lead">S5&nbsp;Unlocker is an unofficial, community&#8209;made tool.</p>
 
       <div class="list-card">
         <ol class="disc-list">
           <li class="disc-item">
-            <p class="disc-title">Original Lumix S5 (Firmware&nbsp;2.9) only</p>
-            <p class="disc-sub">Does not work on the S5&nbsp;II, S5&nbsp;IIX, or any other camera.</p>
+            <p class="disc-title">Designed only for the original Lumix S5 running Firmware&nbsp;2.9.</p>
           </li>
           <li class="disc-item">
-            <p class="disc-title">Use at your own risk</p>
-            <p class="disc-sub">Panasonic does not support camera mods and they may void your warranty.</p>
+            <p class="disc-title">Requires Chrome or Edge over USB&#8209;C on desktop or Android.</p>
+          </li>
+          <li class="disc-item">
+            <p class="disc-title">This free, unofficial tool is provided as&#8209;is under the MIT License and at your own risk&mdash;Panasonic does not support camera modifications and may decline warranty coverage for damage caused by them.</p>
           </li>
         </ol>
       </div>
@@ -474,7 +498,7 @@
         </svg>
       </div>
       <h2 class="headline">Connect your Lumix S5</h2>
-      <p class="lead">Unlocks 6K Open&nbsp;Gate, CinemaScope (24p, 25p, 48p, 50p &amp; 60p), and Cinema Mode.</p>
+      <p class="lead">Key features include 6K &amp; 3K Open&nbsp;Gate (24p, 25p, 48p, 50p &amp; 60p), CinemaScope, 0% NR &amp; Sharpening, and unlimited recording.</p>
 
       <div class="prep-grid">
         <div class="prep-item">
@@ -496,7 +520,7 @@
 
       <div class="actions center">
         <button id="btnConnect" class="btn-primary" type="button">Connect camera</button>
-        <button id="btnCompat" class="btn-subtle" type="button">Check if my camera works</button>
+        <button id="btnCompat" class="btn-subtle" type="button">Check compatibility</button>
       </div>
       <p class="connect-help-wrap"><a id="linkConnectHelp" class="connect-help-link" href="./troubleshooting.html" target="_blank" rel="noopener">Troubleshooting &amp; FAQ</a></p>
       <p id="waitingHint" class="hint-msg hidden"></p>
@@ -527,7 +551,7 @@
           <button id="tabModePersistent" class="mode-card" type="button" role="radio" aria-checked="false">
             <div class="choice-top"><span class="choice-tag">ADVANCED</span></div>
             <p class="choice-title">Always On</p>
-            <p class="choice-desc">Stays on when you change the battery. You can remove it anytime.</p>
+            <p class="choice-desc">Automatically re&#8209;applies after battery swap. Removable using this tool while the camera can enter Service Mode.</p>
           </button>
         </div>
 
@@ -538,8 +562,8 @@
 
       <!-- Step 2: Open Gate Region, Frame Rate & V-Log Look -->
       <div id="stepLook" class="hidden screen-anim">
-        <h2 class="headline">Open Gate frame rate &amp; look</h2>
-        <p class="lead">Pick your region, frame rate, and V&#8209;Log look.</p>
+        <h2 class="headline">Open Gate Region &amp; Global ISP</h2>
+        <p class="lead">Pick your region, Open Gate frame rate, and camera noise reduction.</p>
 
         <div class="region-tabs" role="radiogroup" aria-label="Region">
           <button id="btnRegionNtsc" class="region-btn active" type="button" role="radio" aria-checked="true">
@@ -568,17 +592,19 @@
           </button>
         </div>
 
-        <p class="field-kicker">V&#8209;Log look</p>
-        <div class="choice-grid-2 compact" role="radiogroup" aria-label="V-Log look">
+        <div style="border-top:1px solid var(--hover);margin-top:24px;padding-top:20px;">
+        <p class="field-kicker" style="margin-top:0;">Noise reduction &amp; sharpening</p>
+        <div class="choice-grid-2 compact" role="radiogroup" aria-label="Noise reduction and sharpening">
           <button id="btnLookStd" class="seg-btn compact active" type="button" role="radio" aria-checked="true">
             <p class="choice-title">Standard</p>
-            <p class="choice-desc">Normal Panasonic V&#8209;Log.</p>
+            <p class="choice-desc">Normal Panasonic noise reduction and sharpening.</p>
           </button>
           <button id="btnLookNr0" class="seg-btn compact" type="button" role="radio" aria-checked="false">
-            <p class="choice-title">0% NR</p>
-            <p class="choice-desc">Turns off V&#8209;Log noise reduction when set to&nbsp;0.</p>
+            <p class="choice-title">0% NR &amp; Sharpening</p>
+            <p class="choice-desc">Disables internal NR and sharpening across all video modes.</p>
           </button>
         </div>
+        </div><!-- /isp-sep -->
 
         <div class="actions">
           <button id="btnNextSize" class="btn-primary" type="button">Continue &rarr;</button>
@@ -670,7 +696,7 @@
                 <div class="pill-group">
                   <button id="scRes6k" class="pill active" type="button">CS6K</button>
                   <button id="scRes4k" class="pill" type="button">CS4K</button>
-                  <button id="scResUhd" class="pill" type="button">UHD Wide</button>
+                  <button id="scResUhd" class="pill" type="button">CS3.8K</button>
                   <button id="scRes288k" class="pill" type="button">CS3K</button>
                 </div>
               </div>
@@ -727,13 +753,98 @@
               <button id="btnToggleHdmi" class="switch" type="button" aria-label="Toggle 1080p HDMI output"></button>
             </div>
           </div>
+          <div id="rowOg48" class="sheet-row">
+            <div class="row-head">
+              <div class="row-info">
+                <p id="og48Title" class="row-title">3K Open Gate 48p / 60p</p>
+                <p id="og48Summary" class="row-sub">2880&times;1920 &middot; 3:2 &middot; Full width</p>
+              </div>
+              <button id="btnToggleOg48" class="switch" type="button" aria-label="Toggle 3K Open Gate high frame rate"></button>
+            </div>
+            <div id="bodyOg48" class="drawer hidden">
+              <div id="og48FpsRow" class="ctrl-row">
+                <span class="ctrl-lbl">Frame rate</span>
+                <div class="pill-group">
+                  <button id="og48Fps48" class="pill" type="button">48.00p</button>
+                  <button id="og48Fps60" class="pill" type="button">59.94p</button>
+                  <button id="og48FpsBoth" class="pill" type="button">Both</button>
+                </div>
+              </div>
+              <div class="ctrl-row">
+                <span class="ctrl-lbl">File size</span>
+                <div class="pill-group">
+                  <button id="og48Br200" class="pill" type="button">200M</button>
+                  <button id="og48Br150" class="pill" type="button">150M</button>
+                  <button id="og48Br100" class="pill" type="button">100M</button>
+                  <button id="og48Br72" class="pill" type="button">72M</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div id="rowS35_48" class="sheet-row">
+            <div class="row-head">
+              <div class="row-info">
+                <p class="row-title">Super35 4K UHD 48.00p</p>
+                <p id="s35_48Summary" class="row-sub">3840&times;2160 &middot; 16:9</p>
+              </div>
+              <button id="btnToggleS35_48" class="switch" type="button" aria-label="Toggle Super35 4K UHD 48.00p"></button>
+            </div>
+            <div id="bodyS35_48" class="drawer hidden">
+              <div class="ctrl-row">
+                <span class="ctrl-lbl">File size</span>
+                <div class="pill-group">
+                  <button id="s35Br200" class="pill" type="button">200M</button>
+                  <button id="s35Br150" class="pill" type="button">150M</button>
+                  <button id="s35Br100" class="pill" type="button">100M</button>
+                  <button id="s35Br72" class="pill" type="button">72M</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div id="rowTrue24_4k" class="sheet-row">
+            <div class="row-head">
+              <div class="row-info">
+                <p class="row-title">4K UHD True 24.00p</p>
+                <p class="row-sub">150M &middot; 10&#8209;bit 4:2:2 LongGOP</p>
+              </div>
+              <button id="btnToggleTrue24_4k" class="switch" type="button" aria-label="Toggle 4K UHD True 24.00p"></button>
+            </div>
+          </div>
+          <div id="rowAna4kLg" class="sheet-row">
+            <div class="row-head">
+              <div class="row-info">
+                <p class="row-title">4K Anamorphic 4:3 24.00p</p>
+                <p class="row-sub">3328&times;2496 &middot; 150M &middot; 10&#8209;bit 4:2:2 LongGOP</p>
+              </div>
+              <button id="btnToggleAna4kLg" class="switch" type="button" aria-label="Toggle 4K Anamorphic 4:3 150M LongGOP"></button>
+            </div>
+          </div>
           <div id="rowAllI" class="sheet-row">
             <div class="row-head">
               <div class="row-info">
                 <p class="row-title">ALL&#8209;I (400M 4K / 200M 1080p)</p>
-                <p class="row-sub">Includes 4K, C4K, 4K Anamorphic 4:3, and True 24p. 400M needs V60/V90; 200M works on V30.</p>
+                <p id="allISummary" class="row-sub">Pick formats and frame rates &middot; 400M needs V60/V90</p>
               </div>
               <button id="btnToggleAllI" class="switch" type="button" aria-label="Toggle ALL-I modes"></button>
+            </div>
+            <div id="bodyAllI" class="drawer hidden">
+              <div class="ctrl-row">
+                <span class="ctrl-lbl">Formats</span>
+                <div class="pill-group">
+                  <button id="alliFmtC4k" class="pill" type="button">C4K</button>
+                  <button id="alliFmt4k" class="pill" type="button">4K UHD</button>
+                  <button id="alliFmt4ka" class="pill" type="button">4K 4:3</button>
+                  <button id="alliFmtFhd" class="pill" type="button">1080p</button>
+                </div>
+              </div>
+              <div class="ctrl-row">
+                <span class="ctrl-lbl">Frame rates</span>
+                <div class="pill-group">
+                  <button id="alliRate2400" class="pill" type="button">24.00p only</button>
+                  <button id="alliRate24" class="pill" type="button">23.98p &amp; 24.00p</button>
+                  <button id="alliRateAll" class="pill" type="button">All</button>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -769,13 +880,29 @@
             <span id="sumLabelScope48" class="summary-k">CinemaScope 48p</span>
             <span id="sumScope48" class="summary-v">3840&times;1600 &middot; 47.95p &middot; 200M (replaces 4K 60p)</span>
           </div>
+          <div id="sumRowOg48" class="summary-row hidden">
+            <span id="sumLabelOg48" class="summary-k">3K Open Gate 48p</span>
+            <span id="sumOg48" class="summary-v"></span>
+          </div>
+          <div id="sumRowS35_48" class="summary-row hidden">
+            <span class="summary-k">Super35 4K 48p</span>
+            <span id="sumS35_48" class="summary-v"></span>
+          </div>
+          <div id="sumRowTrue24_4k" class="summary-row hidden">
+            <span class="summary-k">4K UHD 24.00p</span>
+            <span class="summary-v">150M &middot; 10&#8209;bit 4:2:2</span>
+          </div>
+          <div id="sumRowAna4kLg" class="summary-row hidden">
+            <span class="summary-k">4K Anamorphic 4:3</span>
+            <span class="summary-v">150M LongGOP &middot; 24.00p &middot; 10&#8209;bit 4:2:2</span>
+          </div>
           <div id="sumRowHdmi" class="summary-row hidden">
             <span class="summary-k">HDMI output</span>
             <span class="summary-v">1080p while shooting</span>
           </div>
           <div id="sumRowAllI" class="summary-row hidden">
             <span class="summary-k">ALL&#8209;I</span>
-            <span class="summary-v">400M 4K, C4K &amp; 4K Anamorphic 4:3, 200M 1080p (incl. True 24p)</span>
+            <span id="sumAllI" class="summary-v"></span>
           </div>
         </div>
 
@@ -859,10 +986,10 @@
 
       <div class="risk-box">
         <p class="risk-title">Return camera to factory stock</p>
-        <p class="risk-copy">Keep your battery above 50% and keep USB&#8209;C plugged in until finished.</p>
+        <p class="risk-copy">Keep your battery above 50% and leave the camera powered with USB&#8209;C plugged in until verification finishes. An interrupted flash write may prevent the camera from turning on.</p>
         <label class="ack-row" for="ackUninstallFlash">
           <input id="ackUninstallFlash" type="checkbox">
-          <span>I understand &mdash; return to factory stock</span>
+          <span>I checked my battery is above 50% and understand an interrupted write may prevent startup</span>
         </label>
         <div class="actions" style="margin-top:16px;">
           <button id="btnUninstallFlash" class="btn-secondary" type="button" disabled>Remove Always On unlock</button>
@@ -908,43 +1035,36 @@
     </details>
   </div>
 
-  <footer class="app-footer">Unofficial tool, not affiliated with Panasonic.</footer>
+  <footer class="app-footer">Unofficial open&#8209;source tool (MIT License), not affiliated with, sponsored, or endorsed by Panasonic.</footer>
 
 <script>
 (() => {
   const VID = 0x04DA, PID = 0x2370;
-  const SRC_RAM = 0x870F0000, RB_RAM = 0x870F2000;
-  const DIRTY_MARKER_ADDR = 0x870F4000, DIRTY_MARKER_VAL = 0x53354449;
+  const SRC_RAM = 0x870F0000, RB_RAM = 0x870F3000;
+  const DIRTY_MARKER_ADDR = 0x870F6000, DIRTY_MARKER_VAL = 0x53354449;
   const PB2_RAM_BASE = 0x876E7000, PB2_SIZE = 0x20000;
 
   // Single source of truth emitted from build_pb2_v21.py at build time
-  const PB2 = {"layout":{"IMG_SIZE":8192,"OFF_HOOK_WIN":496,"OFF_U32_TBL":512,"MAX_U32_ENTRIES":240,"OFF_U16_TBL":3408,"MAX_U16_ENTRIES":260,"OFF_COPY_BLOB":5536,"COPY_BLOB_LEN":2560,"COPY_DST_UNCACHED":2265829888,"HOOKS_OFF_IN_BLOB":784,"HOOKS_MAX_LEN":1024,"HOOKS_CACHED_BASE":118347024,"OFF_META":8128,"OFF_DIGEST":8144,"OFF_TELEM":8160,"MAGIC_V21":825374035,"SCHEMA_V21":3,"MODE_DIAL_ADDR":147593248,"MODE_DIAL_CREATIVE_VIDEO":18,"NEW_NTSC_UI":2265829888,"NEW_PAL_UI":2265830240,"NEW_NTSC_WL":2265830464,"NEW_PAL_WL":2265830592,"NEW_PAL_WL_PAL25":2265830588,"NEW_NTSC_UI_ALLI":2265831696,"NEW_NTSC_WL_ALLI":2265832256,"ALLI_UI_OFF_IN_BLOB":1808,"ALLI_WL_OFF_IN_BLOB":2368},"ui_wl":{"NTSC_UI_NEW":[237,33005,244,33012,241,33009,146,32914,148,32916,149,32917,150,32918,151,32919,155,32923,159,32927,161,32929,165,32933,168,32936,167,32935,171,32939,190,32958,192,32960,204,32972,206,32974,209,32977,210,32978],"NTSC_UI_ALLI":[237,33005,244,33012,241,33009,144,32912,146,32914,148,32916,149,32917,150,32918,151,32919,152,32920,154,32922,155,32923,159,32927,161,32929,163,32931,165,32933,168,32936,167,32935,169,32937,171,32939,172,32940,181,32949,184,32952,187,32955,188,32956,190,32958,192,32960,202,32970,204,32972,206,32974,208,32976,209,32977,210,32978,211,32979],"PAL_UI_NEW":[243,33011,147,32915,254,33022,255,33023,156,32924,160,32928,162,32930,166,32934,191,32959,193,32961,205,32973,207,32975],"PAL_UI_PAL25":[237,33005,243,33011,147,32915,254,33022,255,33023,156,32924,160,32928,162,32930,166,32934,191,32959,193,32961,205,32973,207,32975],"NTSC_WL_NEW":[237,33005,244,33012,241,33009,33,32801,35,32803,38,32806,28,32796,31,32799,249,33017,251,33019,253,33021,139,32907,146,32914,148,32916,149,32917,150,32918,151,32919,159,32927,165,32933,167,32935,155,32923,161,32929,168,32936,171,32939,190,32958,192,32960,204,32972,206,32974,209,32977,210,32978],"NTSC_WL_ALLI":[237,33005,244,33012,241,33009,33,32801,35,32803,38,32806,28,32796,31,32799,249,33017,251,33019,253,33021,139,32907,146,32914,148,32916,149,32917,150,32918,151,32919,159,32927,165,32933,167,32935,155,32923,161,32929,168,32936,171,32939,190,32958,192,32960,204,32972,206,32974,209,32977,210,32978,144,32912,152,32920,154,32922,163,32931,169,32937,172,32940,181,32949,184,32952,187,32955,188,32956,202,32970,208,32976,211,32979],"PAL_WL_NEW":[243,33011,34,32802,36,32804,29,32797,250,33018,252,33020,140,32908,147,32915,255,33023,254,33022,160,32928,166,32934,156,32924,162,32930,191,32959,193,32961,205,32973,207,32975],"PAL_WL_PAL25":[237,33005,243,33011,34,32802,36,32804,29,32797,250,33018,252,33020,140,32908,147,32915,255,33023,254,33022,160,32928,166,32934,156,32924,162,32930,191,32959,193,32961,205,32973,207,32975]},"tables":{"BASE_U32":[[2252745780,116481584,2265830464],[2252745792,116481690,2265830592],[2255040952,145132396,2265829888],[2255040980,145132676,2265830240]],"BASE_U16":[[2256691638,17960,8192],[2255146140,53735,48896],[2254717532,53627,48896]],"ALLI_U32":[[2256433168,1018,1020],[2256433200,1018,1020],[2256433208,1018,1020],[2256433244,1018,1020],[2256433268,1018,1020],[2256433280,1018,1020],[2256433316,1018,1020],[2256433328,1018,1020],[2256433340,1018,1020],[2256433344,1018,1020],[2256433400,1018,1020],[2256433424,1018,1020],[2256433436,1018,1020]],"TRUE24_4K_U32":[[2256433276,1018,1020]],"NTSC_FPS_ADMIT_U16":[[2255190168,45368,8603],[2255190170,10243,16577],[2255190172,53253,1993],[2255190174,10247,54276],[2255190176,53251,48896],[2273920494,26816,8193],[2252989446,8195,8193],[2252986892,3351,5911],[2252987078,5902,3598],[2252987180,3350,5654],[2252987354,5645,3341]],"CINEMA_U16":[[2253475772,53254,57350],[2253576836,8221,8203],[2256327300,8222,8203],[2253543092,18553,8961],[2253543094,62029,59385],[2253543096,17212,48896],[2256311146,18571,8193],[2256311148,63053,57525],[2256311150,29518,48896],[2253540008,18577,8193],[2253540010,63054,57350],[2253540012,25076,48896]],"TRUE24_U16":[[2256689854,8361,8362],[2264662692,26396,26456],[2273920494,26816,8193]],"PAL25_U16":[[2256689854,8361,8362],[2264662692,26396,26336],[2269453412,13621,12185],[2269455948,13621,6683],[2269465436,13621,6016],[2269574084,13621,4937]],"PAL25_U32":[[2258668172,8,7],[2263079504,8,1],[2263079508,10,5],[2265739100,0,2],[145384868,0,2],[2292868516,0,2],[2269457404,13621,12185],[2269460708,13621,6016],[2269462484,13621,4937]],"HDMI1080_U16":[[2255222366,53513,57388]],"FHD120_U16":[[2256687606,9341,9371]],"FHD120_U32":[[2265734840,0,1],[2265734844,0,1],[145380608,0,1],[2292864256,0,1],[145380612,0,1],[2292864260,0,1],[2263078620,100000000,30000000]],"SCOPE24_NTSC_TG_BASE_U32":[[2264653228,117168176,117167520]],"SCOPE24_2398_EXTRA_U32":[[2264653204,32768500,32440815]],"SCOPE24_TRUE24_U16":[[2256689872,8365,8366],[2273920494,26816,8193]],"SCOPE25_PAL_TG_U32":[[2264653264,32965123,32768500],[2264653268,3280,6480],[2264653288,117168832,117167520]],"SCOPE25_PAL_TG_U16":[[2264663036,4795,2500]],"SCOPE_HIFPS_CROP_U32":[],"SCOPE_HIFPS_CROP_U16":[],"SCOPE48_48P_EXTRA_U32":[[2265735820,7,4],[145381588,7,4],[2292865236,7,4],[2264595784,103,98],[2264595800,145407713,145407647],[2264595864,151,146],[2264595880,145407911,145407845]],"SCOPE48_48P_EXTRA_U16":[[2252987144,3090,3170],[2255190168,45368,8603],[2255190170,10243,16577],[2255190172,53253,1993],[2255190174,10247,54276],[2255190176,53251,48896]],"SCOPE48_DESC_1600_OFFSETS_U32":[[36,2160,1600],[84,67,50],[92,68,50],[96,16080,12000]],"SCOPE48_TILE_1600_OFFSETS_U32":[[68,1114129,851981],[72,17,13],[220,2160,1600],[228,2160,1600],[260,2160,1600],[268,2160,1600],[356,2160,1600],[364,2160,1600]],"SCOPE48_DESC_1664_OFFSETS_U32":[[36,2160,1664],[84,67,52],[92,68,52],[96,16080,12480]],"SCOPE48_TILE_1664_OFFSETS_U32":[[68,1114129,851981],[72,17,13],[220,2160,1664],[228,2160,1664],[260,2160,1664],[268,2160,1664],[356,2160,1664],[364,2160,1664]],"SCOPE48_EXACT_U16":[[2264599126,4795,4800],[2264599190,4795,4800],[2273920494,26816,8193]],"SCOPE48_EXACT_U32":[[2264653324,32113134,32113140],[2264653328,3416,3375],[2264653348,0,117168832]],"SCOPE_CROP_HOOK_SITES":[[2253640256,59861,326,"hook_59k_crop"],[2253642620,59856,4166,"hook_59k_crop2"],[2253641424,59845,256,"hook_59k_crop3"],[2255526568,63704,84,"hook_m11_vstart"]],"SCOPE48_HOOK_SITES":[[2253640242,62017,32,"hook_c4k_crop"],[2253840422,63040,1904,"hook_s3_h"],[2255353958,63040,2672,"hook_s4_h"],[2256096948,63040,2928,"hook_sel_h"],[2256097038,62016,30516,"hook_lvc1"],[2256097054,62016,30516,"hook_lvc2"],[2273056800,62016,16952,"hook_vcl_h"]],"SCOPE24_ISOLATION_HOOK_SITES":[[2253840612,62017,28672,"hook_s3_59k"],[2255354006,62017,28672,"hook_s4_59k"],[2273058462,62017,32256,"hook_vcl_59k"]]},"res":{"OG_RES":{"6k":[5952,3968,3072,2880],"46k":[4608,3072,2304,2304],"42k":[4224,2816,2176,2048],"384k":[3840,2560,1920,1920],"288k":[2880,1920,1536,1344]},"SCOPE24_RES":{"6k_scope":[5952,2432,3072,2880,93,38,"CS6K"],"4k_scope":[4096,1664,2048,2048,32,13,"CS4K"],"uhd_scope":[3840,1536,1920,1920,5,2,"CS4K"],"288k_scope":[2880,1152,1408,1472,5,2,"CS3K"]},"HEVC_BITRATES":{"200m":[200000000,200000000,192000000],"150m":[150000000,150000000,144000000],"100m":[100000000,100000000,96000000],"72m":[72000000,72000000,69120000]}},"t4_str":{"6k":[2270019222,"5952x3968(3:2),23.98p"],"59k":[2270019356,"5888x3312(16:9),23.98p"],"59k25":[2270019946,"5888x3312(16:9),25.00p"],"4k60":[2270018900,"3840x2160(16:9),59.94p"],"4k50":[2270019084,"3840x2160(16:9),50.00p"]},"desc":{"DESC24_BASE":2258668132,"DESC2398_BASE":2258668248,"TILE1_BASE":2258701268,"TILE2_BASE":2258701652,"DESC59K_2500_BASE":2258668712,"TILE59K_2500_BASE":2258703188,"DESC59K_2400_BASE":2258668828,"TILE59K_2400_BASE":2258703572,"DESC59K_2398_BASE":2258668944,"TILE59K_2398_BASE":2258703956,"DESC4K_5994_BASE":2258664768,"TILE4K_5994_BASE":2258690132,"DESC4K_5000_BASE":2258664884,"TILE4K_5000_BASE":2258690516,"DESC4K_4795_BASE":2258669872,"TILE4K_4795_BASE":2258707028,"DESC4K_4800_BASE":2258669756,"TILE4K_4800_BASE":2258706644}};
+  const PB2 = {"layout":{"IMG_SIZE":12288,"OFF_HOOK_WIN":496,"OFF_U32_TBL":512,"MAX_U32_ENTRIES":248,"OFF_U16_TBL":3496,"MAX_U16_ENTRIES":280,"OFF_COPY_BLOB":5984,"COPY_BLOB_LEN":6240,"COPY_DST_UNCACHED":2265829888,"HOOKS_OFF_IN_BLOB":784,"HOOKS_MAX_LEN":2176,"HOOKS_CACHED_BASE":118347024,"OFF_META":12224,"OFF_DIGEST":12240,"OFF_TELEM":12256,"MAGIC_V21":825374035,"SCHEMA_V21":3,"MODE_DIAL_ADDR":147593248,"MODE_DIAL_CREATIVE_VIDEO":18,"NEW_NTSC_UI":2265829888,"NEW_PAL_UI":2265830240,"NEW_NTSC_WL":2265830464,"NEW_PAL_WL":2265830592,"NEW_PAL_WL_PAL25":2265830588,"NEW_NTSC_UI_ALLI":2265832848,"NEW_NTSC_WL_ALLI":2265833560,"ALLI_UI_OFF_IN_BLOB":2960,"ALLI_WL_OFF_IN_BLOB":3672,"DIR1_OFF_IN_BLOB":3900,"DIR1_EXTRA_OFF_IN_BLOB":4680,"NEW_DIR1_CACHED":118350140},"ui_wl":{"NTSC_UI_NEW":[237,33005,244,33012,241,33009,146,32914,148,32916,149,32917,150,32918,151,32919,155,32923,159,32927,161,32929,165,32933,168,32936,167,32935,171,32939,190,32958,192,32960,204,32972,206,32974,209,32977,210,32978],"NTSC_UI_ALLI":[237,33005,244,33012,241,33009,144,32912,146,32914,148,32916,149,32917,150,32918,151,32919,152,32920,154,32922,155,32923,159,32927,161,32929,163,32931,165,32933,168,32936,167,32935,169,32937,171,32939,172,32940,181,32949,184,32952,187,32955,188,32956,190,32958,192,32960,202,32970,204,32972,206,32974,208,32976,209,32977,210,32978,211,32979],"PAL_UI_NEW":[243,33011,147,32915,254,33022,255,33023,156,32924,160,32928,162,32930,166,32934,191,32959,193,32961,205,32973,207,32975],"PAL_UI_PAL25":[237,33005,243,33011,147,32915,254,33022,255,33023,156,32924,160,32928,162,32930,166,32934,191,32959,193,32961,205,32973,207,32975],"NTSC_WL_NEW":[237,33005,244,33012,241,33009,33,32801,35,32803,38,32806,28,32796,31,32799,249,33017,251,33019,253,33021,139,32907,146,32914,148,32916,149,32917,150,32918,151,32919,159,32927,165,32933,167,32935,155,32923,161,32929,168,32936,171,32939,190,32958,192,32960,204,32972,206,32974,209,32977,210,32978],"NTSC_WL_ALLI":[237,33005,244,33012,241,33009,33,32801,35,32803,38,32806,28,32796,31,32799,249,33017,251,33019,253,33021,139,32907,146,32914,148,32916,149,32917,150,32918,151,32919,159,32927,165,32933,167,32935,155,32923,161,32929,168,32936,171,32939,190,32958,192,32960,204,32972,206,32974,209,32977,210,32978,144,32912,152,32920,154,32922,163,32931,169,32937,172,32940,181,32949,184,32952,187,32955,188,32956,202,32970,208,32976,211,32979],"PAL_WL_NEW":[243,33011,34,32802,36,32804,29,32797,250,33018,252,33020,140,32908,147,32915,255,33023,254,33022,160,32928,166,32934,156,32924,162,32930,191,32959,193,32961,205,32973,207,32975],"PAL_WL_PAL25":[237,33005,243,33011,34,32802,36,32804,29,32797,250,33018,252,33020,140,32908,147,32915,255,33023,254,33022,160,32928,166,32934,156,32924,162,32930,191,32959,193,32961,205,32973,207,32975],"NTSC_WL_V23":[237,33005,244,33012,241,33009,33,32801,35,32803,38,32806,28,32796,31,32799,249,33017,251,33019,253,33021,139,32907,146,32914,148,32916,149,32917,150,32918,151,32919,159,32927,165,32933,167,32935,155,32923,161,32929,168,32936,171,32939,190,32958,192,32960,204,32972,206,32974,209,32977,210,32978,144,32912,152,32920,154,32922,163,32931,169,32937,172,32940,181,32949,184,32952,187,32955,188,32956,202,32970,208,32976,211,32979,142,32910,157,32925,158,32926,186,32954],"DIR1_V23_EXTRA":[[98,17,34,48,145407647],[146,17,66,48,145407845]],"V23_ALLI_CATALOG":[["c4k_2997",144,2256433168,"C4K 29.97p 400M ALL-I"],["c4k_2398",152,2256433200,"C4K 23.98p 400M ALL-I"],["c4k_2400",154,2256433208,"C4K 24.00p 400M ALL-I"],["4k_2997",163,2256433244,"4K 29.97p 400M ALL-I"],["4k_2398",169,2256433268,"4K 23.98p 400M ALL-I"],["4k_2400",172,2256433280,"4K 24.00p 400M ALL-I"],["4ka_2997",181,2256433316,"4K-A 4:3 29.97p 400M ALL-I"],["4ka_2398",184,2256433328,"4K-A 4:3 23.98p 400M ALL-I"],["4ka_2400",187,2256433340,"4K-A 4:3 24.00p 400M ALL-I"],["fhd_5994",188,2256433344,"1080p 59.94p 200M ALL-I"],["fhd_2997",202,2256433400,"1080p 29.97p 200M ALL-I"],["fhd_2398",208,2256433424,"1080p 23.98p 200M ALL-I"],["fhd_2400",211,2256433436,"1080p 24.00p 200M ALL-I"]],"V23_STOCK_NTSC":[[244,"5.9K 29.97p 200M 10-bit",false,false,true],[146,"C4K 29.97p 150M 10-bit 4:2:2",false,false,true],[148,"C4K 29.97p 100M 8-bit",true,false,true],[149,"C4K 23.98p 150M 10-bit 4:2:2",false,false,false],[150,"C4K 23.98p 100M 8-bit",true,false,false],[151,"C4K 24.00p 150M 10-bit 4:2:2",false,false,false],[155,"4K 59.94p 200M 10-bit (APS-C)",false,false,true],[159,"4K 59.94p 150M 8-bit (APS-C)",true,false,true],[161,"4K 29.97p 150M 10-bit 4:2:2",false,false,true],[165,"4K 29.97p 100M 8-bit",true,false,true],[168,"4K 23.98p 150M 10-bit 4:2:2",false,false,false],[167,"4K 23.98p 100M 8-bit",true,false,false],[190,"1080p 59.94p 100M 10-bit 4:2:2",false,true,true],[192,"1080p 59.94p 100M 8-bit",true,true,true],[204,"1080p 29.97p 100M 10-bit 4:2:2",false,true,true],[206,"1080p 29.97p 100M 8-bit",true,true,true],[209,"1080p 23.98p 100M 10-bit 4:2:2",false,true,false],[210,"1080p 23.98p 100M 8-bit",true,true,false]]},"tables":{"BASE_U32":[[2252745780,116481584,2265830464],[2252745792,116481690,2265830592],[2255040952,145132396,2265829888],[2255040980,145132676,2265830240]],"BASE_U16":[[2256691638,17960,8192],[2255146140,53735,48896],[2254717532,53627,48896]],"ALLI_U32":[[2256433168,1018,1020],[2256433200,1018,1020],[2256433208,1018,1020],[2256433244,1018,1020],[2256433268,1018,1020],[2256433280,1018,1020],[2256433316,1018,1020],[2256433328,1018,1020],[2256433340,1018,1020],[2256433344,1018,1020],[2256433400,1018,1020],[2256433424,1018,1020],[2256433436,1018,1020]],"TRUE24_4K_U32":[[2256433276,1018,1020]],"NTSC_FPS_ADMIT_U16":[[2255190168,45368,8603],[2255190170,10243,16577],[2255190172,53253,1993],[2255190174,10247,54276],[2255190176,53251,48896],[2273920494,26816,8193],[2252989446,8195,8193],[2252986892,3351,5911],[2252987078,5902,3598],[2252987180,3350,5654],[2252987354,5645,3341]],"CINEMA_U16":[[2253475772,53254,57350],[2253576836,8221,8203],[2256327300,8222,8203],[2253543092,18553,8961],[2253543094,62029,59385],[2253543096,17212,48896],[2256311146,18571,8193],[2256311148,63053,57525],[2256311150,29518,48896],[2253540008,18577,8193],[2253540010,63054,57350],[2253540012,25076,48896]],"TRUE24_U16":[[2256689854,8361,8362],[2264662692,26396,26456],[2273920494,26816,8193]],"PAL25_U16":[[2256689854,8361,8362],[2264662692,26396,26336],[2269453412,13621,12185],[2269455948,13621,6683],[2269465436,13621,6016],[2269574084,13621,4937]],"PAL25_U32":[[2258668172,8,7],[2263079504,8,1],[2263079508,10,5],[2265739100,0,2],[145384868,0,2],[2292868516,0,2],[2269457404,13621,12185],[2269460708,13621,6016],[2269462484,13621,4937]],"HDMI1080_U16":[[2255222366,53513,57388]],"FHD120_U16":[[2256687606,9341,9371]],"FHD120_U32":[[2265734840,0,1],[2265734844,0,1],[145380608,0,1],[2292864256,0,1],[145380612,0,1],[2292864260,0,1],[2263078620,100000000,30000000]],"SCOPE24_NTSC_TG_BASE_U32":[[2264653228,117168176,117167520]],"SCOPE24_2398_EXTRA_U32":[[2264653204,32768500,32440815]],"SCOPE24_TRUE24_U16":[[2256689872,8365,8366],[2273920494,26816,8193]],"SCOPE25_PAL_TG_U32":[[2264653264,32965123,32768500],[2264653268,3280,6480],[2264653288,117168832,117167520]],"SCOPE25_PAL_TG_U16":[[2264663036,4795,2500]],"SCOPE_HIFPS_CROP_U32":[],"SCOPE_HIFPS_CROP_U16":[],"SCOPE48_48P_EXTRA_U32":[[2265735820,7,4],[145381588,7,4],[2292865236,7,4],[2264595784,103,98],[2264595800,145407713,145407647],[2264595864,151,146],[2264595880,145407911,145407845]],"SCOPE48_48P_EXTRA_U16":[[2252987144,3090,3170],[2255190168,45368,8603],[2255190170,10243,16577],[2255190172,53253,1993],[2255190174,10247,54276],[2255190176,53251,48896]],"SCOPE48_DESC_1600_OFFSETS_U32":[[36,2160,1600],[84,67,50],[92,68,50],[96,16080,12000]],"SCOPE48_TILE_1600_OFFSETS_U32":[[68,1114129,851981],[72,17,13],[220,2160,1600],[228,2160,1600],[260,2160,1600],[268,2160,1600],[356,2160,1600],[364,2160,1600]],"SCOPE48_DESC_1664_OFFSETS_U32":[[36,2160,1664],[84,67,52],[92,68,52],[96,16080,12480]],"SCOPE48_TILE_1664_OFFSETS_U32":[[68,1114129,851981],[72,17,13],[220,2160,1664],[228,2160,1664],[260,2160,1664],[268,2160,1664],[356,2160,1664],[364,2160,1664]],"SCOPE48_EXACT_U16":[[2264599126,4795,4800],[2264599190,4795,4800],[2273920494,26816,8193]],"SCOPE48_EXACT_U32":[[2264653324,32113134,32113140],[2264653328,3416,3375],[2264653348,0,117168832]],"SCOPE_CROP_HOOK_SITES":[[2253640256,59861,326,"hook_59k_crop"],[2253642620,59856,4166,"hook_59k_crop2"],[2253641424,59845,256,"hook_59k_crop3"],[2255526568,63704,84,"hook_m11_vstart"]],"SCOPE48_HOOK_SITES":[[2253640242,62017,32,"hook_c4k_crop"],[2253840422,63040,1904,"hook_s3_h"],[2255353958,63040,2672,"hook_s4_h"],[2256096948,63040,2928,"hook_sel_h"],[2256097038,62016,30516,"hook_lvc1"],[2256097054,62016,30516,"hook_lvc2"],[2273056800,62016,16952,"hook_vcl_h"]],"SCOPE24_ISOLATION_HOOK_SITES":[[2253840612,62017,28672,"hook_s3_59k"],[2255354006,62017,28672,"hook_s4_59k"],[2273058462,62017,32256,"hook_vcl_59k"]],"NTSC_FPS_ADMIT_V23_U16":[[2255190168,45368,8635],[2255190170,10243,16577],[2255190172,53253,1993],[2255190174,10247,54276],[2255190176,53251,48896],[2273920494,26816,8193],[2252989446,8195,8193],[2252986892,3351,5911],[2252987078,5902,3598],[2252987180,3350,5654],[2252987354,5645,3341]],"TRUE48_LUT_U16":[[2264599126,4795,4800],[2264599190,4795,4800]],"S35_UHD48_DIR1_U32":[[2264598392,117111996,118350140],[2264598396,39,41]],"S35_UHD48_ROUTE_U16":[[2252987082,1056,8224],[2252987144,3090,3170]],"S35_UHD48_FMT_U32":[[2256433224,1018,1020]],"OG48_U32":[[2256433220,1018,1020],[2263080704,2,9],[2264663176,14,7],[2264663184,117172584,118351656],[2258669904,3840,2880],[2258669908,2160,1920],[2258669912,5,4],[2258669948,1001,1000],[2258669956,67,60],[2258669964,68,60],[2258669968,16080,10800],[2258707028,3932162,3145730],[2258707096,1114129,983055],[2258707100,17,15],[2258707244,1920,1536],[2258707248,2160,1920],[2258707252,3840,2880],[2258707256,2160,1920],[2258707276,1920,1536],[2258707284,1920,1344],[2258707288,2160,1920],[2258707292,3840,2880],[2258707296,2160,1920],[2258707380,1920,1536],[2258707384,2160,1920],[2258707388,1920,1344],[2258707392,2160,1920]],"OG60_U32":[[2258667584,4096,2880],[2258667588,2160,1920],[2258667636,67,60],[2258667644,68,60],[2258667648,17152,10800],[2258699348,4194306,3145730],[2258699416,1114129,983055],[2258699420,17,15],[2258699564,2048,1536],[2258699568,2160,1920],[2258699572,4096,2880],[2258699576,2160,1920],[2258699596,2048,1536],[2258699604,2048,1344],[2258699608,2160,1920],[2258699612,4096,2880],[2258699616,2160,1920],[2258699700,2048,1536],[2258699704,2160,1920],[2258699708,2048,1344],[2258699712,2160,1920]],"OG50_PAL_U32":[[2264638644,34406925,35389980],[2264638648,2574,3000],[2264638316,60,50],[2264638352,1287,1500],[2258667700,4096,2880],[2258667704,2160,1920],[2258667752,67,60],[2258667760,68,60],[2258667764,17152,10800],[2258699732,4194306,3145730],[2258699800,1114129,983055],[2258699804,17,15],[2258699948,2048,1536],[2258699952,2160,1920],[2258699956,4096,2880],[2258699960,2160,1920],[2258699980,2048,1536],[2258699988,2048,1344],[2258699992,2160,1920],[2258699996,4096,2880],[2258700000,2160,1920],[2258700084,2048,1536],[2258700088,2160,1920],[2258700092,2048,1344],[2258700096,2160,1920]],"OG48_U16":[[2264662880,5994,4795]],"OG50_PAL_U16":[[2264662880,5994,5000]],"CS_C4K48_FMT_U32":[[2256433160,1018,1020]],"CS_C4K48_ROUTE_U16":[[2252987184,1055,7967],[2252987244,3095,3175]],"CS_C4K48_DESC_1664_U32":[[36,2160,1664],[84,67,52],[92,68,52],[96,17152,13312]],"CS_C4K48_TILE_1664_U32":[[68,1114129,851981],[72,17,13],[220,2160,1664],[228,2160,1664],[260,2160,1664],[268,2160,1664],[356,2160,1664],[364,2160,1664]],"ANA4K_LG_U32":[[2256433336,1018,1020]]},"res":{"OG_RES":{"6k":[5952,3968,3072,2880],"46k":[4608,3072,2304,2304],"42k":[4224,2816,2176,2048],"384k":[3840,2560,1920,1920],"288k":[2880,1920,1536,1344]},"SCOPE24_RES":{"6k_scope":[5952,2432,3072,2880,93,38,"CS6K"],"4k_scope":[4096,1664,2048,2048,32,13,"CS4K"],"uhd_scope":[3840,1536,1920,1920,5,2,"CS4K"],"288k_scope":[2880,1152,1408,1472,5,2,"CS3K"]},"HEVC_BITRATES":{"200m":[200000000,200000000,192000000],"150m":[150000000,150000000,144000000],"100m":[100000000,100000000,96000000],"72m":[72000000,72000000,69120000]}},"t4_str":{"6k":[2270019222,"5952x3968(3:2),23.98p"],"59k":[2270019356,"5888x3312(16:9),23.98p"],"59k25":[2270019946,"5888x3312(16:9),25.00p"],"4k60":[2270018900,"3840x2160(16:9),59.94p"],"4k50":[2270019084,"3840x2160(16:9),50.00p"],"c4k48":[2270019624,"4096x2160(17:9),48.00p"],"4k48":[2270019762,"3840x2160(16:9),48.00p"],"og48":[2270020806,"3840x2160(16:9),47.95p"],"og60":[2270019578,"4096x2160(17:9),59.94p"],"og50":[2270020080,"4096x2160(17:9),50.00p"]},"desc":{"DESC24_BASE":2258668132,"DESC2398_BASE":2258668248,"TILE1_BASE":2258701268,"TILE2_BASE":2258701652,"DESC59K_2500_BASE":2258668712,"TILE59K_2500_BASE":2258703188,"DESC59K_2400_BASE":2258668828,"TILE59K_2400_BASE":2258703572,"DESC59K_2398_BASE":2258668944,"TILE59K_2398_BASE":2258703956,"DESC4K_5994_BASE":2258664768,"TILE4K_5994_BASE":2258690132,"DESC4K_5000_BASE":2258664884,"TILE4K_5000_BASE":2258690516,"DESC4K_4795_BASE":2258669872,"TILE4K_4795_BASE":2258707028,"DESC4K_4800_BASE":2258669756,"TILE4K_4800_BASE":2258706644,"DESC_C4K48_BASE":2258669524,"TILE_C4K48_BASE":2258705876,"DESC_OG48_BASE":2258669872,"DESC_OG60_BASE":2258667552,"DESC_OG50_BASE":2258667668}};
   const L = PB2.layout, UI = PB2.ui_wl, TB = PB2.tables, RS = PB2.res, T4 = PB2.t4_str, DS = PB2.desc;
   const V21_IMG_SIZE = L.IMG_SIZE, COPY_BLOB_LEN = L.COPY_BLOB_LEN;
   const RAM_MAGIC = 1380011314, RAM_CMD_U32_OFF = 16, RAM_CMD_U16_OFF = 2048;
-  const RAM_CMD_COPY_OFF = 4352, RAM_CMD_TOTAL_LEN = 6912;
+  const RAM_CMD_COPY_OFF = 4352, RAM_CMD_TOTAL_LEN = 10592;
   const STOCK_PB2_SHA256 = '76a627dc813626668f242f3da0001e9c7df6cb6983a68093951b42d4b8a81284';
   const STOCK_HOOK_SHA256 = '5063cc1595c737725b3748669af77d350189a201042fb400115da9b67d95d21b';
   const BLOCK_BYTES = 1024, BLOCK_FRAME = 1030;
-  const LOADER_ADDR = 0x870DD000, STATUS_ADDR = 0x870DD100;
+  const LOADER_ADDR = 0x870DD000, STATUS_ADDR = 0x870DD180;
   const HOOK_ADDR = 0x866930EA, REC_FLAGS_ADDR = 0x08AF70D8;
   const HOOK_STOCK = [0xF021, 0xFBF6], HOOK_PATCH = [0xF249, 0xDF89];
 
   // Project-authored Thumb-16 8 KiB loader code (+0x028..+0x1EF); 8-byte hook window captured live into +0x1F0
-  const V21_LOADER_CODE_B64 = "8LRNTCBoTUmIQgDQbuBUTCBoASgA0YDgACgA0GbgRExETkZIIWhCAYAYSEAENLRC+NMxaIhCANBY4EFMQU4gaAAoFtC0QgDTUOCBBwDQTeABDkkGSQ4GOQcpANNG4ANoYWiLQgPQomiTQgDQPuAMNOXnNUw1TiBoACgW0LRCANM04MEHANAx4AEOSQZJDgY5BykA0yrgA4ihiItCA9DiiJNCANAi4Ag05efv8wCHR/CABobzAIEmSCZJJ0oDaAtgBDAEMQQ6+dEdTCBoACgD0KJoAmAMNPjnG0wgaAAoA9DiiAKACDT45wAlBuDv8wCHR/CABobzAIEYTRpIGksZaFpoAWBCYBZMASAgYGVgF0uYRxdLmEeH8wCB8LwAIBVLmEcAKAHRFEsYRxRLGEcAvwBwbofQj26HwI9uh1M1MjEAcm6HQH1uh1B9bodwhW6HoIVuhwDSDYcACgAAACHVuuCPbofoMGmG8HFuhwP+QAYnAEEG20hrBhUxaQbxMGkG";
+  const V21_LOADER_CODE_B64 = "8LRYTCBoWEmIQgDQf+AgagEoANGS4AAoANB44CYAEDZPTFFIIWhCAYAYSEAENLRC+NMxaIhCatFMTE1OIGgAKBHQtEJj0oEHYdHA8wZhBjkHKVzSA2hhaItCAtCiaJNCVdEMNOrnQ0xDTiBoACgR0LRCTNLBB0rRwPMGYQY5BylF0gOIoYiLQgLQ4oiTQj7RCDTq5+/zAIdH8IAGhvMAgTZIN0lB9mACAPBS+D1IPklA8swiAPBM+DtJMCDB+FABQPJGUMH4dAE4SMH4mAJA9owgwficAkgAQAjB+LACNEg0SUDyDDIA8DP4IEwgaAAoA9CiaAJgDDT45x5MIGgAKAPQ4ogCgAg0+OcAJQbg7/MAh0fwgAaG8wCBGk0aSBtLGWhaaAFgQmAOTAEgIGJlYhdLmEcXS5hHh/MAgfC8ACAVS5hHACgB0RRLGEcUSxhHA2gLYAQwBDEEOvnRcEcAvwBwbofAn26HUzUyMQByboegfW6HqH1uh2iGbodgh26HANINhwAh1broMGmG8HFuhwP+QAYnAEEG20hrBhUxaQbxMGkGHKL7hpjkDYdxAnECvPz6hjzhDYc=";
 
   // Volatile on-camera cache-coherent RAM apply/restore stub @ 0x070DD000 (zero flash writes)
-  const RAM_STUB_HWS = [46591,19504,26656,10240,53561,19759,26664,18735,17032,53543,8193,24608,62447,34560,61511,1664,62342,33024,26728,10240,53510,61440,63532,61440,63542,61440,63549,57349,61440,63546,61440,63535,61440,63521,18467,18724,32769,3081,32833,19235,18328,19235,18328,62343,33024,8192,24672,18459,24736,57356,8193,24608,18457,24672,18457,18714,32769,3081,32833,19225,18328,19225,18328,59581,16639,62935,39978,26794,10752,53255,18453,18710,26627,24587,12292,12548,14852,53753,18288,18451,26625,10496,53251,26690,24586,12296,59384,18288,18447,26625,10496,53251,34946,32778,12296,59384,18288,48896,53504,34573,0,34575,19762,21057,8449,47829,12522,34409,61473,64502,65027,1600,39,1601,4352,34575,53760,34573,16,34575,2048,34575];
+  const RAM_STUB_HWS = [46591,19526,26656,10240,53565,19781,26664,18757,17032,53547,8193,24608,62447,34560,61511,1664,62342,33024,26728,10240,53514,61440,63536,61440,63546,61440,63573,61440,63582,61440,63589,57349,61440,63586,61440,63575,61440,63521,18487,18744,32769,3081,32833,19255,18328,19255,18328,62343,33024,8192,24672,18479,24736,57356,8193,24608,18477,24672,18477,18734,32769,3081,32833,19245,18328,19245,18328,59581,16639,62935,39974,26794,10752,53255,18473,18730,26627,24587,12292,12548,14852,53753,18288,18473,18729,62016,8908,26627,24587,12292,12548,14852,53753,18725,8240,63681,336,62016,20550,63681,372,18466,63681,664,63040,8332,63681,668,18463,63681,688,18288,18462,18719,62016,12812,26627,24587,12292,12548,14852,53753,18288,18451,26625,10496,53251,26690,24586,12296,59384,18288,18447,26625,10496,53251,34946,32778,12296,59384,18288,48896,53632,34573,0,34575,19762,21057,8449,47829,12522,34409,61473,64502,65027,1600,39,1601,4352,34575,53760,34573,16,34575,2048,34575,41500,34555,58520,34573,625,625,58520,1805,64700,34554,57660,34573];
 
-  // 16-sector (0x2000 B) flash write+readback stub @ 0x070DD000 (uses DCCISW 0x0640FE02)
-  const FLASH_STUB_8K = [
-    0xB57F,0x4C0F,0x6820,0xB9B0,0x2001,0x6020,0xF732,0xD6F9,
-    0x480C,0x490D,0x4A0D,0xF72C,0xDBB5,0x6060,0x480A,0x490C,
-    0x4A0A,0xF72C,0xDCB6,0x60A0,0xF732,0xD6EB,0x4D09,0x6828,
-    0x60E0,0x68E8,0x6120,0xE8BD,0x407F,0xF5D7,0x9C4E,0xBF00,
-    0xD100,0x870D,0x0000,0x070F,0x0000,0x4048,0x2000,0x0000,
-    0x2000,0x070F,0x2000,0x870F
-  ];
+  // Self-disarming 24-sector (0x3000 B) flash write+readback stub @ 0x070DD000 (DCCISW + I-cache inval, STATUS @ 0x870DD180)
+  const FLASH_STUB_8K = [46463,19475,26656,10240,53533,8193,24608,63282,55032,18448,18704,18961,63276,56244,24672,18446,18703,18958,63276,56501,24736,18447,18703,32769,3081,32833,63282,55013,63282,55285,19721,26664,24800,26856,24864,59581,16511,62935,40006,48896,53632,34573,0,1807,0,16456,12288,0,12288,1807,12288,34575,12522,34409,61473,64502];
   const STUB_ERASE_HWS = Math.max(FLASH_STUB_8K.length, RAM_STUB_HWS.length);
 
   // Full 51 static MC801 FW 2.9 anchors (includes DCCISW 0x8640FE02)
@@ -953,10 +1073,10 @@
     [0x866B493A,[0x2801],'rtos_sig1'], [0x866B493E,[0xB2E0],'rtos_sig2'], [0x866B4952,[0x486B],'rtos_sig3'], [0x866B4956,[0xBD10],'rtos_sig4'],
     [0x868261B4,[0x460D],'cap_prev'], [0x868261B6,[0x4628,0x2000],'cap_ret'], [0x868261B8,[0xE8BD],'cap_pop'],
     [0x866ACC9C,[0xD1E7,0xBF00],'hdmi_6k_rec1'], [0x8664425C,[0xD17B,0xBF00],'hdmi_6k_rec2'],
-    [0x86462C34,[0x5E30,0xD440,0xDB00,0xDB40],'ptr_ntsc_wl_lo'], [0x86462C36,[0x06F1,0x870D],'ptr_ntsc_wl_hi'],
+    [0x86462C34,[0x5E30,0xD440,0xDB00,0xDB40,0xDB60,0xDB88,0xDC68,0xDCE8,0xE058],'ptr_ntsc_wl_lo'], [0x86462C36,[0x06F1,0x870D],'ptr_ntsc_wl_hi'],
     [0x86462C40,[0x5E9A,0xD4C0,0xD4BC],'ptr_pal_wl_lo'], [0x86462C42,[0x06F1,0x870D],'ptr_pal_wl_hi'],
-    [0x866931B8,[0x8B6C,0xD200,0xD910],'ptr_ntsc_ui_lo'], [0x866931BA,[0x08A6,0x870D],'ptr_ntsc_ui_hi'],
-    [0x866931D4,[0x8C84,0xD360],'ptr_pal_ui_lo'], [0x866931D6,[0x08A6,0x870D],'ptr_pal_ui_hi'],
+    [0x866931B8,[0x8B6C,0xD200,0xD910,0xD9F0,0xDA70,0xDD90],'ptr_ntsc_ui_lo'], [0x866931BA,[0x08A6,0x870D],'ptr_ntsc_ui_hi'],
+    [0x866931D4,[0x8C84,0xD360,0xDA70,0xDD90],'ptr_pal_ui_lo'], [0x866931D6,[0x08A6,0x870D],'ptr_pal_ui_hi'],
     [0x86F15E84,[0x00C0],'ntsc_wl_anchor'], [0x86F15E98,[0xFFFF],'ntsc_wl_sentinel'],
     [0x86F15ED2,[0x00C1],'pal_wl_anchor'], [0x86F15EDE,[0xFFFF],'pal_wl_sentinel'],
     [0x870895E4,[0x00C0],'ntsc_rom_anchor'], [0x87089634,[0xFFFF],'ntsc_rom_sentinel'],
@@ -984,7 +1104,7 @@
   const SC24_SPECS = {
     '6k_scope':   { label: 'CS6K',     dim: '5952×2432' },
     '4k_scope':   { label: 'CS4K',     dim: '4096×1664' },
-    'uhd_scope':  { label: 'UHD Wide', dim: '3840×1536' },
+    'uhd_scope':  { label: 'CS3.8K',   dim: '3840×1536' },
     '288k_scope': { label: 'CS3K',     dim: '2880×1152' },
   };
 
@@ -1030,9 +1150,11 @@
 
   function buildRuntimeHooks(
     scope24En, scope24Aspect, scope48En, scope48Aspect,
-    scope24Qid = 0xF1, scope24Fw = 5952, scope24Fh = 2432, scope48Qid = 0x9B, scope48H = 1600
+    scope24Qid = 0xF1, scope24Fw = 5952, scope24Fh = 2432, scope48Qid = 0x9B, scope48H = 1600,
+    og48En = false, ogc4kEn = false, ogc4kQid = 0x8B, ogc4kW2 = 0x2C
   ) {
     const base = L.HOOKS_CACHED_BASE, labels = {};
+    const anyOg = og48En || ogc4kEn;
     let hws = [];
     for (let pass = 0; pass < 2; pass++) {
       hws = [];
@@ -1044,27 +1166,66 @@
       const eu32 = v => hws.push(v & 0xFFFF, (v >>> 16) & 0xFFFF);
 
       mark('hook_lut');
+      e16(0x4602);
       e16(encLdrPc(cur(), lbl('c_lut'), 1)); e32(0xF851, 0x0020);
-      e16(0xB501); e32(...encodeBl(cur(), lbl('get_eff_mov_qid'))); e16(0x4602); e32(0xE8BD, 0x4001);
+      e16(0xB501); e32(...encodeBl(cur(), lbl('get_eff_mov_qid'))); e16(0x4601); e32(0xE8BD, 0x4001);
       if (scope24En) {
-        e16(0x2A00 | (scope24Qid & 0xFF)); e16(encBcond(cur(), lbl('lut_chk48'), 1));
-        e16(0x2801); e16(encBcond(cur(), lbl('lut_ret'), 1));
+        const scope24LutIdx = (scope24Qid === 0xF3) ? 0x25 : 0x26;
+        e16(0x2900 | (scope24Qid & 0xFF)); e16(encBcond(cur(), lbl('lut_chk48'), 1));
+        e16(0x2A00 | scope24LutIdx); e16(encBcond(cur(), lbl('lut_ret'), 1));
         e16(0x200B); e16(0x4770);
       }
       mark('lut_chk48');
       if (scope48En) {
-        e16(0x2A00 | (scope48Qid & 0xFF)); e16(encBcond(cur(), lbl('lut_ret'), 1));
+        e16(0x2900 | (scope48Qid & 0xFF)); e16(encBcond(cur(), lbl(anyOg ? 'lut_chkog' : 'lut_ret'), 1));
         e16(0x280D); e16(encBcond(cur(), lbl('lut_ret'), 1));
         e16(0x200B);
+        if (anyOg) e16(0x4770);
+      }
+      if (anyOg) {
+        mark('lut_chkog');
+        if (og48En && ogc4kEn) {
+          e16(0x299D); e16(encBcond(cur(), lbl('lut_og_m18'), 0));
+          e16(0x2900 | (ogc4kQid & 0xFF)); e16(encBcond(cur(), lbl('lut_ret'), 1));
+        } else if (og48En) {
+          e16(0x299D); e16(encBcond(cur(), lbl('lut_ret'), 1));
+        } else {
+          e16(0x2900 | (ogc4kQid & 0xFF)); e16(encBcond(cur(), lbl('lut_ret'), 1));
+        }
+        mark('lut_og_m18');
+        e16(0x2812); e16(encBcond(cur(), lbl('lut_ret'), 1));
+        e16(0x2007);
       }
       mark('lut_ret'); e16(0x4770);
+
+      if (anyOg) {
+        const w2Rules = [];
+        if (og48En) w2Rules.push([0x9D, 0x22, 0x42, 0x2E]);
+        if (ogc4kEn) w2Rules.push([ogc4kQid, (ogc4kW2 - 0x0C) & 0xFF, (ogc4kW2 + 0x14) & 0xFF, ogc4kW2]);
+        mark('hook_w2');
+        e16(0x5808); e16(0x4602);
+        e32(...encodeBl(cur(), lbl('get_eff_mov_qid')));
+        for (let idx = 0; idx < w2Rules.length; idx++) {
+          const [rq, sby, rec, tgt] = w2Rules[idx];
+          const nxt = (idx + 1 < w2Rules.length) ? `w2_r${idx + 1}` : 'w2_ret';
+          mark(`w2_r${idx}`);
+          e16(0x2800 | (rq & 0xFF)); e16(encBcond(cur(), lbl(nxt), 1));
+          e16(0x2A00 | sby); e16(encBcond(cur(), lbl(`w2_s${idx}`), 0));
+          e16(0x2A00 | rec); e16(encBcond(cur(), lbl('w2_ret'), 1));
+          mark(`w2_s${idx}`);
+          e16(0x2200 | (tgt & 0xFF));
+          if (idx + 1 < w2Rules.length) e16(encB(cur(), lbl('w2_ret')));
+        }
+        mark('w2_ret'); e16(0x4610); e16(0xBD38);
+      }
 
       mark('hook_lv');
       e16(0xB50D);
       e16(encLdrPc(cur(), lbl('c_uist'), 2)); e16(0x8812);
-      e16(encLdrPc(cur(), lbl('c_1001'), 3)); e16(0x429A); e16(encBcond(cur(), lbl('lv_done'), 1));
+      e16(0x0B12); e16(0x2A01); e16(encBcond(cur(), lbl('lv_done'), 1));
       e16(encLdrPc(cur(), lbl('c_169'), 2)); e16(0x4291); e16(encBcond(cur(), lbl('lv_is_vid'), 0));
-      e16(encLdrPc(cur(), lbl('c_256'), 2)); e16(0x4291); e16(encBcond(cur(), lbl('lv_done'), 1));
+      e16(encLdrPc(cur(), lbl('c_256'), 2)); e16(0x4291);
+      e16(encBcond(cur(), lbl('lv_done'), 1));
       mark('lv_is_vid');
       e32(...encodeBl(cur(), lbl('get_eff_mov_qid'))); e16(0x4602);
       if (scope24En && scope24Aspect) {
@@ -1073,36 +1234,91 @@
       }
       mark('lv_chk48');
       if (scope48En && scope48Aspect) {
-        e16(0x2A00 | (scope48Qid & 0xFF)); e16(encBcond(cur(), lbl('lv_done'), 1));
+        e16(0x2A00 | (scope48Qid & 0xFF));
+        const nxtLv = anyOg ? 'lv_chkog' : 'lv_done';
+        e16(encBcond(cur(), lbl(nxtLv), 1));
         e16(encLdrPc(cur(), lbl('c_asp48'), 1));
+        if (anyOg) e16(encB(cur(), lbl('lv_done')));
+      }
+      if (anyOg) {
+        mark('lv_chkog');
+        if (og48En && ogc4kEn) {
+          e16(0x2A9D); e16(encBcond(cur(), lbl('lv_set32'), 0));
+          e16(0x2A00 | (ogc4kQid & 0xFF)); e16(encBcond(cur(), lbl('lv_done'), 1));
+        } else if (og48En) {
+          e16(0x2A9D); e16(encBcond(cur(), lbl('lv_done'), 1));
+        } else {
+          e16(0x2A00 | (ogc4kQid & 0xFF)); e16(encBcond(cur(), lbl('lv_done'), 1));
+        }
+        mark('lv_set32');
+        e16(encLdrPc(cur(), lbl('c_asp32'), 1));
       }
       mark('lv_done');
       e32(0xE8BD, 0x400D); e32(0xE92D, 0x41F0); e32(...encodeBw(cur(), 0x0679FA9E));
 
-      if (scope24En || scope48En) {
+      if (cur() & 3) e16(0xBF00);
+      mark('c_lut');   eu32(0x06FB0820);
+      mark('c_uist');  eu32(0x08A9288C);
+      mark('c_169');   eu32(0x00090010);
+      mark('c_256');   eu32(0x00870100);
+      if (scope24En && scope24Aspect) { mark('c_asp24'); eu32(scope24Aspect); }
+      if (scope48En && scope48Aspect) { mark('c_asp48'); eu32(scope48Aspect); }
+      if (anyOg) { mark('c_asp32'); eu32(0x00020003); }
+
+      if (scope24En || scope48En || anyOg) {
         const emitCropHook = (name, wReg, hReg, preInst, postInst, resumeAddr) => {
           mark(name);
           if (preInst) e32(preInst[0], preInst[1]);
           e16(0xB50C); e16(0xB401);
-          e32(...encodeBl(cur(), lbl('get_eff_mov_qid'))); e16(0x4602); e16(0xBC01);
+          e32(...encodeBl(cur(), lbl('get_eff_mov_qid')));
+          e16(0x4602); e16(0xBC01);
+          const nextAfter = stage => {
+            const order = [['s24', scope24En], ['s48', scope48En], ['og48', og48En], ['ogc4k', ogc4kEn]];
+            let seen = false;
+            for (const [k, en] of order) { if (seen && en) return `${name}_chk_${k}`; if (k === stage) seen = true; }
+            return `${name}_done`;
+          };
           if (scope24En) {
-            e16(0x2A00 | (scope24Qid & 0xFF)); e16(encBcond(cur(), lbl(name + (scope48En ? '_chk48' : '_done')), 1));
-            e32(...encodeMovw(3, 5888)); e16(0x4298 | wReg); e16(encBcond(cur(), lbl(name + '_done'), 1));
-            e32(...encodeMovw(3, 3312)); e16(0x4298 | hReg); e16(encBcond(cur(), lbl(name + '_done'), 1));
-            if (scope48En) e16(encB(cur(), lbl(name + '_set')));
+            mark(`${name}_chk_s24`);
+            e16(0x2A00 | (scope24Qid & 0xFF)); e16(encBcond(cur(), lbl(nextAfter('s24')), 1));
+            e32(...encodeMovw(3, 5888)); e16(0x4298 | wReg); e16(encBcond(cur(), lbl(`${name}_done`), 1));
+            e32(...encodeMovw(3, 3312)); e16(0x4298 | hReg); e16(encBcond(cur(), lbl(`${name}_done`), 1));
+            e16(encB(cur(), lbl(`${name}_set_cs`)));
           }
-          mark(name + '_chk48');
           if (scope48En) {
-            e16(0x2A00 | (scope48Qid & 0xFF)); e16(encBcond(cur(), lbl(name + '_done'), 1));
-            e32(...encodeMovw(3, 3984)); e16(0x4298 | wReg); e16(encBcond(cur(), lbl(name + '_c4k'), 1));
-            e32(...encodeMovw(3, 2240)); e16(0x4298 | hReg); e16(encBcond(cur(), lbl(name + '_set'), 0));
-            mark(name + '_c4k');
-            e32(...encodeMovw(3, 4128)); e16(0x4298 | wReg); e16(encBcond(cur(), lbl(name + '_done'), 1));
-            e32(...encodeMovw(3, 2176)); e16(0x4298 | hReg); e16(encBcond(cur(), lbl(name + '_done'), 1));
+            mark(`${name}_chk_s48`);
+            e16(0x2A00 | (scope48Qid & 0xFF)); e16(encBcond(cur(), lbl(nextAfter('s48')), 1));
+            e32(...encodeMovw(3, 3984)); e16(0x4298 | wReg); e16(encBcond(cur(), lbl(`${name}_s48_c4k`), 1));
+            e32(...encodeMovw(3, 2240)); e16(0x4298 | hReg); e16(encBcond(cur(), lbl(`${name}_set_cs`), 0));
+            mark(`${name}_s48_c4k`);
+            e32(...encodeMovw(3, 4128)); e16(0x4298 | wReg); e16(encBcond(cur(), lbl(`${name}_done`), 1));
+            e32(...encodeMovw(3, 2176)); e16(0x4298 | hReg); e16(encBcond(cur(), lbl(`${name}_done`), 1));
+            e16(encB(cur(), lbl(`${name}_set_cs`)));
           }
-          mark(name + '_set');
-          e32(...encodeMovw(wReg, 6000)); e32(...encodeMovw(hReg, 2436));
-          mark(name + '_done');
+          if (og48En) {
+            mark(`${name}_chk_og48`);
+            e16(0x2A9D); e16(encBcond(cur(), lbl(nextAfter('og48')), 1));
+            e32(...encodeMovw(3, 3984)); e16(0x4298 | wReg); e16(encBcond(cur(), lbl(`${name}_done`), 1));
+            e32(...encodeMovw(3, 2240)); e16(0x4298 | hReg); e16(encBcond(cur(), lbl(`${name}_done`), 1));
+            e16(encB(cur(), lbl(`${name}_set_og`)));
+          }
+          if (ogc4kEn) {
+            mark(`${name}_chk_ogc4k`);
+            e16(0x2A00 | (ogc4kQid & 0xFF)); e16(encBcond(cur(), lbl(nextAfter('ogc4k')), 1));
+            e32(...encodeMovw(3, 4128)); e16(0x4298 | wReg); e16(encBcond(cur(), lbl(`${name}_done`), 1));
+            e32(...encodeMovw(3, 2176)); e16(0x4298 | hReg); e16(encBcond(cur(), lbl(`${name}_done`), 1));
+            e16(encB(cur(), lbl(`${name}_set_og`)));
+          }
+          if (anyOg) {
+            mark(`${name}_set_og`);
+            e32(...encodeMovw(wReg, 6000)); e32(...encodeMovw(hReg, 4000));
+            if (scope24En || scope48En) e16(encB(cur(), lbl(`${name}_done`)));
+          }
+          if (scope24En || scope48En) {
+            mark(`${name}_set_cs`);
+            e32(...encodeMovw(wReg, 6000)); e32(...encodeMovw(hReg, 2436));
+          }
+          mark(`${name}_done`);
           e32(0xE8BD, 0x400C);
           if (postInst) e32(postInst[0], postInst[1]);
           e32(...encodeBw(cur(), resumeAddr));
@@ -1111,71 +1327,170 @@
         emitCropHook('hook_59k_crop2', 1, 0, [0xE9D0, 0x1046], null,             0x0653DB80);
         emitCropHook('hook_59k_crop3', 0, 1, null,             [0xE9C5, 0x0100], 0x0653D6D4);
 
-        mark('hook_m11_vstart');
-        e16(0xB502); e32(...encodeBl(cur(), lbl('get_eff_mov_qid'))); e32(0xE8BD, 0x4002);
-        if (scope24En) { e16(0x2800 | (scope24Qid & 0xFF)); e16(encBcond(cur(), lbl('m11_vs_zero'), 0)); }
-        if (scope48En) { e16(0x2800 | (scope48Qid & 0xFF)); e16(encBcond(cur(), lbl('m11_vs_zero'), 0)); }
-        e32(0xF8D8, 0x0054); e32(...encodeBw(cur(), 0x06709AAC));
-        mark('m11_vs_zero');
-        e16(0x2000); e32(...encodeBw(cur(), 0x06709AAC));
+        if (og48En) {
+          mark('hook_ff3k_crop');
+          e16(0xB504); e32(...encodeBl(cur(), lbl('get_eff_mov_qid')));
+          e16(0x289D); e16(encBcond(cur(), lbl('ff3k_stk'), 1));
+          e32(...encodeMovw(1, 6000)); e32(...encodeMovw(0, 4000)); e16(encB(cur(), lbl('ff3k_end')));
+          mark('ff3k_stk'); e32(...encodeMovw(1, 3984)); e32(...encodeMovw(0, 2240));
+          mark('ff3k_end'); e32(0xE8BD, 0x4004); e32(...encodeBw(cur(), 0x0653D64C));
+        }
+
+        if (scope24En || scope48En) {
+          mark('hook_m11_vstart');
+          e16(0xB502); e32(...encodeBl(cur(), lbl('get_eff_mov_qid'))); e32(0xE8BD, 0x4002);
+          if (scope24En) { e16(0x2800 | (scope24Qid & 0xFF)); e16(encBcond(cur(), lbl('m11_vs_zero'), 0)); }
+          if (scope48En) { e16(0x2800 | (scope48Qid & 0xFF)); e16(encBcond(cur(), lbl('m11_vs_zero'), 0)); }
+          e32(0xF8D8, 0x0054); e32(...encodeBw(cur(), 0x06709AAC));
+          mark('m11_vs_zero');
+          e16(0x2000); e32(...encodeBw(cur(), 0x06709AAC));
+        }
       }
 
       if (scope24En) {
         mark('hook_s3_59k');
         e16(0xB502); e32(...encodeBl(cur(), lbl('get_eff_mov_qid'))); e32(0xE8BD, 0x4002);
         e16(0x2800 | (scope24Qid & 0xFF)); e16(encBcond(cur(), lbl('s3_59k_stk'), 1));
-        e32(...encodeMovw(0, scope24Fw)); e16(0x6028); e32(...encodeMovw(0, scope24Fh));
-        e32(...encodeBw(cur(), 0x0656E0EE));
+        e32(...encodeMovw(0, scope24Fw)); e16(0x6028); e32(...encodeMovw(0, scope24Fh)); e32(...encodeBw(cur(), 0x0656E0EE));
         mark('s3_59k_stk');
-        e32(...encodeMovw(0, 5888)); e16(0x6028); e32(...encodeMovw(0, 3312));
-        e32(...encodeBw(cur(), 0x0656E0EE));
+        e32(...encodeMovw(0, 5888)); e16(0x6028); e32(...encodeMovw(0, 3312)); e32(...encodeBw(cur(), 0x0656E0EE));
 
         mark('hook_s4_59k');
         e16(0xB502); e32(...encodeBl(cur(), lbl('get_eff_mov_qid'))); e32(0xE8BD, 0x4002);
         e16(0x2800 | (scope24Qid & 0xFF)); e16(encBcond(cur(), lbl('s4_59k_stk'), 1));
-        e32(...encodeMovw(0, scope24Fw)); e16(0x8010); e32(...encodeMovw(0, scope24Fh)); e16(0x8050);
-        e32(...encodeBw(cur(), 0x066DF8A2));
+        e32(...encodeMovw(0, scope24Fw)); e16(0x8010); e32(...encodeMovw(0, scope24Fh)); e16(0x8050); e32(...encodeBw(cur(), 0x066DF8A2));
         mark('s4_59k_stk');
-        e32(...encodeMovw(0, 5888)); e16(0x8010); e32(...encodeMovw(0, 3312)); e16(0x8050);
-        e32(...encodeBw(cur(), 0x066DF8A2));
+        e32(...encodeMovw(0, 5888)); e16(0x8010); e32(...encodeMovw(0, 3312)); e16(0x8050); e32(...encodeBw(cur(), 0x066DF8A2));
 
         mark('hook_vcl_59k');
-        e16(0xB403); e32(0xF3EF, 0x8100);
-        e32(...encodeBl(cur(), lbl('get_eff_mov_qid')));
+        e16(0xB403); e32(0xF3EF, 0x8100); e32(...encodeBl(cur(), lbl('get_eff_mov_qid')));
         e16(0x2800 | (scope24Qid & 0xFF)); e16(encBcond(cur(), lbl('vcl_59k_stk'), 1));
-        e32(...encodeMovw(14, scope24Fw)); e32(...encodeMovw(11, scope24Fh));
-        e16(encB(cur(), lbl('vcl_59k_end')));
+        e32(...encodeMovw(14, scope24Fw)); e32(...encodeMovw(11, scope24Fh)); e16(encB(cur(), lbl('vcl_59k_end')));
         mark('vcl_59k_stk');
         e32(...encodeMovw(14, 5888)); e32(...encodeMovw(11, 3312));
         mark('vcl_59k_end');
         e32(0xF381, 0x8800); e16(0xBC03); e32(...encodeBw(cur(), 0x077C1EA6));
       }
 
-      if (scope48En) {
-        const emitCondMovw = (name, rd, stockVal, scopeVal, resumeAddr) => {
-          mark(name);
-          e16(0xB503); e32(0xF3EF, 0x8100);
-          e32(...encodeBl(cur(), lbl('get_eff_mov_qid')));
-          e16(0x2800 | (scope48Qid & 0xFF)); e16(encBcond(cur(), lbl(name + '_stk'), 1));
-          e32(...encodeMovw(rd, scopeVal)); e16(encB(cur(), lbl(name + '_end')));
-          mark(name + '_stk'); e32(...encodeMovw(rd, stockVal));
-          mark(name + '_end'); e32(0xF381, 0x8800); e32(0xE8BD, 0x4003); e32(...encodeBw(cur(), resumeAddr));
-        };
-        mark('hook_c4k_crop');
-        e16(0xB502); e32(...encodeBl(cur(), lbl('get_eff_mov_qid'))); e32(0xE8BD, 0x4002);
-        e16(0x2800 | (scope48Qid & 0xFF)); e16(encBcond(cur(), lbl('c4k_crop_stk'), 1));
-        e32(...encodeMovw(0, 6000)); e16(0x6020); e32(...encodeMovw(0, 2436)); e16(0x6060);
-        e32(...encodeBw(cur(), 0x0653D23E));
-        mark('c4k_crop_stk');
-        e32(...encodeMovw(0, 4128)); e16(0x6020); e32(...encodeMovw(0, 2176)); e16(0x6060);
-        e32(...encodeBw(cur(), 0x0653D23E));
+      const emitCondMovwMulti = (name, rd, stockVal, pairs, resumeAddr) => {
+        mark(name);
+        e16(0xB503); e32(0xF3EF, 0x8100); e32(...encodeBl(cur(), lbl('get_eff_mov_qid')));
+        for (let idx = 0; idx < pairs.length; idx++) {
+          const [mq, mv] = pairs[idx];
+          const nxt = (idx + 1 < pairs.length) ? `${name}_p${idx + 1}` : `${name}_stk`;
+          mark(`${name}_p${idx}`);
+          e16(0x2800 | (mq & 0xFF)); e16(encBcond(cur(), lbl(nxt), 1));
+          e32(...encodeMovw(rd, mv)); e16(encB(cur(), lbl(`${name}_end`)));
+        }
+        mark(`${name}_stk`); e32(...encodeMovw(rd, stockVal));
+        mark(`${name}_end`); e32(0xF381, 0x8800); e32(0xE8BD, 0x4003); e32(...encodeBw(cur(), resumeAddr));
+      };
 
-        emitCondMovw('hook_s3_h',  7,  2160, scope48H,       0x0656E02A);
-        emitCondMovw('hook_s4_h',  10, 2160, scope48H,       0x066DF86A);
-        emitCondMovw('hook_sel_h', 11, 2160, scope48H,       0x06794EB8);
-        emitCondMovw('hook_lvc1',  7,  1844, 1328,           0x06794F12);
-        emitCondMovw('hook_lvc2',  7,  1844, 1328,           0x06794F22);
-        emitCondMovw('hook_vcl_h', 2,  1080, scope48H >>> 1, 0x077C1824);
+      if (scope48En || anyOg) {
+        if (scope48En || ogc4kEn) {
+          mark('hook_c4k_crop');
+          e16(0xB502); e32(...encodeBl(cur(), lbl('get_eff_mov_qid'))); e32(0xE8BD, 0x4002);
+          if (scope48En) {
+            e16(0x2800 | (scope48Qid & 0xFF)); e16(encBcond(cur(), lbl(ogc4kEn ? 'c4k_crop_og' : 'c4k_crop_stk'), 1));
+            e32(...encodeMovw(0, 6000)); e16(0x6020); e32(...encodeMovw(0, 2436)); e16(0x6060); e32(...encodeBw(cur(), 0x0653D23E));
+          }
+          if (ogc4kEn) {
+            mark('c4k_crop_og');
+            e16(0x2800 | (ogc4kQid & 0xFF)); e16(encBcond(cur(), lbl('c4k_crop_stk'), 1));
+            e32(...encodeMovw(0, 6000)); e16(0x6020); e32(...encodeMovw(0, 4000)); e16(0x6060); e32(...encodeBw(cur(), 0x0653D23E));
+          }
+          mark('c4k_crop_stk');
+          e32(...encodeMovw(0, 4128)); e16(0x6020); e32(...encodeMovw(0, 2176)); e16(0x6060); e32(...encodeBw(cur(), 0x0653D23E));
+        }
+
+        const hPairs = [];
+        if (scope48En) hPairs.push([scope48Qid, scope48H]);
+        if (og48En)    hPairs.push([0x9D, 1920]);
+        if (ogc4kEn)   hPairs.push([ogc4kQid, 1920]);
+        emitCondMovwMulti('hook_s3_h', 7,  2160, hPairs, 0x0656E02A);
+        emitCondMovwMulti('hook_s4_h', 10, 2160, hPairs, 0x066DF86A);
+
+        if (og48En) {
+          mark('hook_sel_wh');
+          e16(0xB503); e32(0xF3EF, 0x8100); e32(...encodeBl(cur(), lbl('get_eff_mov_qid')));
+          e32(...encodeMovw(4, 3840)); e32(...encodeMovw(11, 2160));
+          if (scope48En) {
+            e16(0x2800 | (scope48Qid & 0xFF)); e16(encBcond(cur(), lbl('sel_wh_og48'), 1));
+            e32(...encodeMovw(11, scope48H)); e16(encB(cur(), lbl('sel_wh_end')));
+          }
+          mark('sel_wh_og48');
+          e16(0x289D); e16(encBcond(cur(), lbl(ogc4kEn ? 'sel_wh_ogc4k' : 'sel_wh_end'), 1));
+          e32(...encodeMovw(4, 2880)); e32(...encodeMovw(11, 1920));
+          if (ogc4kEn) {
+            e16(encB(cur(), lbl('sel_wh_end')));
+            mark('sel_wh_ogc4k');
+            e16(0x2800 | (ogc4kQid & 0xFF)); e16(encBcond(cur(), lbl('sel_wh_end'), 1));
+            e32(...encodeMovw(11, 1920));
+          }
+          mark('sel_wh_end'); e32(0xF381, 0x8800); e32(0xE8BD, 0x4003); e32(...encodeBw(cur(), 0x06794EB8));
+
+          mark('hook_vcl_wh');
+          e16(0xB503); e32(0xF3EF, 0x8100); e32(...encodeBl(cur(), lbl('get_eff_mov_qid')));
+          e32(...encodeMovw(2, 1080)); e32(...encodeMovw(6, 1920));
+          if (scope48En) {
+            e16(0x2800 | (scope48Qid & 0xFF)); e16(encBcond(cur(), lbl('vcl_wh_og48'), 1));
+            e32(...encodeMovw(2, scope48H >>> 1)); e16(encB(cur(), lbl('vcl_wh_end')));
+          }
+          mark('vcl_wh_og48');
+          e16(0x289D); e16(encBcond(cur(), lbl(ogc4kEn ? 'vcl_wh_ogc4k' : 'vcl_wh_end'), 1));
+          e32(...encodeMovw(2, 960)); e32(...encodeMovw(6, 1440));
+          if (ogc4kEn) {
+            e16(encB(cur(), lbl('vcl_wh_end')));
+            mark('vcl_wh_ogc4k');
+            e16(0x2800 | (ogc4kQid & 0xFF)); e16(encBcond(cur(), lbl('vcl_wh_end'), 1));
+            e32(...encodeMovw(2, 960));
+          }
+          mark('vcl_wh_end'); e32(0xF381, 0x8800); e32(0xE8BD, 0x4003); e32(...encodeBw(cur(), 0x077C1828));
+
+          for (const [wname, wres] of [['hook_s3_w', 0x0656E030], ['hook_s4_w', 0x066DF8EA]]) {
+            mark(wname);
+            e16(0xB502); e32(0xF3EF, 0x8100); e32(...encodeBl(cur(), lbl('get_eff_mov_qid')));
+            e16(0x289D); e16(encBcond(cur(), lbl(`${wname}_stk`), 1));
+            e32(...encodeMovw(0, 2880)); e16(encB(cur(), lbl(`${wname}_end`)));
+            mark(`${wname}_stk`); e32(...encodeMovw(0, 3840));
+            mark(`${wname}_end`); e32(0xF381, 0x8800); e32(0xE8BD, 0x4002); e32(...encodeBw(cur(), wres));
+          }
+        } else {
+          const vPairs = hPairs.map(([mq, mv]) => [mq, mv >>> 1]);
+          emitCondMovwMulti('hook_sel_h', 11, 2160, hPairs, 0x06794EB8);
+          emitCondMovwMulti('hook_vcl_h', 2,  1080, vPairs, 0x077C1824);
+        }
+
+        if (ogc4kEn) {
+          for (const [wname, wres] of [['hook_s3_c4k_w', 0x0656E062], ['hook_s4_c4k_w', 0x066DF942]]) {
+            mark(wname);
+            e16(0xB502); e32(0xF3EF, 0x8100); e32(...encodeBl(cur(), lbl('get_eff_mov_qid')));
+            e16(0x2800 | (ogc4kQid & 0xFF)); e16(encBcond(cur(), lbl(`${wname}_stk`), 1));
+            e32(...encodeMovw(0, 2880)); e16(encB(cur(), lbl(`${wname}_end`)));
+            mark(`${wname}_stk`); e32(...encodeMovw(0, 4096));
+            mark(`${wname}_end`); e32(0xF381, 0x8800); e32(0xE8BD, 0x4002); e32(...encodeBw(cur(), wres));
+          }
+          emitCondMovwMulti('hook_sel_c4k_w', 4, 4096, [[ogc4kQid, 2880]], 0x06794F3A);
+          mark('hook_vcl_c4k_w');
+          e16(0xB505); e32(0xF3EF, 0x8200); e32(...encodeBl(cur(), lbl('get_eff_mov_qid')));
+          e16(0x2800 | (ogc4kQid & 0xFF)); e16(encBcond(cur(), lbl('vcl_c4k_w_stk'), 1));
+          e32(...encodeMovw(1, 2880)); e16(encB(cur(), lbl('vcl_c4k_w_end')));
+          mark('vcl_c4k_w_stk'); e32(...encodeMovw(1, 4096));
+          mark('vcl_c4k_w_end'); e32(0xF382, 0x8800); e32(0xE8BD, 0x4005); e32(...encodeBw(cur(), 0x077C20E8));
+          emitCondMovwMulti('hook_c4k_crop_h', 2, 3168, [[ogc4kQid, 4000]], 0x0653D5EC);
+          emitCondMovwMulti('hook_c4k_w2ae',   6, 4096, [[ogc4kQid, 2880]], 0x0653D2B2);
+          mark('hook_c4k_lvh');
+          e16(0xB501); e32(...encodeBl(cur(), lbl('get_eff_mov_qid')));
+          e16(0x2800 | (ogc4kQid & 0xFF)); e16(encBcond(cur(), lbl('c4k_lvh_stk'), 1));
+          e16(0x463C); e16(encB(cur(), lbl('c4k_lvh_end')));
+          mark('c4k_lvh_stk'); e32(...encodeMovw(4, 1088));
+          mark('c4k_lvh_end'); e32(0xE8BD, 0x4001); e32(...encodeBw(cur(), 0x0653D962));
+        }
+
+        if (scope48En) {
+          emitCondMovwMulti('hook_lvc1', 7, 1844, [[scope48Qid, 1328]], 0x06794F12);
+          emitCondMovwMulti('hook_lvc2', 7, 1844, [[scope48Qid, 1328]], 0x06794F22);
+        }
       }
 
       mark('get_eff_mov_qid');
@@ -1190,28 +1505,19 @@
       e16(0x8800); e16(0x0440); e16(0x0C40); e16(0x4770);
 
       if (cur() & 3) e16(0xBF00);
-      mark('c_lut');  eu32(0x06FB0820);
       mark('c_qid');  eu32(0x08CC553A);
       mark('c_fmt');  eu32(0x08CC4B76);
       mark('c_ovrf'); eu32(0x08CC59E6);
       mark('c_ovrq'); eu32(0x08CC5A06);
-      if (scope48En) { mark('c_dial'); eu32(L.MODE_DIAL_ADDR); }
-      mark('c_uist'); eu32(0x08A9288C);
-      mark('c_1001'); eu32(0x00001001);
-      mark('c_169');  eu32(0x00090010);
-      mark('c_256');  eu32(0x00870100);
-      if (scope24En && scope24Aspect) { mark('c_asp24'); eu32(scope24Aspect); }
-      if (scope48En && scope48Aspect) { mark('c_asp48'); eu32(scope48Aspect); }
     }
-    const rawLen = hws.length * 2;
-    if (rawLen > L.HOOKS_MAX_LEN) throw new Error('Runtime hooks too large: ' + rawLen);
+    if (hws.length * 2 > L.HOOKS_MAX_LEN) throw new Error('Runtime hooks overflow: ' + (hws.length * 2));
     const out = new Uint8Array(L.HOOKS_MAX_LEN); out.fill(0xFF);
     const dv = new DataView(out.buffer);
     for (let i = 0; i < hws.length; i++) dv.setUint16(i * 2, hws[i], true);
     return { hooksBlob: out, labels };
   }
 
-  function buildCopyBlob(pal25, hooksBlob = null, allI = false) {
+  function buildCopyBlob(pal25, hooksBlob = null, uiList = null) {
     const cb = new Uint8Array(COPY_BLOB_LEN); cb.fill(0xFF);
     const dv = new DataView(cb.buffer);
     let off = 0x000;
@@ -1232,13 +1538,22 @@
       if (hooksBlob.length !== L.HOOKS_MAX_LEN) throw new Error('Invalid hooksBlob length');
       cb.set(hooksBlob, L.HOOKS_OFF_IN_BLOB);
     }
-    if (allI && !pal25) {
+    if (uiList) {
       off = L.ALLI_UI_OFF_IN_BLOB;
-      for (const q of UI.NTSC_UI_ALLI) { dv.setUint16(off, q, true); dv.setUint16(off+2, 0x0101, true); dv.setUint32(off+4, 0, true); off += 8; }
+      for (const q of uiList) { dv.setUint16(off, q, true); dv.setUint16(off+2, 0x0101, true); dv.setUint32(off+4, 0, true); off += 8; }
       dv.setUint16(off, 0xFFFF, true); dv.setUint16(off+2, 0, true); dv.setUint32(off+4, 0, true);
       off = L.ALLI_WL_OFF_IN_BLOB;
-      for (const q of UI.NTSC_WL_ALLI) { dv.setUint16(off, q, true); off += 2; }
+      for (const q of UI.NTSC_WL_V23) { dv.setUint16(off, q, true); off += 2; }
       dv.setUint16(off, 0xFFFF, true);
+      off = L.DIR1_EXTRA_OFF_IN_BLOB;
+      for (const [k, w1, w2, w3, ptr] of UI.DIR1_V23_EXTRA) {
+        dv.setUint32(off, k >>> 0, true);
+        dv.setUint32(off + 4, w1 >>> 0, true);
+        dv.setUint32(off + 8, w2 >>> 0, true);
+        dv.setUint32(off + 12, w3 >>> 0, true);
+        dv.setUint32(off + 16, ptr >>> 0, true);
+        off += 20;
+      }
     }
     return cb;
   }
@@ -1315,17 +1630,39 @@
     }
     const true24 = openGateTrue24 || (mode === 'true_cinema');
     const wantCinema = cinema || (mode === 'cinema' || mode === 'true_cinema' || mode === 'pal_cinema');
+    const s35Uhd48 = !pal25 && !!opts.s35_uhd48;
+    const s35Uhd48Br = opts.s35_uhd48_bitrate || '200m';
+    let rawOg48 = !!opts.og48, rawOg60 = !!opts.og60;
+    const og48Fps = pal25 ? '50.00p' : (opts.og48_fps || '48.00p');
+    if (!pal25 && rawOg48 && !rawOg60 && og48Fps === '59.94p') { rawOg48 = false; rawOg60 = true; }
+    const effOg48 = !pal25 && rawOg48;
+    const effOg60 = !pal25 && rawOg60;
+    const effOg50 = pal25 && (rawOg48 || rawOg60);
+    const effOgc4k = effOg60 || effOg50;
+    const og48Br = opts.og48_bitrate || '200m';
 
-    const wantAllI = !!opts.all_i && !pal25;
+    const true24_4k = !pal25 && !!opts.true24_4k;
+    const ana4kLg = !pal25 && !!opts.ana4k_lg;
+    const alliKeys = !pal25 && Array.isArray(opts.alli_keys) ? opts.alli_keys : [];
+    const wantAllI = alliKeys.length > 0;
+
     const all32 = TB.BASE_U32.map(([a, s, p]) => [
       a, s,
       (pal25 && a === 0x86462C40) ? L.NEW_PAL_WL_PAL25 :
-      (wantAllI && a === 0x866931B8) ? L.NEW_NTSC_UI_ALLI :
-      (wantAllI && a === 0x86462C34) ? L.NEW_NTSC_WL_ALLI : p
+      (pal25 && a === 0x866931D4) ? L.NEW_NTSC_UI_ALLI :
+      (!pal25 && a === 0x866931B8) ? L.NEW_NTSC_UI_ALLI :
+      (!pal25 && a === 0x86462C34) ? L.NEW_NTSC_WL_ALLI : p
     ]);
     const all16 = TB.BASE_U16.map(e => e.slice());
-    if (!pal25) { all32.push(...TB.TRUE24_4K_U32); all16.push(...TB.NTSC_FPS_ADMIT_U16); }
-    if (wantAllI) all32.push(...TB.ALLI_U32);
+    if (!pal25) all16.push(...TB.NTSC_FPS_ADMIT_V23_U16);
+    if (true24_4k) all32.push(...TB.TRUE24_4K_U32);
+    if (ana4kLg) all32.push(...TB.ANA4K_LG_U32);
+    if (wantAllI) {
+      const aset = new Set(alliKeys);
+      for (const [k, , fmtAddr] of UI.V23_ALLI_CATALOG) {
+        if (aset.has(k)) all32.push([fmtAddr, 0x000003FA, 0x000003FC]);
+      }
+    }
     if (wantCinema) all16.push(...TB.CINEMA_U16);
     if (hdmi1080) all16.push(...TB.HDMI1080_U16);
     if (fhd120 && !pal25) { all32.push(...TB.FHD120_U32); all16.push(...TB.FHD120_U16); }
@@ -1359,7 +1696,7 @@
       all16.push(...utf16DiffU16(T4['6k'][0], T4['6k'][1], formatOgT4Label(resKey, bitrate, fps)));
     }
 
-    // 2. CinemaScope 24p (NTSC 0x00F1) / 25p (PAL 0x00F3) — full conditional 5.9K isolation
+    // 2. CinemaScope 24p (NTSC 0x00F1) / 25p (PAL 0x00F3)
     let scope24Aspect = 0, scope24Fw = 5952, scope24Fh = 2432;
     const scope24Qid = pal25 ? 0xF3 : 0xF1;
     if (scope24) {
@@ -1395,57 +1732,92 @@
       }
     }
 
-    // 3. CinemaScope High-FPS (NTSC 0x009B 47.95p/48.00p/59.94p or PAL 0x009C 50.00p)
-    let scope48Aspect = 0, scope48H = 1600;
-    const scope48Qid = pal25 ? 0x9C : 0x9B;
-    if (scope48) {
-      all32.push(...TB.SCOPE_HIFPS_CROP_U32);
-      all16.push(...TB.SCOPE_HIFPS_CROP_U16);
-      let db, tb, descOffs, tileOffs, asp48;
-      if (effRate === '5994p') {
-        db = DS.DESC4K_5994_BASE; tb = DS.TILE4K_5994_BASE;
-        descOffs = TB.SCOPE48_DESC_1664_OFFSETS_U32; tileOffs = TB.SCOPE48_TILE_1664_OFFSETS_U32;
-        scope48H = 1664; asp48 = ((13 << 16) | 30) >>> 0;
-      } else if (effRate === '5000p') {
-        db = DS.DESC4K_5000_BASE; tb = DS.TILE4K_5000_BASE;
-        descOffs = TB.SCOPE48_DESC_1664_OFFSETS_U32; tileOffs = TB.SCOPE48_TILE_1664_OFFSETS_U32;
-        scope48H = 1664; asp48 = ((13 << 16) | 30) >>> 0;
-      } else {
-        const exact = (effRate === '4800p');
-        db = exact ? DS.DESC4K_4800_BASE : DS.DESC4K_4795_BASE;
-        tb = exact ? DS.TILE4K_4800_BASE : DS.TILE4K_4795_BASE;
-        descOffs = TB.SCOPE48_DESC_1600_OFFSETS_U32; tileOffs = TB.SCOPE48_TILE_1600_OFFSETS_U32;
-        scope48H = 1600; asp48 = ((5 << 16) | 12) >>> 0;
-        all32.push(...TB.SCOPE48_48P_EXTRA_U32);
-        all16.push([0x86825536, 0xE1E2, exact ? 0xDFE2 : 0xE0E2], ...TB.SCOPE48_48P_EXTRA_U16);
-        if (exact) { all16.push(...TB.SCOPE48_EXACT_U16); all32.push(...TB.SCOPE48_EXACT_U32); }
+    // 3. Pure-addition High-FPS modes
+    let scope48Aspect = 0, scope48H = 1664;
+    const scope48Qid = pal25 ? 0x9C : 0x8E;
+    if (!pal25 && (s35Uhd48 || scope48 || effOg48)) {
+      all16.push(...TB.TRUE48_LUT_U16);
+    }
+    if (s35Uhd48 || effOg48) {
+      all32.push(...TB.S35_UHD48_DIR1_U32);
+      all16.push(...TB.S35_UHD48_ROUTE_U16);
+    }
+    if (s35Uhd48) {
+      all32.push(...TB.S35_UHD48_FMT_U32);
+      appendBitrate(all32, [DS.DESC4K_4800_BASE], s35Uhd48Br);
+      if (t4Labels && s35Uhd48Br !== '200m') {
+        all16.push(...utf16DiffU16(T4['4k48'][0], T4['4k48'][1], `3840x2160,${s35Uhd48Br.toUpperCase()},48.00p`));
       }
-      for (const [off, s, p] of descOffs) all32.push([db + off, s, p]);
-      for (const [off, s, p] of tileOffs) all32.push([tb + off, s, p]);
-      appendBitrate(all32, [db], scope48Bitrate);
-      scope48Aspect = lvLetterbox ? asp48 : 0;
+    }
+    if (effOg48) {
+      all32.push(...TB.OG48_U32);
+      appendBitrate(all32, [DS.DESC_OG48_BASE], og48Br);
       if (t4Labels) {
-        const t4 = pal25 ? T4['4k50'] : T4['4k60'];
-        all16.push(...utf16DiffU16(t4[0], t4[1], formatScope48T4Label(scope48Bitrate, effRate)));
+        const olbl = og48Br !== '200m' ? `2880x1920,${og48Br.toUpperCase()},48.00p` : '2880x1920(3:2),48.00p';
+        all16.push(...utf16DiffU16(T4['og48'][0], T4['og48'][1], olbl));
+      }
+    }
+    if (effOg60) {
+      all32.push(...TB.OG60_U32);
+      appendBitrate(all32, [DS.DESC_OG60_BASE], og48Br);
+      if (t4Labels) {
+        const olbl = og48Br !== '200m' ? `2880x1920,${og48Br.toUpperCase()},59.94p` : '2880x1920(3:2),59.94p';
+        all16.push(...utf16DiffU16(T4['og60'][0], T4['og60'][1], olbl));
+      }
+    }
+    if (effOg50) {
+      all32.push(...TB.OG50_PAL_U32);
+      all16.push(...TB.OG50_PAL_U16);
+      appendBitrate(all32, [DS.DESC_OG50_BASE], og48Br);
+      if (t4Labels) {
+        const olbl = og48Br !== '200m' ? `2880x1920,${og48Br.toUpperCase()},50.00p` : '2880x1920(3:2),50.00p';
+        all16.push(...utf16DiffU16(T4['og50'][0], T4['og50'][1], olbl));
+      }
+    }
+    if (scope48) {
+      if (pal25) {
+        const db = DS.DESC4K_5000_BASE, tb = DS.TILE4K_5000_BASE;
+        scope48H = 1664;
+        for (const [off, s, p] of TB.SCOPE48_DESC_1664_OFFSETS_U32) all32.push([db + off, s, p]);
+        for (const [off, s, p] of TB.SCOPE48_TILE_1664_OFFSETS_U32) all32.push([tb + off, s, p]);
+        appendBitrate(all32, [db], scope48Bitrate);
+        scope48Aspect = lvLetterbox ? (((13 << 16) | 30) >>> 0) : 0;
+        if (t4Labels) all16.push(...utf16DiffU16(T4['4k50'][0], T4['4k50'][1], formatScope48T4Label(scope48Bitrate, '5000p')));
+      } else {
+        const db = DS.DESC_C4K48_BASE, tb = DS.TILE_C4K48_BASE;
+        scope48H = 1664;
+        all32.push(...TB.CS_C4K48_FMT_U32, ...TB.SCOPE48_EXACT_U32);
+        all16.push(...TB.CS_C4K48_ROUTE_U16);
+        for (const [off, s, p] of TB.CS_C4K48_DESC_1664_U32) all32.push([db + off, s, p]);
+        for (const [off, s, p] of TB.CS_C4K48_TILE_1664_U32) all32.push([tb + off, s, p]);
+        appendBitrate(all32, [db], scope48Bitrate);
+        scope48Aspect = lvLetterbox ? (((13 << 16) | 32) >>> 0) : 0;
+        if (t4Labels) {
+          const clbl = scope48Bitrate !== '200m' ? `4096x1664,${scope48Bitrate.toUpperCase()},48.00p` : '4096x1664(CS4K),48.00p';
+          all16.push(...utf16DiffU16(T4['c4k48'][0], T4['c4k48'][1], clbl));
+        }
       }
     }
 
     // 4. Runtime conditional hooks
     let hooksBlob = new Uint8Array(L.HOOKS_MAX_LEN); hooksBlob.fill(0xFF);
-    if (scope24 || scope48) {
+    const anyOg = effOg48 || effOgc4k;
+    if (scope24 || scope48 || anyOg) {
       const built = buildRuntimeHooks(
         scope24, scope24Aspect, scope48, scope48Aspect,
-        scope24Qid, scope24Fw, scope24Fh, scope48Qid, scope48H
+        scope24Qid, scope24Fw, scope24Fh, scope48Qid, scope48H,
+        effOg48, effOgc4k, effOg50 ? 0x8C : 0x8B, effOg50 ? 0x2D : 0x2C
       );
       hooksBlob = built.hooksBlob;
       const hl = built.labels;
       let [bw0, bw1] = encodeBw(0x0649F870, hl.hook_lut);
       all16.push([0x8649F870, 0x4916, bw0], [0x8649F872, 0xF851, bw1]);
-      if (scope24Aspect || scope48Aspect) {
+      if (scope24Aspect || scope48Aspect || anyOg) {
         [bw0, bw1] = encodeBw(0x0679FA9A, hl.hook_lv);
         all16.push([0x8679FA9A, 0xE92D, bw0], [0x8679FA9C, 0x41F0, bw1]);
       }
       for (const [site, stk0, stk1, lblName] of TB.SCOPE_CROP_HOOK_SITES) {
+        if (lblName === 'hook_m11_vstart' && !(scope24 || scope48)) continue;
         [bw0, bw1] = encodeBw((site & 0x7FFFFFFF) >>> 0, hl[lblName]);
         all16.push([site, stk0, bw0], [site + 2, stk1, bw1]);
       }
@@ -1455,20 +1827,79 @@
           all16.push([site, stk0, bw0], [site + 2, stk1, bw1]);
         }
       }
-      if (scope48) {
-        for (const [site, stk0, stk1, lblName] of TB.SCOPE48_HOOK_SITES) {
-          [bw0, bw1] = encodeBw((site & 0x7FFFFFFF) >>> 0, hl[lblName]);
-          all16.push([site, stk0, bw0], [site + 2, stk1, bw1]);
+      const hookSites = [];
+      if (anyOg) hookSites.push([0x8649E096, 0x5808, 0xBD38, 'hook_w2']);
+      if (scope48 || anyOg) {
+        hookSites.push([0x8656E026, 0xF640, 0x0770, 'hook_s3_h'], [0x866DF866, 0xF640, 0x0A70, 'hook_s4_h']);
+        if (scope48 || effOgc4k) hookSites.push([0x8653D232, 0xF241, 0x0020, 'hook_c4k_crop']);
+        if (effOg48) {
+          hookSites.push(
+            [0x8653D644, 0xF640, 0x7190, 'hook_ff3k_crop'],
+            [0x8656E02C, 0xF640, 0x7000, 'hook_s3_w'],
+            [0x866DF8E6, 0xF640, 0x7000, 'hook_s4_w'],
+            [0x86794EB0, 0xF640, 0x7400, 'hook_sel_wh'],
+            [0x877C1820, 0xF240, 0x4238, 'hook_vcl_wh'],
+          );
+        } else {
+          hookSites.push(
+            [0x86794EB4, 0xF640, 0x0B70, 'hook_sel_h'],
+            [0x877C1820, 0xF240, 0x4238, 'hook_vcl_h'],
+          );
         }
+        if (effOgc4k) {
+          hookSites.push(
+            [0x8656E05E, 0xF241, 0x0000, 'hook_s3_c4k_w'],
+            [0x866DF93E, 0xF241, 0x0000, 'hook_s4_c4k_w'],
+            [0x86794F36, 0xF241, 0x0400, 'hook_sel_c4k_w'],
+            [0x877C20E4, 0xF241, 0x0100, 'hook_vcl_c4k_w'],
+            [0x8653D5E8, 0xF640, 0x4260, 'hook_c4k_crop_h'],
+            [0x8653D2AE, 0xF241, 0x0600, 'hook_c4k_w2ae'],
+            [0x8653D95E, 0xF240, 0x4440, 'hook_c4k_lvh'],
+          );
+        }
+        if (scope48) {
+          hookSites.push([0x86794F0E, 0xF240, 0x7734, 'hook_lvc1'], [0x86794F1E, 0xF240, 0x7734, 'hook_lvc2']);
+        }
+      }
+      for (const [site, stk0, stk1, lblName] of hookSites) {
+        [bw0, bw1] = encodeBw((site & 0x7FFFFFFF) >>> 0, hl[lblName]);
+        all16.push([site, stk0, bw0], [site + 2, stk1, bw1]);
       }
     }
 
-    let tag = 0x00210000;
+    let tag = 0x00230000;
     if (pal25) tag |= 0x0001; if (wantCinema) tag |= 0x0002; if (hdmi1080) tag |= 0x0004;
     if (fhd120 && !pal25) tag |= 0x0008; if (scope24) tag |= 0x0010; if (scope48) tag |= 0x0020;
     if (true24 && !wantCinema) tag |= 0x0040;
-    if (scope48 && effRate === '5994p') tag |= 0x0080;
     if (wantAllI) tag |= 0x0100;
+    if (s35Uhd48) tag |= 0x0200; if (true24_4k) tag |= 0x0400; if (ana4kLg) tag |= 0x0800;
+    if (effOg48) tag |= 0x1000;
+    if (effOgc4k) tag |= 0x2000;
+
+    // Dynamic NTSC / PAL UI list (placed @ 0x870DDD90)
+    let uiList;
+    if (pal25) {
+      uiList = [0x00ED, 0x80ED];
+      if (effOg50) uiList.push(0x008C, 0x808C);
+      uiList.push(...UI.PAL_UI_NEW);
+      if (uiList.length > 88) throw new Error('PAL menu list overflow: ' + uiList.length);
+    } else {
+      const pairs = [0x00ED];
+      if (effOg48) pairs.push(0x009D);
+      if (effOg60) pairs.push(0x008B);
+      if (scope24) pairs.push(0x00F1);
+      if (scope48) pairs.push(0x008E);
+      if (s35Uhd48) pairs.push(0x009E);
+      if (true24_4k) pairs.push(0x00AB);
+      if (ana4kLg) pairs.push(0x00BA);
+      const aset = new Set(alliKeys);
+      for (const [k, qid] of UI.V23_ALLI_CATALOG) { if (aset.has(k)) pairs.push(qid); }
+      for (const [qid] of UI.V23_STOCK_NTSC) pairs.push(qid);
+      uiList = [];
+      for (const q of pairs) uiList.push(q, q | 0x8000);
+      if (uiList.length > 88) throw new Error('Menu list overflow: ' + uiList.length);
+    }
+    const copyBlob = buildCopyBlob(pal25, hooksBlob, uiList);
 
     const dedup = arr => {
       const seen = new Map(), out = [];
@@ -1486,7 +1917,7 @@
     const d32 = dedup(all32), d16 = dedup(all16);
     if (d32.length > L.MAX_U32_ENTRIES) throw new Error('u32 table overflow: ' + d32.length);
     if (d16.length > L.MAX_U16_ENTRIES) throw new Error('u16 table overflow: ' + d16.length);
-    return { all32: d32, all16: d16, pal25, tag: tag >>> 0, hooksBlob };
+    return { all32: d32, all16: d16, pal25, tag: tag >>> 0, hooksBlob, copyBlob };
   }
 
   function computeV21Digest(bytes, offDigest = L.OFF_DIGEST) {
@@ -1500,7 +1931,7 @@
   }
 
   function buildPostboot2V21Image(opts, hookWindowBytes = null) {
-    const { all32, all16, pal25, tag, hooksBlob } = collectV21Patches(opts);
+    const { all32, all16, tag, copyBlob } = collectV21Patches(opts);
     const img = new Uint8Array(V21_IMG_SIZE); img.fill(0xFF);
     const dv = new DataView(img.buffer);
     [0x44414F4C,0x0B3C7000,0x0B3C7000,0x066930E8,0x066930F0,0x076E7020,0x076E7028,0xFFFFFFFF]
@@ -1518,7 +1949,7 @@
     for (const [a, s, p] of all16) { dv.setUint32(off, a, true); dv.setUint16(off+4, s & 0xFFFF, true); dv.setUint16(off+6, p & 0xFFFF, true); off += 8; }
     dv.setUint32(off, 0, true);
 
-    img.set(buildCopyBlob(pal25, hooksBlob, !!opts.all_i && !pal25), L.OFF_COPY_BLOB);
+    img.set(copyBlob, L.OFF_COPY_BLOB);
     dv.setUint32(L.OFF_META + 0, L.MAGIC_V21, true);
     dv.setUint32(L.OFF_META + 4, L.SCHEMA_V21, true);
     dv.setUint32(L.OFF_META + 8, V21_IMG_SIZE, true);
@@ -1587,29 +2018,48 @@
     wizardStep: 1,
     installMode: 'ram',
     region: 'ntsc',
-    ogFps: '23.98p',
+    ogFps: '24.00p',
     lookNr0: false,
     resKey: '6k',
     ogBr: '200m',
     scope24: true,
-    sc24Fps: '23.98p',
+    sc24Fps: '24.00p',
     sc24Res: '6k_scope',
     sc24Br: '200m',
     sc24Open: false,
     scope48: false,
-    sc48Fps: '47.95p',
+    sc48Fps: '48.00p',
     sc48Br: '200m',
+    s35_48: false,
+    s35Br: '200m',
+    og48: false,
+    og48Fps: 'both',
+    og48Br: '200m',
+    true24_4k: true,
+    ana4kLg: false,
     hdmi1080: false,
     allI: false,
+    alliFmts: { c4k: true, '4k': true, '4ka': true, fhd: true },
+    alliRate: '2400',
   };
+
+  function resolveAllIKeys() {
+    if (!st.allI || st.region === 'pal') return [];
+    const rates = st.alliRate === '2400' ? ['2400']
+      : (st.alliRate === '24' ? ['2398', '2400'] : ['2398', '2400', '2997', '5994']);
+    const out = [];
+    for (const [k] of UI.V23_ALLI_CATALOG) {
+      const [fmt, rt] = k.split('_');
+      if (st.alliFmts[fmt] && rates.includes(rt)) out.push(k);
+    }
+    return out;
+  }
 
   function selectedProfile() {
     const pal = st.region === 'pal';
     const scope24 = st.scope24;
     const scope48 = st.scope48;
-    const scope48Rate = pal
-      ? '5000p'
-      : (st.sc48Fps === '59.94p' ? '5994p' : (st.sc48Fps === '48.00p' ? '4800p' : '4795p'));
+    const alliKeys = resolveAllIKeys();
     return {
       installMode: st.installMode,
       options: {
@@ -1620,7 +2070,16 @@
         open_gate_true24: !pal && st.ogFps === '24.00p',
         hdmi1080: st.hdmi1080,
         fhd120: !pal,
-        all_i: !pal && st.allI,
+        true24_4k: !pal && st.true24_4k,
+        ana4k_lg: !pal && st.ana4kLg,
+        all_i: alliKeys.length > 0,
+        alli_keys: alliKeys,
+        s35_uhd48: !pal && st.s35_48,
+        s35_uhd48_bitrate: st.s35Br,
+        og48: st.og48 && (pal || st.og48Fps === '48.00p' || st.og48Fps === 'both'),
+        og60: !pal && st.og48 && (st.og48Fps === '59.94p' || st.og48Fps === 'both'),
+        og48_fps: pal ? '50.00p' : st.og48Fps,
+        og48_bitrate: st.og48Br,
         scope24,
         ...(scope24 && {
           scope24_mode: (!pal && st.sc24Fps === '24.00p') ? 'scope_2400' : 'scope_2398',
@@ -1629,8 +2088,8 @@
         }),
         scope48,
         ...(scope48 && {
-          scope48_rate: scope48Rate,
-          scope48_exact: !pal && st.sc48Fps === '48.00p',
+          scope48_rate: pal ? '5000p' : '4800p',
+          scope48_exact: !pal,
           scope48_bitrate: st.sc48Br,
         }),
       },
@@ -1696,7 +2155,14 @@
         dv.getUint32(L.OFF_META+8,true)===V21_IMG_SIZE &&
         dv.getUint32(L.OFF_DIGEST,true)===computeV21Digest(buf.subarray(0, V21_IMG_SIZE), L.OFF_DIGEST) &&
         allFf(V21_IMG_SIZE)) {
-      return { kind:'v21_8k', digest, ran:dv.getUint32(L.OFF_TELEM,true), rc:dv.getUint32(L.OFF_TELEM+4,true) };
+      return { kind:'v23_12k', digest, ran:dv.getUint32(L.OFF_TELEM,true), rc:dv.getUint32(L.OFF_TELEM+4,true) };
+    }
+    if (optb && dv.getUint32(0x1FC0,true)===L.MAGIC_V21 &&
+        dv.getUint32(0x1FC4,true)===3 &&
+        dv.getUint32(0x1FC8,true)===0x2000 &&
+        dv.getUint32(0x1FD0,true)===computeV21Digest(buf.subarray(0, 0x2000), 0x1FD0) &&
+        allFf(0x2000)) {
+      return { kind:'v21_8k', digest, ran:dv.getUint32(0x1FE0,true), rc:dv.getUint32(0x1FE4,true) };
     }
     if (optb && dv.getUint32(0x0FC0,true)===L.MAGIC_V21 &&
         dv.getUint32(0x0FC4,true)===2 &&
@@ -1853,27 +2319,63 @@
       $(id).className = 'pill' + (st.sc24Br === b ? ' active' : '');
     }
 
-    $('sc48Title').textContent = pal ? 'CinemaScope 50p' : 'CinemaScope 48p / 60p';
-    $('sc48FpsRow').classList.toggle('hidden', pal);
+    $('sc48Title').textContent = pal ? 'CinemaScope 50p' : 'CinemaScope C4K 48.00p';
+    $('sc48FpsRow').classList.add('hidden');
     $('btnToggleScope48').className = 'switch' + (st.scope48 ? ' on' : '');
-    const sc48Dim = (pal || st.sc48Fps === '59.94p') ? '3840×1664' : '3840×1600';
-    const sc48FpsTxt = pal ? '50.00p' : st.sc48Fps;
-    const sc48Slot = pal ? 'Replaces 4K 50p' : 'Replaces 4K 60p';
+    const sc48Dim = pal ? '3840×1664' : '4096×1664';
+    const sc48FpsTxt = pal ? '50.00p' : '48.00p';
+    const sc48Slot = pal ? 'Replaces 4K 50p' : 'Full width';
     $('sc48Summary').textContent = st.scope48
       ? `${sc48Dim} · ${sc48FpsTxt} · ${st.sc48Br.toUpperCase()} · ${sc48Slot}`
       : `${sc48Dim} · ${sc48Slot}`;
     $('bodyScope48').classList.toggle('hidden', !st.scope48);
-    for (const [id, fps] of [['sc48_4795', '47.95p'], ['sc48_4800', '48.00p'], ['sc48_5994', '59.94p']]) {
-      const selected = st.sc48Fps === fps;
-      $(id).className = 'pill' + (selected ? ' active' : '');
-      $(id).setAttribute('aria-pressed', String(selected));
-    }
     for (const [id, b] of [['sc48Br200','200m'],['sc48Br150','150m'],['sc48Br100','100m'],['sc48Br72','72m']]) {
       $(id).className = 'pill' + (st.sc48Br === b ? ' active' : '');
     }
+    $('rowOg48').classList.remove('hidden');
+    $('og48Title').textContent = pal ? '3K Open Gate 50p' : '3K Open Gate 48p / 60p';
+    $('og48FpsRow').classList.toggle('hidden', pal);
+    $('btnToggleOg48').className = 'switch' + (st.og48 ? ' on' : '');
+    const og48FpsDisp = pal ? '50.00p' : (st.og48Fps === 'both' ? '48.00p & 59.94p' : st.og48Fps);
+    $('og48Summary').textContent = st.og48
+      ? `2880×1920 · ${og48FpsDisp} · ${st.og48Br.toUpperCase()} · 3:2 Full width`
+      : '2880×1920 · 3:2 · Full width';
+    $('bodyOg48').classList.toggle('hidden', !st.og48);
+    $('og48Fps48').className = 'pill' + (st.og48Fps === '48.00p' ? ' active' : '');
+    $('og48Fps60').className = 'pill' + (st.og48Fps === '59.94p' ? ' active' : '');
+    $('og48FpsBoth').className = 'pill' + (st.og48Fps === 'both' ? ' active' : '');
+    for (const [id, b] of [['og48Br200','200m'],['og48Br150','150m'],['og48Br100','100m'],['og48Br72','72m']]) {
+      $(id).className = 'pill' + (st.og48Br === b ? ' active' : '');
+    }
+    $('rowS35_48').classList.toggle('hidden', pal);
+    $('btnToggleS35_48').className = 'switch' + (st.s35_48 ? ' on' : '');
+    $('s35_48Summary').textContent = st.s35_48
+      ? `3840×2160 · 48.00p · ${st.s35Br.toUpperCase()} · 16:9`
+      : '3840×2160 · 16:9';
+    $('bodyS35_48').classList.toggle('hidden', pal || !st.s35_48);
+    for (const [id, b] of [['s35Br200','200m'],['s35Br150','150m'],['s35Br100','100m'],['s35Br72','72m']]) {
+      $(id).className = 'pill' + (st.s35Br === b ? ' active' : '');
+    }
+    $('rowTrue24_4k').classList.toggle('hidden', pal);
+    $('btnToggleTrue24_4k').className = 'switch' + (st.true24_4k ? ' on' : '');
+    $('rowAna4kLg').classList.toggle('hidden', pal);
+    $('btnToggleAna4kLg').className = 'switch' + (st.ana4kLg ? ' on' : '');
     $('btnToggleHdmi').className = 'switch' + (st.hdmi1080 ? ' on' : '');
     $('rowAllI').classList.toggle('hidden', pal);
     $('btnToggleAllI').className = 'switch' + (st.allI ? ' on' : '');
+    $('bodyAllI').classList.toggle('hidden', pal || !st.allI);
+    const alliKeys = options.alli_keys || [];
+    const alliFmtNames = [['c4k','C4K'],['4k','4K UHD'],['4ka','4K 4:3'],['fhd','1080p']].filter(([k]) => st.alliFmts[k]).map(([,n]) => n);
+    const alliRateTxt = st.alliRate === '2400' ? '24.00p only' : (st.alliRate === '24' ? '23.98p & 24.00p' : 'All rates');
+    $('allISummary').textContent = st.allI
+      ? (alliKeys.length ? `${alliFmtNames.join(', ')} · ${alliRateTxt} (${alliKeys.length} modes)` : 'Pick at least one format below')
+      : 'Pick formats and frame rates · 400M needs V60/V90';
+    for (const [id, k] of [['alliFmtC4k','c4k'],['alliFmt4k','4k'],['alliFmt4ka','4ka'],['alliFmtFhd','fhd']]) {
+      $(id).className = 'pill' + (st.alliFmts[k] ? ' active' : '');
+    }
+    for (const [id, r] of [['alliRate2400','2400'],['alliRate24','24'],['alliRateAll','all']]) {
+      $(id).className = 'pill' + (st.alliRate === r ? ' active' : '');
+    }
 
     // Step 5 Review
     $('sumMethod').textContent = isP ? 'Always On' : 'Temporary';
@@ -1889,17 +2391,27 @@
       : 'Off';
     $('sumRowScope48').classList.toggle('hidden', !options.scope48);
     if (options.scope48) {
-      const sc48Rate = options.scope48_rate || (pal ? '5000p' : (options.scope48_exact ? '4800p' : '4795p'));
-      const sumSc48Dim = (sc48Rate === '5000p' || sc48Rate === '5994p') ? '3840×1664' : '3840×1600';
-      const sumSc48Fps = sc48Rate === '5000p' ? '50.00p' : (sc48Rate === '5994p' ? '59.94p' : (sc48Rate === '4800p' ? '48.00p' : '47.95p'));
-      const sumSc48Slot = pal ? 'replaces 4K 50p' : 'replaces 4K 60p';
-      $('sumLabelScope48').textContent = pal ? 'CinemaScope 50p' : (sc48Rate === '5994p' ? 'CinemaScope 60p' : 'CinemaScope 48p');
-      $('sumScope48').textContent = `${sumSc48Dim} · ${sumSc48Fps} · ${options.scope48_bitrate.toUpperCase()} (${sumSc48Slot})`;
+      $('sumLabelScope48').textContent = pal ? 'CinemaScope 50p' : 'CinemaScope C4K 48p';
+      $('sumScope48').textContent = pal
+        ? `3840×1664 · 50.00p · ${options.scope48_bitrate.toUpperCase()} (replaces 4K 50p)`
+        : `4096×1664 · 48.00p · ${options.scope48_bitrate.toUpperCase()} (full width)`;
     }
+    const anyOgHi = !!(options.og48 || options.og60);
+    $('sumRowOg48').classList.toggle('hidden', !anyOgHi);
+    if (anyOgHi) {
+      const og48FpsSum = pal ? '50.00p' : ((options.og48 && options.og60) ? '48.00p & 59.94p' : (options.og60 ? '59.94p' : '48.00p'));
+      $('sumLabelOg48').textContent = pal ? '3K Open Gate 50p' : ((options.og48 && options.og60) ? '3K Open Gate' : (options.og60 ? '3K Open Gate 60p' : '3K Open Gate 48p'));
+      $('sumOg48').textContent = `2880×1920 · ${og48FpsSum} · ${options.og48_bitrate.toUpperCase()} (3:2 full width)`;
+    }
+    $('sumRowS35_48').classList.toggle('hidden', !options.s35_uhd48);
+    if (options.s35_uhd48) $('sumS35_48').textContent = `3840×2160 · 48.00p · ${options.s35_uhd48_bitrate.toUpperCase()} (16:9)`;
+    $('sumRowTrue24_4k').classList.toggle('hidden', !options.true24_4k);
+    $('sumRowAna4kLg').classList.toggle('hidden', !options.ana4k_lg);
     $('sumRowHdmi').classList.toggle('hidden', !options.hdmi1080);
     $('sumRowAllI').classList.toggle('hidden', !options.all_i);
+    if (options.all_i) $('sumAllI').textContent = `${alliFmtNames.join(', ')} · ${alliRateTxt} (${alliKeys.length} modes)`;
     const badgeMayDiffer = pal || options.res_key !== '6k' || options.open_gate_true24
-      || options.bitrate !== '200m' || options.scope24 || options.scope48;
+      || options.bitrate !== '200m' || options.scope24 || options.scope48 || anyOgHi;
     $('cameraBadgeNote').classList.toggle('hidden', !badgeMayDiffer);
 
     $('panelTemp').classList.toggle('hidden', isP);
@@ -2008,7 +2520,7 @@
       );
       return;
     }
-    if (info.kind === 'v21_8k' || info.kind === 'v20_4k' || info.kind === 'legacy_2k') {
+    if (info.kind === 'v23_12k' || info.kind === 'v21_8k' || info.kind === 'v20_4k' || info.kind === 'legacy_2k') {
       $('armedHeadline').textContent = 'Always On is installed';
       $('armedSub').textContent = 'Your setup stays on the camera across battery swaps.';
       st.installMode = 'persistent';
@@ -2086,7 +2598,7 @@
       let cmdBuf = null, meta = null;
       if (unlock) {
         const { options } = selectedProfile();
-        const { all32, all16, pal25, hooksBlob } = collectV21Patches(options);
+        const { all32, all16, copyBlob } = collectV21Patches(options);
         const pre32 = [], pre16 = [];
         for (const [a, s, p] of all32) {
           const cur = await readU32(a);
@@ -2114,7 +2626,7 @@
           snapScratch[off] = hv & 0xFF;
           snapScratch[off + 1] = (hv >>> 8) & 0xFF;
         }
-        const cb = buildCopyBlob(pal25, hooksBlob, !!options.all_i && !pal25);
+        const cb = copyBlob;
         cmdBuf = buildRamCommandBuffer(
           0,
           pre32.map(([a, , want]) => [a, want]),
@@ -2396,11 +2908,12 @@
       commitPhase = 'armed';
       throw makeErr('Flash stub ran=0', 'Open Menu → Video → Rec Quality on your camera first, then click Finish.');
     }
-    if (stNow.ran === 1 && (stNow.hdr0 === 0 || stNow.dst === 0)) {
+    const hasErrCode = (stNow.wrc !== 0 && stNow.wrc !== 0xFFFFFFFF) || (stNow.rrc !== 0 && stNow.rrc !== 0xFFFFFFFF);
+    if (!hasErrCode && stNow.ran === 1 && (stNow.wrc === 0xFFFFFFFF || stNow.rrc === 0xFFFFFFFF || stNow.hdr0 === 0 || stNow.dst === 0)) {
       commitPhase = 'armed';
       throw makeErr('Flash stub in progress', 'Save is still in progress on your camera — wait 2 seconds and click Finish again.');
     }
-    if (stNow.ran !== 1 || stNow.wrc !== 0 || stNow.rrc !== 0) {
+    if (hasErrCode || stNow.ran !== 1 || stNow.wrc !== 0 || stNow.rrc !== 0) {
       flashDirty = true;
       try { await restoreHook(false); await eraseStubAndStatus(); } catch (_) {}
       commitPhase = 'unknown'; pendingImg = null; pendingAction = '';
@@ -2444,7 +2957,7 @@
     flashDirty = false;
     const isInstall = (pendingAction === 'install');
     pendingImg = null; pendingAction = ''; commitPhase = 'idle';
-    pb2Kind = isInstall ? 'v21_8k' : 'stock';
+    pb2Kind = isInstall ? 'v23_12k' : 'stock';
     if (isInstall) {
       $('armedHeadline').textContent = 'Saved — 2 quick steps left';
       $('armedSub').textContent = 'Your setup now stays on the camera across battery swaps.';
@@ -2604,13 +3117,25 @@
     $(id).onclick = () => { st.sc24Br = b; syncUI(); };
 
   $('btnToggleScope48').onclick = () => { st.scope48 = !st.scope48; syncUI(); };
-  $('sc48_4795').onclick = () => { st.sc48Fps = '47.95p'; syncUI(); };
-  $('sc48_4800').onclick = () => { st.sc48Fps = '48.00p'; syncUI(); };
-  $('sc48_5994').onclick = () => { st.sc48Fps = '59.94p'; syncUI(); };
   for (const [id, b] of [['sc48Br200','200m'],['sc48Br150','150m'],['sc48Br100','100m'],['sc48Br72','72m']])
     $(id).onclick = () => { st.sc48Br = b; syncUI(); };
   $('btnToggleHdmi').onclick = () => { st.hdmi1080 = !st.hdmi1080; syncUI(); };
+  $('btnToggleOg48').onclick = () => { st.og48 = !st.og48; syncUI(); };
+  $('og48Fps48').onclick = () => { st.og48Fps = '48.00p'; syncUI(); };
+  $('og48Fps60').onclick = () => { st.og48Fps = '59.94p'; syncUI(); };
+  $('og48FpsBoth').onclick = () => { st.og48Fps = 'both'; syncUI(); };
+  for (const [id, b] of [['og48Br200','200m'],['og48Br150','150m'],['og48Br100','100m'],['og48Br72','72m']])
+    $(id).onclick = () => { st.og48Br = b; syncUI(); };
+  $('btnToggleS35_48').onclick = () => { st.s35_48 = !st.s35_48; syncUI(); };
+  for (const [id, b] of [['s35Br200','200m'],['s35Br150','150m'],['s35Br100','100m'],['s35Br72','72m']])
+    $(id).onclick = () => { st.s35Br = b; syncUI(); };
+  $('btnToggleTrue24_4k').onclick = () => { st.true24_4k = !st.true24_4k; syncUI(); };
+  $('btnToggleAna4kLg').onclick = () => { st.ana4kLg = !st.ana4kLg; syncUI(); };
   $('btnToggleAllI').onclick = () => { st.allI = !st.allI; syncUI(); };
+  for (const [id, k] of [['alliFmtC4k','c4k'],['alliFmt4k','4k'],['alliFmt4ka','4ka'],['alliFmtFhd','fhd']])
+    $(id).onclick = () => { st.alliFmts[k] = !st.alliFmts[k]; syncUI(); };
+  for (const [id, r] of [['alliRate2400','2400'],['alliRate24','24'],['alliRateAll','all']])
+    $(id).onclick = () => { st.alliRate = r; syncUI(); };
 
   $('ackInstallFlash').onchange = syncUI;
   $('ackUninstallFlash').onchange = syncUI;
