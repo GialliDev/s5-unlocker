@@ -45,8 +45,9 @@ def generate():
     profile: selectedProfile,
     test: {collectV21Patches, buildPostboot2V21Image, buildRamCommandBuffer,
       buildCopyBlob, makeStockPb28k, classifyPb2, sha256Hex, SIG_CHECKS,
-      PB2, V21_IMG_SIZE, DIRTY_MARKER_ADDR, RAM_CMD_U32_OFF, RAM_CMD_U16_OFF,
-      RAM_CMD_COPY_OFF, STOCK_PB2_SHA256, STOCK_HOOK_SHA256}
+      PB2, V21_IMG_SIZE, SRC_RAM, RB_RAM, STATUS_ADDR, DIRTY_MARKER_ADDR,
+      RAM_MAGIC, RAM_CMD_U32_OFF, RAM_CMD_U16_OFF, RAM_CMD_COPY_OFF,
+      STOCK_PB2_SHA256, STOCK_HOOK_SHA256}
   };
 """
     script = script.replace(ending, exports + ending)

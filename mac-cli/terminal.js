@@ -144,6 +144,7 @@ globalThis.terminal = {
           const dynamicTitle = head && findTitle(head);
           if (dynamicTitle) label = 'Toggle ' + dynamicTitle.textContent;
         }
+        else if (node.id && node.id.startsWith('alliFmt')) role = 'toggle';
         else if (node.classList.contains('btn-primary')) role = 'primary';
         else if (node.classList.contains('btn-signal')) role = 'danger';
         else if (node.classList.contains('btn-secondary')) role = 'secondary';

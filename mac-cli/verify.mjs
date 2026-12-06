@@ -16,7 +16,7 @@ const vectors = readFileSync(new URL('test.js', root), 'utf8').split('async func
 const context = createContext({atob});
 runInContext(pure + vectors + `
   globalThis.expected = patchVectors({collectV21Patches, buildPostboot2V21Image,
-    buildRamCommandBuffer, buildCopyBlob, sha256Hex});
+    buildRamCommandBuffer, buildCopyBlob, sha256Hex, PB2});
 `, context);
 const {stdout} = await native;
 const actual = JSON.parse(stdout);

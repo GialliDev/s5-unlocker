@@ -8,19 +8,30 @@ function patchVectors(api) {
   const hookWin = new Uint8Array([0, 32, 33, 240, 246, 251, 136, 177]);
   const add = opts => {
     const patch = api.collectV21Patches(opts);
-    const copy = api.buildCopyBlob(patch.pal25, patch.hooksBlob, !!opts.all_i && !patch.pal25);
     const image = api.buildPostboot2V21Image(opts, hookWin);
     const ram = api.buildRamCommandBuffer(
       0,
       patch.all32.map(([a, , p]) => [a, p]),
       patch.all16.map(([a, , p]) => [a, p]),
-      copy
+      patch.copyBlob
     );
     hashes.push(api.sha256Hex(image) + api.sha256Hex(ram));
   };
   const bitrates = ['200m', '150m', '100m', '72m'];
   const scope24ResList = ['6k_scope', '4k_scope', 'uhd_scope', '288k_scope'];
-  const ntscScope48Rates = ['4795p', '4800p', '5994p'];
+  const allAllIKeys = api.PB2.ui_wl.V23_ALLI_CATALOG.map(([k]) => k);
+  const alliSets = [
+    [],
+    ['c4k_2400', '4k_2400', '4ka_2400', 'fhd_2400'],
+    ['c4k_2398', 'c4k_2400', '4k_2398', '4k_2400', '4ka_2398', '4ka_2400'],
+    allAllIKeys,
+  ];
+  const ntscOgHi = [
+    {},
+    {og48: true, og48_fps: '48.00p'},
+    {og60: true, og48_fps: '59.94p'},
+    {og48: true, og60: true, og48_fps: 'both'},
+  ];
   let idx = 0;
   for (const res_key of ['6k', '46k', '42k', '384k', '288k']) {
     for (const bitrate of bitrates) {
@@ -36,57 +47,95 @@ function patchVectors(api) {
             };
             const scope24_res = scope24ResList[idx % scope24ResList.length];
             const scope24_mode = (idx & 1) ? 'scope_2400' : 'scope_2398';
-            const scope48_rate = ntscScope48Rates[idx % ntscScope48Rates.length];
+            const ogPick = ntscOgHi[idx % ntscOgHi.length];
+            const alli_keys = alliSets[idx % alliSets.length];
+            const s35_uhd48 = ((idx >> 1) & 1) === 1;
+            const true24_4k = (idx & 1) === 0;
+            const ana4k_lg = ((idx >> 2) & 1) === 1;
             idx++;
             if (pal) {
-              add(base);
-              // Isolated PAL CinemaScope 25p-only, 50p-only, and combined hook layouts.
-              add({...base, scope24: true, scope24_res, scope24_bitrate: bitrate});
-              add({...base, scope48: true, scope48_rate: '5000p', scope48_bitrate: bitrate});
-              add({...base, scope24: true, scope24_res, scope24_bitrate: bitrate,
+              const ogPal = (idx & 1) ? {og48: true, og48_fps: '50.00p', og48_bitrate: bitrate} : {};
+              add({...base, ...ogPal});
+              add({...base, ...ogPal, scope24: true, scope24_res, scope24_bitrate: bitrate});
+              add({...base, ...ogPal, scope48: true, scope48_rate: '5000p', scope48_bitrate: bitrate});
+              add({...base, ...ogPal, scope24: true, scope24_res, scope24_bitrate: bitrate,
                 scope48: true, scope48_rate: '5000p', scope48_bitrate: bitrate});
             } else {
-              for (const all_i of [false, true]) {
-                const b = {...base, all_i};
-                add(b);
-                // Independently disabled extras exercise different hook layouts (including #25).
-                add({...b, scope24: true, scope24_res, scope24_mode, scope24_bitrate: bitrate});
-                add({...b, scope48: true, scope48_rate, scope48_exact: scope48_rate === '4800p', scope48_bitrate: bitrate});
-                add({...b, scope24: true, scope24_res, scope24_mode, scope24_bitrate: bitrate,
-                  scope48: true, scope48_rate, scope48_exact: scope48_rate === '4800p', scope48_bitrate: bitrate});
-              }
+              const b = {
+                ...base, ...ogPick, og48_bitrate: bitrate,
+                s35_uhd48, s35_uhd48_bitrate: bitrate,
+                true24_4k, ana4k_lg,
+                all_i: alli_keys.length > 0, alli_keys
+              };
+              add(b);
+              add({...b, scope24: true, scope24_res, scope24_mode, scope24_bitrate: bitrate});
+              add({...b, scope48: true, scope48_rate: '4800p', scope48_exact: true, scope48_bitrate: bitrate});
+              add({...b, scope24: true, scope24_res, scope24_mode, scope24_bitrate: bitrate,
+                scope48: true, scope48_rate: '4800p', scope48_exact: true, scope48_bitrate: bitrate});
             }
           }
         }
       }
     }
   }
-  // Full cross-products of CinemaScope resolutions, frame rates, and bitrates (NTSC + PAL).
+  // Exhaustive v2.3 runtime hook-layout matrix (NTSC: scope24 x scope48 x og48 x og60 x s35_uhd48).
+  for (const scope24 of [false, true]) {
+    for (const scope48 of [false, true]) {
+      for (const og48 of [false, true]) {
+        for (const og60 of [false, true]) {
+          for (const s35_uhd48 of [false, true]) {
+            add({
+              res_key: '6k', bitrate: '200m', mode: 'standard', open_gate_true24: true, fhd120: true,
+              true24_4k: true, ana4k_lg: true, all_i: true, alli_keys: allAllIKeys,
+              scope24, ...(scope24 && {scope24_res: '6k_scope', scope24_mode: 'scope_2400', scope24_bitrate: '200m'}),
+              scope48, ...(scope48 && {scope48_rate: '4800p', scope48_exact: true, scope48_bitrate: '150m'}),
+              og48, og60, og48_fps: (og48 && og60) ? 'both' : (og60 ? '59.94p' : '48.00p'), og48_bitrate: '150m',
+              s35_uhd48, s35_uhd48_bitrate: '100m'
+            });
+          }
+        }
+      }
+    }
+  }
+  // Exhaustive PAL hook-layout matrix (scope24 x scope48 x og50) across bitrates.
+  for (const scope24 of [false, true]) {
+    for (const scope48 of [false, true]) {
+      for (const og48 of [false, true]) {
+        for (const br of bitrates) {
+          add({
+            res_key: '6k', bitrate: br, mode: 'pal_standard', fhd120: false,
+            scope24, ...(scope24 && {scope24_res: '4k_scope', scope24_bitrate: br}),
+            scope48, ...(scope48 && {scope48_rate: '5000p', scope48_bitrate: br}),
+            og48, og48_fps: '50.00p', og48_bitrate: br
+          });
+        }
+      }
+    }
+  }
+  // Full cross-products of CinemaScope 24p/25p resolutions, modes, and bitrates + High-FPS bitrates.
   for (const scope24_res of scope24ResList) {
     for (const scope24_bitrate of bitrates) {
       add({res_key: '6k', bitrate: '200m', mode: 'pal_standard', fhd120: false,
         scope24: true, scope24_res, scope24_bitrate});
       for (const scope24_mode of ['scope_2398', 'scope_2400'])
-        add({res_key: '6k', bitrate: '200m', mode: 'standard', fhd120: true, all_i: true,
+        add({res_key: '6k', bitrate: '200m', mode: 'standard', fhd120: true, true24_4k: true,
           scope24: true, scope24_res, scope24_mode, scope24_bitrate});
-      for (const scope48_bitrate of bitrates) {
-        add({res_key: '6k', bitrate: '200m', mode: 'pal_standard', fhd120: false,
-          scope24: true, scope24_res, scope24_bitrate,
-          scope48: true, scope48_rate: '5000p', scope48_bitrate});
-        for (const scope24_mode of ['scope_2398', 'scope_2400'])
-          for (const scope48_rate of ntscScope48Rates)
-            add({res_key: '6k', bitrate: '200m', mode: 'standard', fhd120: true, all_i: true,
-              scope24: true, scope24_res, scope24_mode, scope24_bitrate,
-              scope48: true, scope48_rate, scope48_exact: scope48_rate === '4800p', scope48_bitrate});
-      }
     }
   }
-  for (const scope48_bitrate of bitrates) {
-    add({res_key: '6k', bitrate: '200m', mode: 'pal_standard', fhd120: false,
-      scope48: true, scope48_rate: '5000p', scope48_bitrate});
-    for (const scope48_rate of ntscScope48Rates)
-      add({res_key: '6k', bitrate: '200m', mode: 'standard', fhd120: true, all_i: false,
-        scope48: true, scope48_rate, scope48_exact: scope48_rate === '4800p', scope48_bitrate});
+  for (const br of bitrates) {
+    add({res_key: '6k', bitrate: '200m', mode: 'standard', fhd120: true,
+      scope48: true, scope48_rate: '4800p', scope48_exact: true, scope48_bitrate: br,
+      og48: true, og60: true, og48_fps: 'both', og48_bitrate: br,
+      s35_uhd48: true, s35_uhd48_bitrate: br});
+  }
+  // Granular ALL-I catalog subsets + LongGOP toggles.
+  for (const alli_keys of alliSets) {
+    for (const true24_4k of [false, true]) {
+      for (const ana4k_lg of [false, true]) {
+        add({res_key: '6k', bitrate: '200m', mode: 'standard', open_gate_true24: true, fhd120: true,
+          true24_4k, ana4k_lg, all_i: alli_keys.length > 0, alli_keys});
+      }
+    }
   }
   const bytes = new Uint8Array(hashes.join('').split('').map(c => c.charCodeAt(0)));
   return {count: hashes.length, digest: api.sha256Hex(bytes)};
@@ -113,13 +162,14 @@ async function testFlows() {
     const bytes = api.makeStockPb28k();
     for (let i=0; i<bytes.length; i+=2) put16(0x876E7000+i, bytes[i] | bytes[i+1]<<8);
   }
-  // Verify PB2 image classification for stock and v2.2.1 8 KiB images.
+  // Verify PB2 image classification for stock and v2.3 12 KiB images.
+  assert(api.V21_IMG_SIZE === 12288, 'Expected 12 KiB PB2 image size');
   const fullPb2 = new Uint8Array(0x20000); fullPb2.fill(0xFF);
   fullPb2.set(api.makeStockPb28k(), 0);
   assert(api.classifyPb2(fullPb2).kind === 'stock', 'Stock PB2 classification failed');
   fullPb2.fill(0xFF);
   fullPb2.set(api.buildPostboot2V21Image(engine.profile().options, new Uint8Array([0,32,33,240,246,251,136,177])), 0);
-  assert(api.classifyPb2(fullPb2).kind === 'v21_8k', 'v21_8k PB2 classification failed');
+  assert(api.classifyPb2(fullPb2).kind === 'v23_12k', 'v23_12k PB2 classification failed');
   // Emulate the service-mode protocol at its frame boundary.
   const originalNative = native;
   globalThis.native = {
@@ -166,20 +216,20 @@ async function testFlows() {
   }
   function runCameraStub() {
     if (engine.state().pendingAction.startsWith('ram_')) {
-      const base = 0x870F0000;
+      const base = api.SRC_RAM;
       for (const [offset,width] of [[api.RAM_CMD_U32_OFF,4],[api.RAM_CMD_U16_OFF,2]]) {
         for (let at=base+offset; get32(at); at+=8) {
           if (width === 4) put32(get32(at),get32(at+4));
           else put16(get32(at),get16(at+4));
         }
       }
-      for (let i=0; i<get32(base+8); i+=2) put16(0x870DD200+i,get16(base+api.RAM_CMD_COPY_OFF+i));
-      put32(0x870DD108,1380011314);
+      for (let i=0; i<get32(base+8); i+=2) put16(api.PB2.layout.COPY_DST_UNCACHED+i,get16(base+api.RAM_CMD_COPY_OFF+i));
+      put32(api.STATUS_ADDR+8,api.RAM_MAGIC);
     } else {
-      for (let i=0; i<api.V21_IMG_SIZE; i+=2) put16(0x870F2000+i,get16(0x870F0000+i));
-      put32(0x870DD108,0); put32(0x870DD10C,0x44414F4C); put32(0x870DD110,1);
+      for (let i=0; i<api.V21_IMG_SIZE; i+=2) put16(api.RB_RAM+i,get16(api.SRC_RAM+i));
+      put32(api.STATUS_ADDR+8,0); put32(api.STATUS_ADDR+12,0x44414F4C); put32(api.STATUS_ADDR+16,1);
     }
-    put32(0x870DD100,1); put32(0x870DD104,0);
+    put32(api.STATUS_ADDR+0,1); put32(api.STATUS_ADDR+4,0);
     put16(0x866930EA,0xF021); put16(0x866930EC,0xFBF6);
   }
   stock();
@@ -193,18 +243,23 @@ async function testFlows() {
   await click('btnNextLook'); await click('btnRegionPal');
   await click('btnNextSize'); await click('btnRes46k'); await click('ogBr72');
   await click('btnNextExtras');
-  // PAL exposes CinemaScope 25p & 50p, but hides ALL-I and NTSC frame-rate selectors.
+  // PAL exposes CinemaScope 25p/50p and 3K Open Gate 50p, but hides NTSC-only extras and FPS selectors.
   const palExtras = terminal.snapshot().rows;
   assert(palExtras.some(r => r.id === 'btnToggleScope24' && r.text.includes('25p')), 'PAL missing CinemaScope 25p');
   assert(palExtras.some(r => r.id === 'btnToggleScope48' && r.text.includes('50p')), 'PAL missing CinemaScope 50p');
-  assert(!palExtras.some(r => r.id === 'btnToggleAllI'), 'PAL exposes NTSC ALL-I');
-  await click('btnEditScope24'); await click('btnToggleScope48');
+  assert(palExtras.some(r => r.id === 'btnToggleOg48' && r.text.includes('50p')), 'PAL missing 3K Open Gate 50p');
+  for (const ntscOnly of ['btnToggleS35_48','btnToggleTrue24_4k','btnToggleAna4kLg','btnToggleAllI'])
+    assert(!palExtras.some(r => r.id === ntscOnly), 'PAL exposes NTSC option ' + ntscOnly);
+  await click('btnEditScope24'); await click('btnToggleScope48'); await click('btnToggleOg48'); await click('og48Br100');
   const palOpen = terminal.snapshot().rows;
-  for (const ntscId of ['sc24_2398','sc24_2400','sc48_4795','sc48_4800','sc48_5994'])
+  for (const ntscId of ['sc24_2398','sc24_2400','sc48_4795','sc48_4800','sc48_5994','og48Fps48','og48Fps60','og48FpsBoth'])
     assert(!palOpen.some(r => r.id === ntscId), 'PAL exposes NTSC FPS option ' + ntscId);
   await click('btnNextConfirm');
   const palOpts = engine.profile().options;
-  assert(!palOpts.fhd120 && !palOpts.all_i && palOpts.scope24 && palOpts.scope48 && palOpts.scope48_rate === '5000p' && palOpts.bitrate === '72m', 'PAL profile mismatch');
+  assert(!palOpts.fhd120 && !palOpts.all_i && !palOpts.s35_uhd48 && !palOpts.true24_4k && !palOpts.ana4k_lg
+    && palOpts.scope24 && palOpts.scope48 && palOpts.scope48_rate === '5000p'
+    && palOpts.og48 && !palOpts.og60 && palOpts.og48_fps === '50.00p' && palOpts.og48_bitrate === '100m'
+    && palOpts.bitrate === '72m', 'PAL profile mismatch');
   stock();
   await click('btnUnlockRam'); view('commit');
   await click('btnVerify'); view('commit'); // Menu has not been opened yet.
@@ -215,14 +270,29 @@ async function testFlows() {
   const patch = api.collectV21Patches(engine.profile().options);
   for (const [a,s] of patch.all32) assert(get32(a) === s >>> 0, 'RAM restore u32 mismatch');
   for (const [a,s] of patch.all16) assert(get16(a) === (s & 65535), 'RAM restore u16 mismatch');
-  // Exercise NTSC ALL-I + CinemaScope 59.94p in Temporary and Always On flows.
+  // Exercise NTSC v2.3 features: CS4K 48.00p, 3K Open Gate 48p+60p, S35 4K 48p, 4K-A 4:3, and granular ALL-I.
   for (let i = 0; i < 3; i++) await click('btnWizardBack');
   await click('btnRegionNtsc');
   await click('btnNextSize'); await click('btnNextExtras');
-  await click('sc48_5994'); await click('btnToggleAllI');
+  const ntscExtras = terminal.snapshot().rows;
+  assert(ntscExtras.some(r => r.id === 'btnToggleScope48' && r.text.includes('48.00p')), 'NTSC missing CS4K 48.00p');
+  assert(ntscExtras.some(r => r.id === 'btnToggleOg48' && r.text.includes('48p / 60p')), 'NTSC missing 3K Open Gate 48p/60p');
+  for (const hiddenId of ['sc48_4795','sc48_4800','sc48_5994'])
+    assert(!ntscExtras.some(r => r.id === hiddenId), 'Legacy CinemaScope 48p FPS selector visible: ' + hiddenId);
+  await click('og48FpsBoth'); await click('og48Br150');
+  await click('btnToggleS35_48'); await click('s35Br100');
+  await click('btnToggleAna4kLg');
+  await click('btnToggleAllI');
+  assert(terminal.snapshot().rows.some(r => r.id === 'alliFmtC4k' && r.kind === 'toggle'), 'ALL-I format pill not rendered as toggle');
+  await click('alliFmtFhd'); await click('alliRate24');
   await click('btnNextConfirm');
   const ntscOpts = engine.profile().options;
-  assert(ntscOpts.fhd120 && ntscOpts.all_i && ntscOpts.scope48_rate === '5994p', 'NTSC v2.2.1 profile mismatch');
+  assert(ntscOpts.fhd120 && ntscOpts.scope48 && ntscOpts.scope48_rate === '4800p' && ntscOpts.scope48_exact
+    && ntscOpts.og48 && ntscOpts.og60 && ntscOpts.og48_bitrate === '150m'
+    && ntscOpts.s35_uhd48 && ntscOpts.s35_uhd48_bitrate === '100m'
+    && ntscOpts.true24_4k && ntscOpts.ana4k_lg && ntscOpts.all_i
+    && ntscOpts.alli_keys.join(',') === 'c4k_2398,c4k_2400,4k_2398,4k_2400,4ka_2398,4ka_2400',
+    'NTSC v2.3 profile mismatch');
   stock();
   await click('btnUnlockRam'); runCameraStub(); await click('btnVerify'); view('ram_armed');
   await click('btnSwitchToPersistent'); runCameraStub(); await click('btnVerify'); view('ready');
