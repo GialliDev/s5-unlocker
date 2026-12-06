@@ -17,6 +17,24 @@ function patchVectors(api) {
     );
     hashes.push(api.sha256Hex(image) + api.sha256Hex(ram));
   };
+  // Fix #32: stock 5.9K 23.98p (0x00F1) stays in the NTSC menu when
+  // CinemaScope 24p is off, and appears exactly once when it is on.
+  const stockQids = api.PB2.ui_wl.V23_STOCK_NTSC.map(([qid]) => qid);
+  assert(stockQids.includes(0x00F1), 'V23_STOCK_NTSC missing stock 0x00F1 (#32)');
+  const uiQids = opts => {
+    const blob = api.collectV21Patches(opts).copyBlob;
+    const view = new DataView(blob.buffer, blob.byteOffset, blob.byteLength);
+    const out = [];
+    for (let off = api.PB2.layout.ALLI_UI_OFF_IN_BLOB; view.getUint16(off, true) !== 0xFFFF; off += 8)
+      out.push(view.getUint16(off, true));
+    return out;
+  };
+  const baseNtsc = {res_key: '6k', bitrate: '200m', mode: 'standard', fhd120: true};
+  assert(uiQids(baseNtsc).includes(0x00F1), 'NTSC menu lost stock 0x00F1 with scope24 disabled (#32)');
+  for (const scope24_mode of ['scope_2398', 'scope_2400']) {
+    const onList = uiQids({...baseNtsc, scope24: true, scope24_res: '6k_scope', scope24_mode, scope24_bitrate: '200m'});
+    assert(onList.filter(q => q === 0x00F1).length === 1, 'NTSC menu duplicates 0x00F1 with scope24 enabled (#32)');
+  }
   const bitrates = ['200m', '150m', '100m', '72m'];
   const scope24ResList = ['6k_scope', '4k_scope', 'uhd_scope', '288k_scope'];
   const allAllIKeys = api.PB2.ui_wl.V23_ALLI_CATALOG.map(([k]) => k);
