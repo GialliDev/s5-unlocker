@@ -28,7 +28,7 @@ S5 Unlocker connects to the camera via USB-C in Chrome or Edge on a Mac, Windows
 | **4K CinemaScope High-FPS**<br>*Full Width 2.4:1, 10-bit 4:2:0 HEVC* | Record in high-FPS widescreen at 48.00p (NTSC, 4096×1664) or 50.00p (PAL, 3840×1664) with selectable bitrates and native 2.4:1 live-view letterboxing. |
 | **10-bit 4:2:2 1080p S&Q Slow-Motion**<br>*NTSC Only* | Upgrades all 1080p 23.98p S&Q modes to 10-bit 4:2:2.<br>*Note: the menu badge will still show 8-bit 4:2:0.* |
 | **ALL-I Recording**<br>*NTSC Only* | Record All-Intra C4K, 4K UHD, 4K 4:3 Anamorphic (400M) and 1080p (200M) at 24.00p, 23.98p, 29.97p and 59.94p. 400M options require V60/V90 cards for sustained recording. |
-| **Additional Features** | • Force HDMI Output to 1080p<br>• True 24.00p 4K UHD (150M 10-bit 4:2:2)<br>• True 24.00p 4K Anamorphic 4:3 (150M 10-bit 4:2:2)<br>• Super35 4K UHD 48.00p (APS-C, 200M/150M/100M/72M 10-bit 4:2:0 HEVC) |
+| **Additional Features** | • Force HDMI Output to 1080p<br>• 24-bit 48 kHz LPCM Audio (MOV, built-in & 3.5mm mic)<br>• True 24.00p 4K UHD (150M 10-bit 4:2:2)<br>• True 24.00p 4K Anamorphic 4:3 (150M 10-bit 4:2:2)<br>• Super35 4K UHD 48.00p (APS-C, 200M/150M/100M/72M 10-bit 4:2:0 HEVC) |
 
 > *Note that in PAL, CinemaScope 50p uses the `4K 50p` slot and CinemaScope 25p uses the `5.9K 25p` slot in the Rec Quality menu.*
 

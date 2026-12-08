@@ -155,6 +155,28 @@ function patchVectors(api) {
       }
     }
   }
+  // 24-bit 48 kHz LPCM audio (MOV) across PAL, standard NTSC, and max-feature NTSC headroom check.
+  const maxNtscOpts = {
+    res_key: '46k', bitrate: '150m', mode: 'standard', cinema: true, hdmi1080: true,
+    open_gate_true24: true, fhd120: true, true24_4k: true, ana4k_lg: true,
+    all_i: true, alli_keys: allAllIKeys,
+    scope24: true, scope24_res: '4k_scope', scope24_mode: 'scope_2400', scope24_bitrate: '150m',
+    scope48: true, scope48_rate: '4800p', scope48_exact: true, scope48_bitrate: '150m',
+    og48: true, og60: true, og48_fps: 'both', og48_bitrate: '150m',
+    s35_uhd48: true, s35_uhd48_bitrate: '100m',
+  };
+  const maxWithoutAudio24 = api.collectV21Patches({...maxNtscOpts, audio24: false});
+  const maxWithAudio24 = api.collectV21Patches({...maxNtscOpts, audio24: true});
+  assert(maxWithAudio24.all32.length === maxWithoutAudio24.all32.length + 5, 'audio24 expected +5 u32 entries');
+  assert(maxWithAudio24.all16.length === maxWithoutAudio24.all16.length + 3, 'audio24 expected +3 u16 entries');
+  assert((maxWithAudio24.tag & 0x4000) !== 0 && (maxWithoutAudio24.tag & 0x4000) === 0, 'audio24 tag bit mismatch');
+  add({...maxNtscOpts, audio24: true});
+  add({...baseNtsc, audio24: true});
+  add({res_key: '6k', bitrate: '200m', mode: 'pal_standard', fhd120: false, audio24: true});
+  add({res_key: '46k', bitrate: '100m', mode: 'pal_standard', cinema: true, hdmi1080: true, audio24: true,
+    scope24: true, scope24_res: '4k_scope', scope24_bitrate: '100m',
+    scope48: true, scope48_rate: '5000p', scope48_bitrate: '100m',
+    og48: true, og48_fps: '50.00p', og48_bitrate: '100m'});
   const bytes = new Uint8Array(hashes.join('').split('').map(c => c.charCodeAt(0)));
   return {count: hashes.length, digest: api.sha256Hex(bytes)};
 }
@@ -266,16 +288,17 @@ async function testFlows() {
   assert(palExtras.some(r => r.id === 'btnToggleScope24' && r.text.includes('25p')), 'PAL missing CinemaScope 25p');
   assert(palExtras.some(r => r.id === 'btnToggleScope48' && r.text.includes('50p')), 'PAL missing CinemaScope 50p');
   assert(palExtras.some(r => r.id === 'btnToggleOg48' && r.text.includes('50p')), 'PAL missing 3K Open Gate 50p');
+  assert(palExtras.some(r => r.id === 'btnToggleAudio24'), 'PAL missing 24-bit audio toggle');
   for (const ntscOnly of ['btnToggleS35_48','btnToggleTrue24_4k','btnToggleAna4kLg','btnToggleAllI'])
     assert(!palExtras.some(r => r.id === ntscOnly), 'PAL exposes NTSC option ' + ntscOnly);
-  await click('btnEditScope24'); await click('btnToggleScope48'); await click('btnToggleOg48'); await click('og48Br100');
+  await click('btnEditScope24'); await click('btnToggleScope48'); await click('btnToggleAudio24'); await click('btnToggleOg48'); await click('og48Br100');
   const palOpen = terminal.snapshot().rows;
   for (const ntscId of ['sc24_2398','sc24_2400','sc48_4795','sc48_4800','sc48_5994','og48Fps48','og48Fps60','og48FpsBoth'])
     assert(!palOpen.some(r => r.id === ntscId), 'PAL exposes NTSC FPS option ' + ntscId);
   await click('btnNextConfirm');
   const palOpts = engine.profile().options;
   assert(!palOpts.fhd120 && !palOpts.all_i && !palOpts.s35_uhd48 && !palOpts.true24_4k && !palOpts.ana4k_lg
-    && palOpts.scope24 && palOpts.scope48 && palOpts.scope48_rate === '5000p'
+    && palOpts.audio24 && palOpts.scope24 && palOpts.scope48 && palOpts.scope48_rate === '5000p'
     && palOpts.og48 && !palOpts.og60 && palOpts.og48_fps === '50.00p' && palOpts.og48_bitrate === '100m'
     && palOpts.bitrate === '72m', 'PAL profile mismatch');
   stock();
@@ -295,6 +318,7 @@ async function testFlows() {
   const ntscExtras = terminal.snapshot().rows;
   assert(ntscExtras.some(r => r.id === 'btnToggleScope48' && r.text.includes('48.00p')), 'NTSC missing CS4K 48.00p');
   assert(ntscExtras.some(r => r.id === 'btnToggleOg48' && r.text.includes('48p / 60p')), 'NTSC missing 3K Open Gate 48p/60p');
+  assert(ntscExtras.some(r => r.id === 'btnToggleAudio24'), 'NTSC missing 24-bit audio toggle');
   for (const hiddenId of ['sc48_4795','sc48_4800','sc48_5994'])
     assert(!ntscExtras.some(r => r.id === hiddenId), 'Legacy CinemaScope 48p FPS selector visible: ' + hiddenId);
   await click('og48FpsBoth'); await click('og48Br150');
@@ -305,7 +329,7 @@ async function testFlows() {
   await click('alliFmtFhd'); await click('alliRate24');
   await click('btnNextConfirm');
   const ntscOpts = engine.profile().options;
-  assert(ntscOpts.fhd120 && ntscOpts.scope48 && ntscOpts.scope48_rate === '4800p' && ntscOpts.scope48_exact
+  assert(ntscOpts.fhd120 && ntscOpts.audio24 && ntscOpts.scope48 && ntscOpts.scope48_rate === '4800p' && ntscOpts.scope48_exact
     && ntscOpts.og48 && ntscOpts.og60 && ntscOpts.og48_bitrate === '150m'
     && ntscOpts.s35_uhd48 && ntscOpts.s35_uhd48_bitrate === '100m'
     && ntscOpts.true24_4k && ntscOpts.ana4k_lg && ntscOpts.all_i
