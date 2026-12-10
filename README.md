@@ -37,7 +37,6 @@ S5 Unlocker connects to the camera via USB-C in Chrome or Edge on a Mac, Windows
 * Not all mode icons update to reflect the true recording format—this is a known and accepted quirk. Go to **Menu → Video → Rec Quality** and read the text detail under each mode to confirm your recording mode.
 * When recording in lower custom bit rates the remaining time counter still estimates 200M but will tick down proportionally slower as you film, relative to your chosen bit rate.
 * Any modes above 200M will require V60 or V90 cards for sustained recording.
-* Under 60 Hz indoor LED lighting, use **144° (`1/120s`)** or **288° (`1/60s`)** shutter when shooting `48.00p` to avoid flicker.
 
 > **Note:** If you are using temporary install mode and leave the camera set to an unlocked mode (e.g., 6K Open Gate) when removing the battery, you may see an empty Rec Quality screen after the cold boot. If this happens, enter live view, press Q and select a new Rec Quality mode via the touch screen. If that does not work, use the Reset Rec Settings in the Setup menu.
 
