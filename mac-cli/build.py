@@ -43,9 +43,9 @@ def generate():
   globalThis.engine = {
     state: () => ({busy, commitPhase, currentUi, pendingAction, flashDirty}),
     profile: selectedProfile,
-    test: {collectV21Patches, buildPostboot2V21Image, buildRamCommandBuffer,
-      buildCopyBlob, makeStockPb28k, classifyPb2, sha256Hex, SIG_CHECKS,
-      PB2, V21_IMG_SIZE, SRC_RAM, RB_RAM, STATUS_ADDR, DIRTY_MARKER_ADDR,
+    test: {collectV24Patches, buildPostboot2V24HybridImage, buildRamCommandBuffer,
+      buildCopyBlob, makeStockPb216k, classifyPb2, sha256Hex, SIG_CHECKS,
+      PB2, V24_CORE_SIZE, V24_HYBRID_SIZE, SRC_RAM, RB_RAM, STATUS_ADDR, DIRTY_MARKER_ADDR,
       RAM_MAGIC, RAM_CMD_U32_OFF, RAM_CMD_U16_OFF, RAM_CMD_COPY_OFF,
       STOCK_PB2_SHA256, STOCK_HOOK_SHA256}
   };

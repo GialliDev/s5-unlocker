@@ -15,7 +15,7 @@ const pure = original.slice(original.indexOf('  const VID'), original.indexOf(' 
 const vectors = readFileSync(new URL('test.js', root), 'utf8').split('async function testFlows()')[0];
 const context = createContext({atob});
 runInContext(pure + vectors + `
-  globalThis.expected = patchVectors({collectV21Patches, buildPostboot2V21Image,
+  globalThis.expected = patchVectors({collectV24Patches, buildPostboot2V24HybridImage,
     buildRamCommandBuffer, buildCopyBlob, sha256Hex, PB2});
 `, context);
 const {stdout} = await native;

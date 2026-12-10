@@ -1,4 +1,4 @@
-# S5 Unlocker v2.3 for macOS Terminal
+# S5 Unlocker v2.4 for macOS Terminal
 
 Build and run from the repository root with Apple's Command Line Tools installed.
 
@@ -11,9 +11,9 @@ The build produces a standalone native executable for your Mac's architecture. I
 
 Use Up/Down to navigate, Tab or Shift-Tab to move between options, and Enter or Space to select. Press **d** for diagnostics and **q** to quit. Complete **Finish** or **Cancel and undo** before quitting an armed operation. The camera chooser refreshes as cameras are connected or disconnected. Menu groups are split by divider lines and color-coded: cyan headings and choices, green primary actions, yellow hints and progress, red warnings and errors.
 
-The five-step setup includes Temporary and Always On, NTSC/PAL, all Open Gate resolutions, frame rates (23.98p, True 24.00p, PAL 25p) and bitrates, 0% NR & Sharpening (V-Log + global 3D NR), CinemaScope 24p/25p and C4K 48.00p / PAL 50p, 3K Open Gate 48p/50p/60p, Super35 4K UHD 48.00p, 4K UHD True 24.00p and 4K Anamorphic 4:3 24.00p (150M 10-bit 4:2:2 LongGOP), 1080p HDMI, and granular NTSC ALL-I modes (selectable formats and frame rates across 400M C4K/4K UHD/4K 4:3 and 200M 1080p). Compatibility checks, Temporary removal, switching to Always On, updating, uninstalling, cancellation, and recovery use the website's handlers.
+The five-step setup includes Temporary and Always On, NTSC/PAL, all Open Gate resolutions, frame rates (23.98p, True 24.00p, PAL 25p) and bitrates, 0% NR & Sharpening (V-Log + global 3D NR), CinemaScope 24p/25p and C4K 48.00p / PAL 50p, 3K Open Gate 48p/50p/60p, Super35 4K UHD 48.00p, C4K, 4K UHD and 4K Anamorphic 4:3 True 24.00p (150M 10-bit 4:2:2 LongGOP), 24-bit 48 kHz LPCM audio (MOV), 1080p HDMI, and granular NTSC ALL-I modes (selectable formats and frame rates across 400M C4K/4K UHD/4K 4:3 and 200M 1080p). Anamorphic 1.65x/1.25x de-squeeze options unlock automatically. Compatibility checks, Temporary removal, switching to Always On, updating, uninstalling, cancellation, and recovery use the website's handlers.
 
-The original Lumix DC-S5 on stock firmware 2.9 is the supported camera. Enter service mode using Single Shot and PLAYBACK + AF ON while powering on. Always On writes internal camera memory. Follow the battery and USB instructions shown in the wizard.
+The original Lumix DC-S5 and DC-S5D on stock firmware 2.9 are the supported cameras. Enter service mode using Single Shot and PLAYBACK + AF ON while powering on. Always On writes internal camera memory. Follow the battery and USB instructions shown in the wizard.
 
 ## Exact v2 behavior
 

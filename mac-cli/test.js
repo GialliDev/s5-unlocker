@@ -7,8 +7,8 @@ function patchVectors(api) {
   const hashes = [];
   const hookWin = new Uint8Array([0, 32, 33, 240, 246, 251, 136, 177]);
   const add = opts => {
-    const patch = api.collectV21Patches(opts);
-    const image = api.buildPostboot2V21Image(opts, hookWin);
+    const patch = api.collectV24Patches(opts);
+    const image = api.buildPostboot2V24HybridImage(opts, hookWin);
     const ram = api.buildRamCommandBuffer(
       0,
       patch.all32.map(([a, , p]) => [a, p]),
@@ -22,7 +22,7 @@ function patchVectors(api) {
   const stockQids = api.PB2.ui_wl.V23_STOCK_NTSC.map(([qid]) => qid);
   assert(stockQids.includes(0x00F1), 'V23_STOCK_NTSC missing stock 0x00F1 (#32)');
   const uiQids = opts => {
-    const blob = api.collectV21Patches(opts).copyBlob;
+    const blob = api.collectV24Patches(opts).copyBlob;
     const view = new DataView(blob.buffer, blob.byteOffset, blob.byteLength);
     const out = [];
     for (let off = api.PB2.layout.ALLI_UI_OFF_IN_BLOB; view.getUint16(off, true) !== 0xFFFF; off += 8)
@@ -96,7 +96,7 @@ function patchVectors(api) {
       }
     }
   }
-  // Exhaustive v2.3 runtime hook-layout matrix (NTSC: scope24 x scope48 x og48 x og60 x s35_uhd48).
+  // Exhaustive v2.4 runtime hook-layout matrix (NTSC: scope24 x scope48 x og48 x og60 x s35_uhd48).
   for (const scope24 of [false, true]) {
     for (const scope48 of [false, true]) {
       for (const og48 of [false, true]) {
@@ -158,18 +158,18 @@ function patchVectors(api) {
   // 24-bit 48 kHz LPCM audio (MOV) across PAL, standard NTSC, and max-feature NTSC headroom check.
   const maxNtscOpts = {
     res_key: '46k', bitrate: '150m', mode: 'standard', cinema: true, hdmi1080: true,
-    open_gate_true24: true, fhd120: true, true24_4k: true, ana4k_lg: true,
+    open_gate_true24: true, fhd120: true, true24_c4k: true, true24_4k: true, ana4k_lg: true,
     all_i: true, alli_keys: allAllIKeys,
     scope24: true, scope24_res: '4k_scope', scope24_mode: 'scope_2400', scope24_bitrate: '150m',
     scope48: true, scope48_rate: '4800p', scope48_exact: true, scope48_bitrate: '150m',
     og48: true, og60: true, og48_fps: 'both', og48_bitrate: '150m',
     s35_uhd48: true, s35_uhd48_bitrate: '100m',
   };
-  const maxWithoutAudio24 = api.collectV21Patches({...maxNtscOpts, audio24: false});
-  const maxWithAudio24 = api.collectV21Patches({...maxNtscOpts, audio24: true});
+  const maxWithoutAudio24 = api.collectV24Patches({...maxNtscOpts, audio24: false});
+  const maxWithAudio24 = api.collectV24Patches({...maxNtscOpts, audio24: true});
   assert(maxWithAudio24.all32.length === maxWithoutAudio24.all32.length + 5, 'audio24 expected +5 u32 entries');
   assert(maxWithAudio24.all16.length === maxWithoutAudio24.all16.length + 3, 'audio24 expected +3 u16 entries');
-  assert((maxWithAudio24.tag & 0x4000) !== 0 && (maxWithoutAudio24.tag & 0x4000) === 0, 'audio24 tag bit mismatch');
+  assert((maxWithAudio24.tag & 0x8000) !== 0 && (maxWithoutAudio24.tag & 0x8000) === 0, 'audio24 tag bit mismatch');
   add({...maxNtscOpts, audio24: true});
   add({...baseNtsc, audio24: true});
   add({res_key: '6k', bitrate: '200m', mode: 'pal_standard', fhd120: false, audio24: true});
@@ -196,20 +196,20 @@ async function testFlows() {
     put16(0x866930E6, 0xD00A); put16(0x866930F0, 0x2805);
     [0x2000,0xF021,0xFBF6,0xB188].forEach((v,i) => put16(0x866930E8 + 2*i, v));
     put16(0x08AF70D8, 0);
-    const patch = api.collectV21Patches(engine.profile().options);
+    const patch = api.collectV24Patches(engine.profile().options);
     for (const [a,s] of patch.all32) put32(a,s);
     for (const [a,s] of patch.all16) put16(a,s);
-    const bytes = api.makeStockPb28k();
+    const bytes = api.makeStockPb216k();
     for (let i=0; i<bytes.length; i+=2) put16(0x876E7000+i, bytes[i] | bytes[i+1]<<8);
   }
-  // Verify PB2 image classification for stock and v2.3 12 KiB images.
-  assert(api.V21_IMG_SIZE === 12288, 'Expected 12 KiB PB2 image size');
+  // Verify PB2 image classification for stock and v2.4 16 KiB hybrid images.
+  assert(api.V24_HYBRID_SIZE === 16384, 'Expected 16 KiB PB2 hybrid image size');
   const fullPb2 = new Uint8Array(0x20000); fullPb2.fill(0xFF);
-  fullPb2.set(api.makeStockPb28k(), 0);
+  fullPb2.set(api.makeStockPb216k(), 0);
   assert(api.classifyPb2(fullPb2).kind === 'stock', 'Stock PB2 classification failed');
   fullPb2.fill(0xFF);
-  fullPb2.set(api.buildPostboot2V21Image(engine.profile().options, new Uint8Array([0,32,33,240,246,251,136,177])), 0);
-  assert(api.classifyPb2(fullPb2).kind === 'v23_12k', 'v23_12k PB2 classification failed');
+  fullPb2.set(api.buildPostboot2V24HybridImage(engine.profile().options, new Uint8Array([0,32,33,240,246,251,136,177])), 0);
+  assert(api.classifyPb2(fullPb2).kind === 'v24_16k', 'v24_16k PB2 classification failed');
   // Emulate the service-mode protocol at its frame boundary.
   const originalNative = native;
   globalThis.native = {
@@ -266,7 +266,7 @@ async function testFlows() {
       for (let i=0; i<get32(base+8); i+=2) put16(api.PB2.layout.COPY_DST_UNCACHED+i,get16(base+api.RAM_CMD_COPY_OFF+i));
       put32(api.STATUS_ADDR+8,api.RAM_MAGIC);
     } else {
-      for (let i=0; i<api.V21_IMG_SIZE; i+=2) put16(api.RB_RAM+i,get16(api.SRC_RAM+i));
+      for (let i=0; i<api.V24_HYBRID_SIZE; i+=2) put16(api.RB_RAM+i,get16(api.SRC_RAM+i));
       put32(api.STATUS_ADDR+8,0); put32(api.STATUS_ADDR+12,0x44414F4C); put32(api.STATUS_ADDR+16,1);
     }
     put32(api.STATUS_ADDR+0,1); put32(api.STATUS_ADDR+4,0);
@@ -289,7 +289,7 @@ async function testFlows() {
   assert(palExtras.some(r => r.id === 'btnToggleScope48' && r.text.includes('50p')), 'PAL missing CinemaScope 50p');
   assert(palExtras.some(r => r.id === 'btnToggleOg48' && r.text.includes('50p')), 'PAL missing 3K Open Gate 50p');
   assert(palExtras.some(r => r.id === 'btnToggleAudio24'), 'PAL missing 24-bit audio toggle');
-  for (const ntscOnly of ['btnToggleS35_48','btnToggleTrue24_4k','btnToggleAna4kLg','btnToggleAllI'])
+  for (const ntscOnly of ['btnToggleS35_48','btnToggleTrue24_c4k','btnToggleTrue24_4k','btnToggleAna4kLg','btnToggleAllI'])
     assert(!palExtras.some(r => r.id === ntscOnly), 'PAL exposes NTSC option ' + ntscOnly);
   await click('btnEditScope24'); await click('btnToggleScope48'); await click('btnToggleAudio24'); await click('btnToggleOg48'); await click('og48Br100');
   const palOpen = terminal.snapshot().rows;
@@ -297,7 +297,7 @@ async function testFlows() {
     assert(!palOpen.some(r => r.id === ntscId), 'PAL exposes NTSC FPS option ' + ntscId);
   await click('btnNextConfirm');
   const palOpts = engine.profile().options;
-  assert(!palOpts.fhd120 && !palOpts.all_i && !palOpts.s35_uhd48 && !palOpts.true24_4k && !palOpts.ana4k_lg
+  assert(!palOpts.fhd120 && !palOpts.all_i && !palOpts.s35_uhd48 && !palOpts.true24_c4k && !palOpts.true24_4k && !palOpts.ana4k_lg
     && palOpts.audio24 && palOpts.scope24 && palOpts.scope48 && palOpts.scope48_rate === '5000p'
     && palOpts.og48 && !palOpts.og60 && palOpts.og48_fps === '50.00p' && palOpts.og48_bitrate === '100m'
     && palOpts.bitrate === '72m', 'PAL profile mismatch');
@@ -308,10 +308,10 @@ async function testFlows() {
   assert(get16(0x866930EA) === 0xF021, 'Cancel did not restore hook');
   await click('btnUnlockRam'); runCameraStub(); await click('btnVerify'); view('ram_armed');
   await click('btnRestoreRam'); runCameraStub(); await click('btnVerify'); view('ready');
-  const patch = api.collectV21Patches(engine.profile().options);
+  const patch = api.collectV24Patches(engine.profile().options);
   for (const [a,s] of patch.all32) assert(get32(a) === s >>> 0, 'RAM restore u32 mismatch');
   for (const [a,s] of patch.all16) assert(get16(a) === (s & 65535), 'RAM restore u16 mismatch');
-  // Exercise NTSC v2.3 features: CS4K 48.00p, 3K Open Gate 48p+60p, S35 4K 48p, 4K-A 4:3, and granular ALL-I.
+  // Exercise NTSC v2.4 features: C4K 24p, CS4K 48.00p, 3K Open Gate 48p+60p, S35 4K 48p, 4K-A 4:3, and granular ALL-I.
   for (let i = 0; i < 3; i++) await click('btnWizardBack');
   await click('btnRegionNtsc');
   await click('btnNextSize'); await click('btnNextExtras');
@@ -332,9 +332,9 @@ async function testFlows() {
   assert(ntscOpts.fhd120 && ntscOpts.audio24 && ntscOpts.scope48 && ntscOpts.scope48_rate === '4800p' && ntscOpts.scope48_exact
     && ntscOpts.og48 && ntscOpts.og60 && ntscOpts.og48_bitrate === '150m'
     && ntscOpts.s35_uhd48 && ntscOpts.s35_uhd48_bitrate === '100m'
-    && ntscOpts.true24_4k && ntscOpts.ana4k_lg && ntscOpts.all_i
+    && ntscOpts.true24_c4k && ntscOpts.true24_4k && ntscOpts.ana4k_lg && ntscOpts.all_i
     && ntscOpts.alli_keys.join(',') === 'c4k_2398,c4k_2400,4k_2398,4k_2400,4ka_2398,4ka_2400',
-    'NTSC v2.3 profile mismatch');
+    'NTSC v2.4 profile mismatch');
   stock();
   await click('btnUnlockRam'); runCameraStub(); await click('btnVerify'); view('ram_armed');
   await click('btnSwitchToPersistent'); runCameraStub(); await click('btnVerify'); view('ready');
