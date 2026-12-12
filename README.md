@@ -56,6 +56,7 @@ Starting with **S5 Unlocker v2.5+ (Always On Mode)**, you can load optional add-
 | -------------------------------------- | ---------------: |
 | **Open Gate 23.98p**                   |      **30.9 ms** |
 | **Open Gate True 24.00p / PAL 25p**    |      **26.5 ms** |
+| **3K Open Gate 24.00p / 25.00p (PAL)** |     **~15.5 ms** |
 | **3K Open Gate 48.00p**                |      **14.8 ms** |
 | **3K Open Gate 50.00p (PAL)**          |      **12.8 ms** |
 | **3K Open Gate 59.94p**                |      **12.4 ms** |
