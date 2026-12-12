@@ -436,7 +436,7 @@ SOFTWARE.
   // Which Health Summary row keys to pin & highlight per troubleshooting category
   const CATEGORY_FOCUS = {
     general: [],
-    plugins: ['always_on', 'sd_loader', 'plugin_runtime', 'hook_cave'],
+    plugins: ['always_on', 'sd_loader', 'plugin_runtime', 'cinelook', 'hook_cave', 'nr_hooks'],
     og3k_crop: ['og3k_area', 'og3k_hooks', 'video_state', 'always_on'],
     anamorphic: ['anamorphic', 'always_on', 'camera_region'],
     playback_modes: ['playback_patch', 'video_state', 'camera_region', 'always_on'],
@@ -476,8 +476,9 @@ SOFTWARE.
     0x09: 'Like709',
     0x0A: 'V-Log',
     0x0B: 'HLG / Like2100',
-    0x0E: 'Cinelike V2',
     0x0F: 'Cinelike D2',
+    0x10: 'Cinelike V2',
+    0x1C: 'L.ClassicNeo',
   };
 
   const SS_GAIN_NAMES = {
@@ -703,13 +704,65 @@ SOFTWARE.
   function decodeCaveSlot(words, wordIdx) {
     const w0 = words[wordIdx];
     const w1 = words[wordIdx + 1];
-    if (w0 === 0xF000F8DF) {
+    if (w0 === 0xF000F8DF && w1 !== 0xFFFFFFFF && (w1 & 1)) {
       return { active: true, kind: 'trampoline', target: hex8(w1) };
     }
     if (w0 === 0xFFFFFFFF && w1 === 0xFFFFFFFF) {
       return { active: false, kind: 'empty', target: null };
     }
-    return { active: w0 !== 0 || w1 !== 0, kind: 'raw', words: [hex8(w0), hex8(w1)] };
+    return { active: false, kind: 'raw', words: [hex8(w0), hex8(w1)] };
+  }
+
+  function isRuntimeStatusOk(lastErr) {
+    const u = lastErr >>> 0;
+    if (u === 0) return true;
+    const tag = (u >>> 28) & 0xF;
+    return tag === 0xA || tag === 0xB || tag === 0xC;
+  }
+
+  function runtimeStatus(m) {
+    if (m.v3_magic_ascii !== 'S5U1') return 'Not Loaded';
+    if (!isRuntimeStatusOk(m.last_error) || m.plugin_count > 8) return 'Stage-1/Stage-2 Error';
+    return m.plugin_count ? 'Active' : 'Loaded (0 plugins)';
+  }
+
+  function decodeLookSlot(raw, index) {
+    const byte = n => (raw[n >> 2] >>> ((n & 3)*8)) & 255;
+    return {
+      addr: hex8(0x07EEDF00 - 256*index), index,
+      enable: byte(0), target_style: byte(1), apply_curve: byte(2), apply_chroma: byte(3),
+      mon_lut: byte(4), apply_sat_luma: byte(5), slot_idx: byte(6), nr_off: byte(7),
+      active: byte(0) === 1 && byte(6) === index && byte(7) <= 1,
+      raw_u32: raw.map(hex8)
+    };
+  }
+
+  function decodeHookMap(words) {
+    const slots = {}, active = [], nr = [];
+    function add(offset, key, label) {
+      const slot = decodeCaveSlot(words, offset / 4);
+      slots[key + '_' + hex8(0x070DD000 + offset).slice(2)] = slot;
+      if (slot.active) active.push(label);
+      return slot.active;
+    }
+    ['3D-TDNR','Sharp1','Sharp2','2D-NR1','2D-NR2','2D-NR3'].forEach((label,i) => {
+      if (add(i*8, 'nr_' + (i+1), label)) nr.push(label);
+    });
+    add(0x100, 'va_fn', 'VA Fn');
+    add(0x120, 'va_style', 'VA Style');
+    add(0x140, 'isp_front', 'ISP_FRONT');
+    add(0x160, 'isp_yc', 'ISP_YC');
+    const stub = words.slice(96,101);
+    slots.ram_stub_070DD180 = {active:stub.some(w => w !== 0xffffffff && w !== 0), words:stub.map(hex8)};
+    if (slots.ram_stub_070DD180.active) active.push('RAM_STUB');
+    add(0x1A0, 'osd', 'OSD');
+    add(0x1C0, 'shs1', 'SHS1');
+    add(0x1E0, 'view_assist', 'ViewAssist');
+    return {
+      base:'0x070DD000', length_bytes:512, active_slots:active, slots, raw_u32:words.map(hex8),
+      nr_hooks:{ count:nr.length, active:nr,
+        status:nr.length === 6 ? '6/6 Active' : nr.length ? 'Partial (' + nr.length + '/6)' : 'Inactive' }
+    };
   }
 
   function buildHealthSummary(report) {
@@ -821,32 +874,32 @@ SOFTWARE.
     } else {
       const m = pr.mutable_hdr || {};
       const rt = pr.rt_state || {};
-      const cl = pr.cinelook || {};
-      const active = m.v3_magic_ascii === 'S5U1';
-      if (!active) {
+      const status = runtimeStatus(m);
+      const failed = status === 'Stage-1/Stage-2 Error';
+      const names = (pr.loaded_plugins || []).map(p => p.name).filter(Boolean).map(name => name.toUpperCase());
+      const feats = [];
+      if (names.includes('CINEHUD')) feats.push(rt.osd_hook_installed ? 'CINEHUD · overlay hook installed' : 'CINEHUD · check overlay');
+      if (rt.falseclr_enabled) feats.push('False Color (LUT ' + rt.falseclr_lut_slot + ')');
+      if (rt.synchro_enabled) feats.push('Synchro Scan (' + (rt.synchro_target_dhz / 10).toFixed(1) + ' Hz)');
+      const chainFailed = (m.last_error >>> 16) === 0xE510;
+      const detail = failed ? (chainFailed ? 'Stage 1 could not load the Stage 2 core. ' : 'Check the core and plugin files. ') +
+          (m.plugin_count > 8 ? 'Invalid plugin count. ' : '') + 'Error ' + hex8(m.last_error)
+        : status === 'Not Loaded' ? 'No plugin host detected.'
+        : !m.plugin_count ? 'The host loaded without any plugins.'
+        : names.length ? 'Loaded: ' + names.join(', ') : m.plugin_count + ' plugins reported.';
+      rows.push({
+        key:'plugin_runtime', name:'Plugin Runtime', badge:status, detail,
+        tone:failed ? 'err' : status === 'Active' ? 'ok' : 'info',
+        sub:status === 'Active' ? ['Worker ticks ' + m.worker_ticks, ...feats].join(' · ') : ''
+      });
+      const looks = (pr.cinelook_slots || []).filter(c => c.active);
+      if (status === 'Active' && (looks.length || names.includes('CINELOOK'))) {
         rows.push({
-          key: 'plugin_runtime',
-          name: 'Plugin Runtime',
-          tone: 'info',
-          badge: 'Inactive',
-          detail: 'S5U.BIN host is not currently running in RAM.',
-        });
-      } else {
-        const pCount = m.plugin_count || 0;
-        const names = (pr.loaded_plugins || []).map(p => p.name).filter(Boolean);
-        const stage2 = pr.stage2_present ? 'Stage-2 Core active' : 'Stage-1 Host';
-        const workerOk = (m.worker_tid || 0) > 0 && (m.worker_ticks || 0) > 0;
-        const feats = [];
-        if (rt.falseclr_enabled) feats.push(`False Color (LUT ${rt.falseclr_lut_slot})`);
-        if (rt.synchro_enabled) feats.push(`Synchro Scan (${(rt.synchro_target_dhz / 10).toFixed(1)} Hz)`);
-        if (cl.enable) feats.push(`CineLook (style ${PHOTO_STYLE_NAMES[cl.target_style] || cl.target_style})`);
-        rows.push({
-          key: 'plugin_runtime',
-          name: 'Plugin Runtime',
-          tone: pCount > 0 ? 'ok' : 'warn',
-          badge: pCount > 0 ? `${pCount} Plugin${pCount === 1 ? '' : 's'} Loaded` : '0 Plugins Loaded',
-          detail: names.length ? `Loaded: ${names.join(', ')}` : 'Host is running, but no .S5P plugins were found in S5PLUG/.',
-          sub: `${stage2} · Worker: ${workerOk ? `alive (${m.worker_ticks} ticks)` : 'idle'}${feats.length ? ' · ' + feats.join(', ') : ''}`,
+          key:'cinelook', name:'CineLook', tone:looks.length ? 'ok' : 'info',
+          badge:looks.length + ' Active',
+          detail:looks.map(c => 'LOOK' + (c.index+1) + ' · ' + (PHOTO_STYLE_NAMES[c.target_style] || 'Style ' + c.target_style)
+            + (c.nr_off ? ' (NR OFF)' : '')).join(', ') || 'No enabled looks detected.',
+          sub:'Enabled looks by Photo Style. NR OFF shows the requested setting.'
         });
       }
     }
@@ -950,12 +1003,22 @@ SOFTWARE.
       rows.push({ key: 'hook_cave', name: 'Runtime Hook Cave', tone: 'err', badge: 'Read Error', detail: cave.error });
     } else {
       const activeList = cave.active_slots || [];
+      const nr = cave.nr_hooks;
+      if (nr) {
+        const requested = (pr.cinelook_slots || []).some(c => c.active && c.nr_off);
+        rows.push({
+          key:'nr_hooks', name:'Per-look NR hooks', badge:nr.status,
+          tone:nr.count === 6 ? 'ok' : nr.count || requested ? 'warn' : 'info',
+          detail:nr.active.join(', ') || 'No per-look NR hooks detected.',
+          sub:'Checks the hook slots only. Actual noise reduction depends on the shooting mode and look.'
+        });
+      }
       rows.push({
         key: 'hook_cave',
         name: 'Runtime Hook Cave',
         tone: activeList.length > 0 ? 'ok' : 'info',
-        badge: activeList.length > 0 ? `${activeList.length} Active` : 'Empty (Stock)',
-        detail: activeList.length > 0 ? `Active hooks: ${activeList.join(', ')}` : 'No runtime plugin hooks are currently installed.',
+        badge: activeList.length > 0 ? `${activeList.length} Active` : 'None detected',
+        detail: activeList.length > 0 ? `Active hooks: ${activeList.join(', ')}` : 'No recognized runtime hooks detected.',
       });
     }
 
@@ -1150,8 +1213,11 @@ SOFTWARE.
         const v3Hdr = await readU32Range(0x87F060D0, 12);
         // s5u_rt_state @ S5U_MUTABLE_CACHED + 0x314 (0x07F06314, 60 B = 15 u32)
         const rtRaw = await readU32Range(0x07F06314, 15);
-        // CINELOOK slot @ 0x07EEDF00 (16 B = 4 u32)
-        const clRaw = await readU32Range(0x07EEDF00, 4);
+        const looks = [];
+        for (let i = 0; i < 4; i++) {
+          const raw = await readU32Range(0x07EEDF00 - i * 0x100, 4);
+          looks.push(decodeLookSlot(raw, i));
+        }
 
         const pluginCount = (v3Hdr[0] === 0x31553553 && v3Hdr[4] <= 8) ? v3Hdr[4] : 0;
         const loadedPlugins = [];
@@ -1171,15 +1237,12 @@ SOFTWARE.
         const rtW12 = rtRaw[12]; // +0x30: synchro_enabled, osd_has_painters, osd_hook_installed, osd_in_hook
         const rtW13 = rtRaw[13]; // +0x34: osd_force_refresh, va_cycle, va_last_ui_lcd, va_pad
 
-        const clW0 = clRaw[0];
-        const clW1 = clRaw[1];
-
         return {
           stage1_hdr_07EE7000_u32: s1Hdr.map(hex8),
           stage1_magic_ascii: decodeAscii4(s1Hdr[0]),
           stage2_hdr_07EE8000_u32: s2Hdr.map(hex8),
           stage2_magic_ascii: decodeAscii4(s2Hdr[0]),
-          stage2_present: (s2Hdr[0] !== 0xFFFFFFFF && s2Hdr[0] !== 0x00000000),
+          // The reserved header can retain old data. Use the mailbox for status.
           mutable_hdr: {
             addr: '0x87F060D0',
             v3_magic: hex8(v3Hdr[0]),
@@ -1216,18 +1279,13 @@ SOFTWARE.
             synchro_target_dhz: rtRaw[14],
           },
           loaded_plugins: loadedPlugins,
-          cinelook: {
-            addr: '0x07EEDF00',
-            enable: clW0 & 0xFF,
-            target_style: (clW0 >>> 8) & 0xFF,
-            apply_curve: (clW0 >>> 16) & 0xFF,
-            apply_chroma: (clW0 >>> 24) & 0xFF,
-            mon_lut: clW1 & 0xFF,
-            apply_sat_luma: (clW1 >>> 8) & 0xFF,
-            raw_u32: clRaw.map(hex8),
-          },
+          cinelook: looks[0],
+          cinelook_slots: looks,
         };
       });
+
+      const runtime = report.blocks.plugin_runtime;
+      if (runtime.mutable_hdr) runtime.status = runtimeStatus(runtime.mutable_hdr);
 
       // Block 4: Video Modes, 3K Open Gate & Playback Patches
       report.blocks.video_modes_and_patches = await safeBlock(4, TOTAL, 'Video Modes, 3K Open Gate & Playback Patches', async () => {
@@ -1362,38 +1420,9 @@ SOFTWARE.
         };
       });
 
-      // Block 6: Hook Cave Map (0x070DD120..0x070DD1FF = 224 bytes = 56 u32s)
+      // Block 6 covers the full 512-byte cave in one logical range.
       report.blocks.hook_cave_map = await safeBlock(6, TOTAL, 'Runtime Hook Cave Map', async () => {
-        const words = await readU32Range(0x070DD120, 56);
-        const slots = {
-          va_style_070DD120:    decodeCaveSlot(words, 0),
-          isp_front_070DD140:   decodeCaveSlot(words, 8),
-          isp_yc_070DD160:      decodeCaveSlot(words, 16),
-          ram_stub_070DD180:    {
-            active: words.slice(24, 29).some(w => w !== 0xFFFFFFFF && w !== 0x00000000),
-            words: words.slice(24, 29).map(hex8),
-          },
-          osd_070DD1A0:         decodeCaveSlot(words, 32),
-          shs1_070DD1C0:        decodeCaveSlot(words, 40),
-          view_assist_070DD1E0: decodeCaveSlot(words, 48),
-        };
-        const slotLabels = [
-          ['va_style_070DD120', 'VA Style'],
-          ['isp_front_070DD140', 'ISP_FRONT'],
-          ['isp_yc_070DD160', 'ISP_YC'],
-          ['ram_stub_070DD180', 'RAM_STUB'],
-          ['osd_070DD1A0', 'OSD'],
-          ['shs1_070DD1C0', 'SHS1'],
-          ['view_assist_070DD1E0', 'ViewAssist'],
-        ];
-        const activeSlots = slotLabels.filter(([k]) => slots[k].active).map(([, lbl]) => lbl);
-        return {
-          base: '0x070DD120',
-          length_bytes: 224,
-          active_slots: activeSlots,
-          slots,
-          raw_u32: words.map(hex8),
-        };
+        return decodeHookMap(await readU32Range(0x070DD000, 128));
       });
 
       setProg(100);
