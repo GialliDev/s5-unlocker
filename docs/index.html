@@ -1008,7 +1008,7 @@ SOFTWARE.
         <div id="panelPersistent" class="hidden">
           <p class="reassure" style="margin:0 0 14px;">After a cold boot or battery swap, open <strong>Menu &rarr; Video &rarr; Rec&nbsp;Quality</strong> once to trigger and activate your unlocked modes and de&#8209;squeeze options.</p>
           <div class="save-box">
-            <p>Remove any SD card with plugins first. Use a battery above 50% and keep USB&#8209;C plugged in until the save is done &mdash; losing power during the save can stop the camera from turning on.</p>
+            <p>Use a battery above 50% and keep USB&#8209;C plugged in until the save is done &mdash; losing power during the save can stop the camera from turning on.</p>
             <label class="ack-row" for="ackInstallFlash">
               <input id="ackInstallFlash" type="checkbox">
               <span>I understand the risk</span>
@@ -1075,7 +1075,7 @@ SOFTWARE.
 
       <div class="risk-box">
         <p class="risk-title">Uninstall or change setup</p>
-        <p class="risk-copy">Remove any SD card with plugins first. Keep battery above 50% and USB&#8209;C plugged in &mdash; losing power during removal can stop startup.</p>
+        <p class="risk-copy">Keep battery above 50% and USB&#8209;C plugged in &mdash; losing power during removal can stop startup.</p>
         <label class="ack-row" for="ackUninstallFlash">
           <input id="ackUninstallFlash" type="checkbox">
           <span>I understand the risk</span>
@@ -1149,12 +1149,10 @@ SOFTWARE.
   const LOADER_ADDR = 0x870DD000, STATUS_ADDR = 0x870DD180;
   const HOOK_ADDR = 0x866930EA, REC_FLAGS_ADDR = 0x08AF70D8;
   const HOOK_STOCK = [0xF021, 0xFBF6], HOOK_PATCH = [0xF249, 0xDF89];
-  const PLUGIN_HOOK_OFFSETS = [0x000, 0x008, 0x010, 0x018, 0x020, 0x028, 0x030, 0x100, 0x120, 0x140, 0x160, 0x1A0, 0x1C0, 0x1E0];
   const UNLOCKED_QIDS = new Set([0x00ED, 0x00F1, 0x00F3, 0x00F4, 0x008D, 0x009D, 0x008B, 0x008C, 0x008E, 0x009E, 0x0099, 0x00AB, 0x00BA, 0x0090, 0x0098, 0x009A, 0x00A3, 0x00A9, 0x00AC, 0x00B5, 0x00B8, 0x00BB, 0x00BC, 0x00CA, 0x00D0, 0x00D3]);
 
-  // Project-authored Thumb-16 v2.4 loader (+0x028..+0x1EF) + Page-3 SD stage (+0x3000..+0x37DF)
+  // Project-authored Thumb-16 v2.4 loader (+0x028..+0x1EF)
   const V24_LOADER_CODE_B64 = "8LRZTCBoWUmIQgDQguAgagEoANGV4AAoANB74CYAEDZQTFJIIWhCAYAYSEAENLRC+NMxaIhCbdFNTE5OIGgAKBHQtEJm0oEHZNHA8wZhBjkHKV/SA2hhaItCAtCiaJNCWNEMNOrnRExETiBoACgR0LRCT9LBB03RwPMGYQY5BylI0gOIoYiLQgLQ4oiTQkHRCDTq5+/zAIdH8IAGhvMAgTdIOElB9mACAPBV+D9MJWgALRfQPEgpRkDyzCIA8Ev4YGjF+FABoGjF+HQB4GjF+JgCIGnF+JwCaABACMX4sAIUNOTnMkgzSUDyDDIA8DP4H0wgaAAoA9CiaAJgDDT45x1MIGgAKAPQ4ogCgAg0+OcAJQbg7/MAh0fwgAaG8wCBGU0aSBpLGWhaaAFgQmAOTAEgIGJlYhdLmEcXS5hHh/MAgfC8ACAVS5hHACgB0RRLGEcUSxhHA2gLYAQwBDEEOvnRcEcAcG6HwJ9uh1M1MjEAcm6HoH1uh6h9bodohm6HYIduhwDSDYcAIdW66DBphvBxbocD/kAGJwBBBttIawYVMWkG8TBpBhyi+4bg6Q2HvPz6hjzhDYc=";
-  const V30_SD_STAGE_B64 = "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";
 
   // Audited v2.4 volatile on-camera cache-coherent RAM apply/restore stub @ 0x070DD000 (zero flash writes)
   const RAM_STUB_HWS = [46591,62447,34560,61511,1664,62342,33024,18499,18755,32769,3081,32833,19517,26656,18749,17032,53525,26725,11520,53514,61440,63523,61440,63534,61440,63567,61440,63576,61440,63583,57349,61440,63580,61440,63569,61440,63508,9472,57344,19762,19252,18328,19252,18328,19500,24677,18733,24737,8193,24608,62343,33024,48383,63581,60164,62935,39988,19239,26778,10752,53255,18476,18732,26627,24587,12292,12548,14852,53753,18288,46128,19500,26661,11520,53275,18473,17961,62016,8908,26627,24587,12292,12548,14852,53753,26720,63685,336,26784,63685,372,26848,63685,664,26912,63685,668,104,2112,63685,688,13332,59360,48176,18288,18460,18716,62016,12812,26627,24587,12292,12548,14852,53753,18288,18450,26625,10496,53251,26690,24586,12296,59384,18288,18447,26625,10496,53251,34946,32778,12296,59384,18288,53632,34573,0,34575,19762,21057,8449,47829,12522,34409,61473,64502,65027,1600,39,1601,4352,34575,53760,34573,16,34575,2048,34575,41500,34555,59872,34573,64700,34554,57660,34573];
@@ -2133,28 +2131,9 @@ SOFTWARE.
     cdv.setUint32(L.OFF_DIGEST, computeV21Digest(core, L.OFF_DIGEST), true);
     core.fill(0x00, L.OFF_TELEM, L.OFF_TELEM + 16);
 
-    // Wrap 12 KiB v2.4 core into 16 KiB Hybrid image with Page-3 SD stage @ +0x3000
+    // Pad 12 KiB core image to 16 KiB with 0xFF (no Page-3 SD plugin loader; cleanly erases any legacy Page-3 flash stage)
     const out = new Uint8Array(V24_HYBRID_SIZE); out.fill(0xFF);
     out.set(core, 0);
-    const odv = new DataView(out.buffer);
-    const matches = [];
-    for (let p = 0x28; p <= L.OFF_HOOK_WIN - 4; p++) {
-      if (out[p] === 0xDB && out[p + 1] === 0x48 && out[p + 2] === 0x6B && out[p + 3] === 0x06) {
-        matches.push(p);
-        p += 3;
-      }
-    }
-    if (matches.length !== 1) throw new Error('Expected 1 l_origfn literal in loader, found ' + matches.length);
-    odv.setUint32(matches[0], 0x076EA001, true);
-    odv.setUint32(L.OFF_DIGEST, computeV21Digest(out.subarray(0, V24_CORE_SIZE), L.OFF_DIGEST), true);
-
-    out.set(decodeB64(V30_SD_STAGE_B64), 0x3000);
-    out.fill(0x00, 0x37E0, 0x3800);
-    odv.setUint32(L.OFF_HYBRID_META + 0, L.MAGIC_V30, true);
-    odv.setUint32(L.OFF_HYBRID_META + 4, L.SCHEMA_V30, true);
-    odv.setUint32(L.OFF_HYBRID_META + 8, V24_HYBRID_SIZE, true);
-    odv.setUint32(L.OFF_HYBRID_META + 12, tag >>> 0, true);
-    odv.setUint32(L.OFF_HYBRID_DIGEST, computeV21Digest(out.subarray(0x3000, 0x37E0), 0x7E0), true);
     return out;
   }
 
@@ -2473,42 +2452,6 @@ SOFTWARE.
     return (await readHalf(0x868261B6)) === 0x2000;
   }
 
-  async function detectLoadedPlugins() {
-    const reasons = [];
-    const sdRan = await readU32(0x876EA7E0);
-    const sdRc = await readU32(0x876EA7E4);
-    const sdSlot = await readU32(0x876EA7E8);
-    if (sdRan === 1 && (sdRc === 0 || sdSlot === 1 || sdSlot === 2)) {
-      reasons.push('sd_loader(ran=1,rc=' + hex8(sdRc) + ',slot=' + sdSlot + ')');
-    }
-    const v3Magic = await readU32(0x87F060D0);
-    if (v3Magic === 0x31553553) {
-      reasons.push('runtime_mailbox(' + hex8(v3Magic) + ')');
-    }
-    for (const off of PLUGIN_HOOK_OFFSETS) {
-      const w0 = await readU32(LOADER_ADDR + off);
-      if (w0 === 0xF000F8DF) {
-        const w1 = await readU32(LOADER_ADDR + off + 4);
-        if (w1 !== 0xFFFFFFFF && (w1 & 1) !== 0) {
-          reasons.push('hook_cave(' + hex8(LOADER_ADDR + off) + '->' + hex8(w1) + ')');
-          break;
-        }
-      }
-    }
-    return { active: reasons.length > 0, reasons };
-  }
-
-  function showPluginsActiveRecovery(pluginState) {
-    flashDirty = true;
-    ramSession = null;
-    log('BLOCKED: plugins active in RAM (' + pluginState.reasons.join(', ') + ')');
-    showRecovery(
-      'Remove plugin SD card first',
-      'SD plugins are currently running on your camera, so it cannot be changed or uninstalled safely right now. Turn the camera off, take out the SD card with plugins, remove the battery for 5 seconds, then turn the camera back on in Service Mode without that card and click Recheck camera.',
-      'Remove SD card'
-    );
-  }
-
   function buildPermFinishSteps(options, fps) {
     const dim = OG_SPECS[options.res_key].dim.replace('×', 'x');
     const ogDetail = options.bitrate === '200m' ? `${dim}(3:2),${fps}` : `${dim},${options.bitrate.toUpperCase()},${fps}`;
@@ -2801,25 +2744,17 @@ SOFTWARE.
     }
 
     const tempActive = (info.kind === 'stock') ? await detectActiveTempRam() : false;
-    const pluginState = await detectLoadedPlugins();
     if (readOnlyOnly) {
-      let statusTxt = info.kind !== 'stock'
+      const statusTxt = info.kind !== 'stock'
         ? 'Your Lumix S5 / S5D (Firmware 2.9) is compatible and currently has Always On installed.'
         : (tempActive
           ? 'Your Lumix S5 / S5D (Firmware 2.9) is compatible and has a Temporary unlock active. Take the battery out for 5 seconds to return to normal.'
           : 'Your Lumix S5 / S5D (Firmware 2.9) is compatible and ready.');
-      if (pluginState.active) {
-        statusTxt += ' SD plugins are currently running on your camera — turn off the camera, take out the plugin SD card, and remove the battery for 5 seconds before making changes.';
-      }
       setHint('waitingHint', statusTxt, false);
-      log('compat check ok: ' + info.kind + (tempActive ? ' (temp_ram_active)' : '') + (pluginState.active ? ' (plugins_active: ' + pluginState.reasons.join(', ') + ')' : ''));
+      log('compat check ok: ' + info.kind + (tempActive ? ' (temp_ram_active)' : ''));
       return;
     }
     setHint('waitingHint', '');
-    if (pluginState.active) {
-      showPluginsActiveRecovery(pluginState);
-      return;
-    }
     if (tempActive) {
       flashDirty = true;
       ramSession = null;
@@ -2898,12 +2833,6 @@ SOFTWARE.
     let mutated = false;
     try {
       await verifySignatures();
-      const pluginState = await detectLoadedPlugins();
-      if (pluginState.active) {
-        commitPhase = 'idle';
-        showPluginsActiveRecovery(pluginState);
-        return;
-      }
       const recFlags0 = await readHalf(REC_FLAGS_ADDR);
       if (recFlags0 & 0x0006) {
         throw makeErr(
@@ -3152,12 +3081,6 @@ SOFTWARE.
     let mutated = false;
     try {
       await verifySignatures();
-      const pluginState = await detectLoadedPlugins();
-      if (pluginState.active) {
-        commitPhase = 'idle';
-        showPluginsActiveRecovery(pluginState);
-        return;
-      }
       const dm = await readU32(DIRTY_MARKER_ADDR);
       if (isDirtyMarker(dm)) throw makeErr('Dirty marker set before staging', 'A previous save did not finish cleanly. Take the battery out for 5 seconds and reconnect.');
       const recFlags0 = await readHalf(REC_FLAGS_ADDR);
@@ -3288,7 +3211,7 @@ SOFTWARE.
     flashDirty = false;
     const isInstall = (pendingAction === 'install');
     pendingImg = null; pendingAction = ''; commitPhase = 'idle';
-    pb2Kind = isInstall ? 'v26_16k' : 'stock';
+    pb2Kind = isInstall ? 'v23_12k' : 'stock';
     if (isInstall) {
       $('armedHeadline').textContent = 'Saved — 2 quick steps left';
       $('armedSub').textContent = 'Open Rec Quality once after any cold boot to activate your setup.';

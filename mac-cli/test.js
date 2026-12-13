@@ -234,14 +234,17 @@ async function testFlows() {
     const bytes = api.makeStockPb216k();
     for (let i=0; i<bytes.length; i+=2) put16(0x876E7000+i, bytes[i] | bytes[i+1]<<8);
   }
-  // Verify PB2 image classification for stock and v2.6 16 KiB hybrid images.
-  assert(api.V24_HYBRID_SIZE === 16384, 'Expected 16 KiB PB2 hybrid image size');
+  // Verify PB2 image classification for stock and 12 KiB core-in-16 KiB images (no Page-3 SD plugin stage).
+  assert(api.V24_HYBRID_SIZE === 16384, 'Expected 16 KiB PB2 image size');
   const fullPb2 = new Uint8Array(0x20000); fullPb2.fill(0xFF);
   fullPb2.set(api.makeStockPb216k(), 0);
   assert(api.classifyPb2(fullPb2).kind === 'stock', 'Stock PB2 classification failed');
-  fullPb2.fill(0xFF);
-  fullPb2.set(api.buildPostboot2V24HybridImage(engine.profile().options, new Uint8Array([0,32,33,240,246,251,136,177])), 0);
-  assert(api.classifyPb2(fullPb2).kind === 'v26_16k', 'v26_16k PB2 classification failed');
+  const coreImg = api.buildPostboot2V24HybridImage(engine.profile().options, new Uint8Array([0,32,33,240,246,251,136,177]));
+  for (let i = api.V24_CORE_SIZE; i < api.V24_HYBRID_SIZE; i++) {
+    assert(coreImg[i] === 0xFF, 'Page-3 SD plugin stage must be 0xFF @ 0x' + i.toString(16));
+  }
+  fullPb2.set(coreImg, 0);
+  assert(api.classifyPb2(fullPb2).kind === 'v23_12k', '12 KiB core PB2 classification failed');
   // Emulate the service-mode protocol at its frame boundary.
   const originalNative = native;
   globalThis.native = {
@@ -402,14 +405,7 @@ async function testFlows() {
   runCameraStub(); await click('btnVerify'); view('uninstalled');
   put16(0x08CC553A, 0xFFFF);
   await click('btnDoneStartOverUninstall'); stock();
-  // v2.5.2: SD plugins running on the camera block any change until the card is removed.
-  // Simulate Always On installed (v2.6 image in PB2) with loader telemetry present.
-  const plugImg = api.buildPostboot2V24HybridImage(engine.profile().options, new Uint8Array([0,32,33,240,246,251,136,177]));
-  for (let i = 0; i < plugImg.length; i += 2) put16(0x876E7000 + i, plugImg[i] | plugImg[i + 1] << 8);
-  put32(0x876EA7E0, 1); put32(0x876EA7E4, 0); put32(0x876EA7E8, 1);
-  await click('btnConnect'); view('recovery');
-  assert(elements.get('recoveryLead').textContent.includes('SD plugins'), 'Missing plugin-block recovery');
-  stock(); await click('btnRecoveryReconnect'); view('ready');
+  await click('btnConnect'); view('ready');
   await click('tabModePersistent'); await review();
   await click('ackInstallFlash'); failWrite = true;
   await click('btnInstallFlash'); view('recovery');
