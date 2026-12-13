@@ -26,6 +26,10 @@ enum {
 static void render(void);
 static void initColors(void);
 static int pairFor(NSInteger pair);
+static BOOL activatable(NSArray *rows, NSInteger i) {
+    return i >= 0 && i < (NSInteger)rows.count && [rows[i][@"id"] length] > 0 &&
+        (rows[i][@"enabled"] == nil || [rows[i][@"enabled"] boolValue]);
+}
 static NSString *screenName(NSString *ui);
 static NSString *progressBar(NSString *text, NSInteger width);
 static void footerSegment(int row, int *col, const char *key, const char *desc);
@@ -373,6 +377,15 @@ static void render(void) {
     NSString *view = state[@"currentUi"];
     if (![lastView isEqualToString:view]) { focus = 0; scrollTop = 0; lastView = view; }
     focus = MIN(focus, MAX(0, (NSInteger)rows.count - 1));
+    // Text rows are never selectable: keep focus on the nearest usable option.
+    if (rows.count && !activatable(rows, focus)) {
+        NSInteger next = -1;
+        for (NSInteger i = focus + 1; i < (NSInteger)rows.count && next < 0; i++)
+            if (activatable(rows, i)) next = i;
+        for (NSInteger i = focus - 1; i >= 0 && next < 0; i--)
+            if (activatable(rows, i)) next = i;
+        if (next >= 0) focus = next;
+    }
     NSMutableArray *lines = [NSMutableArray array];
     NSInteger focusedLine = 0;
     NSInteger width = MAX(10, COLS - 6);
@@ -533,13 +546,16 @@ int main(int argc, const char *argv[]) {
                 else if (showLog) {
                     if (key == KEY_DOWN || key == KEY_NPAGE) scrollTop += key == KEY_NPAGE ? MAX(1, LINES - 6) : 1;
                     if (key == KEY_UP || key == KEY_PPAGE) scrollTop -= key == KEY_PPAGE ? MAX(1, LINES - 6) : 1;
-                } else if (key == KEY_DOWN || key == 'j') focus = MIN((NSInteger)rows.count - 1, focus + 1);
-                else if (key == KEY_UP || key == 'k') focus = MAX(0, focus - 1);
-                else if (key == '\t' || key == KEY_BTAB) {
+                } else if (key == KEY_DOWN || key == KEY_UP || key == 'j' || key == 'k') {
+                    NSInteger direction = (key == KEY_DOWN || key == 'j') ? 1 : -1;
+                    for (NSInteger i = focus + direction; i >= 0 && i < (NSInteger)rows.count; i += direction) {
+                        if (activatable(rows, i)) { focus = i; break; }
+                    }
+                } else if (key == '\t' || key == KEY_BTAB) {
                     NSInteger direction = key == '\t' ? 1 : -1;
                     for (NSInteger n = 0; n < (NSInteger)rows.count; n++) {
                         focus = (focus + direction + rows.count) % rows.count;
-                        if ([rows[focus][@"id"] length] && [rows[focus][@"enabled"] boolValue]) break;
+                        if (activatable(rows, focus)) break;
                     }
                 } else if ((key == '\n' || key == ' ' || key == KEY_ENTER) && rows.count) {
                     NSString *identifier = rows[focus][@"id"];

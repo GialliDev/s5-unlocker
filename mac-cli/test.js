@@ -35,6 +35,19 @@ function patchVectors(api) {
     const onList = uiQids({...baseNtsc, scope24: true, scope24_res: '6k_scope', scope24_mode, scope24_bitrate: '200m'});
     assert(onList.filter(q => q === 0x00F1).length === 1, 'NTSC menu duplicates 0x00F1 with scope24 enabled (#32)');
   }
+  // v2.6: 3K Open Gate 24p (NTSC, QID 0x008D) and 25p (PAL, QID 0x008E)
+  // appear in the dynamic menu list only when enabled, with tag bits
+  // 0x8000 (og24) and 0x0080 (og25).
+  const basePal = {res_key: '6k', bitrate: '200m', mode: 'pal_standard'};
+  assert(!uiQids(baseNtsc).includes(0x008D), 'NTSC menu shows 0x008D with og24 disabled');
+  assert(uiQids({...baseNtsc, og24: true, og24_bitrate: '200m'}).includes(0x008D), 'NTSC menu missing 0x008D with og24 enabled');
+  assert(!uiQids(basePal).includes(0x008E), 'PAL menu shows 0x008E with og25 disabled');
+  assert(uiQids({...basePal, og25: true, og25_bitrate: '200m'}).includes(0x008E), 'PAL menu missing 0x008E with og25 enabled');
+  const tagOf = opts => api.collectV24Patches(opts).tag;
+  assert((tagOf({...baseNtsc, og24: true}) & 0x8000) !== 0, 'og24 tag bit 0x8000 missing');
+  assert((tagOf(baseNtsc) & 0x8000) === 0, 'og24 tag bit set while disabled');
+  assert((tagOf({...basePal, og25: true}) & 0x0080) !== 0, 'og25 tag bit 0x0080 missing');
+  assert((tagOf(basePal) & 0x0080) === 0, 'og25 tag bit set while disabled');
   const bitrates = ['200m', '150m', '100m', '72m'];
   const scope24ResList = ['6k_scope', '4k_scope', 'uhd_scope', '288k_scope'];
   const allAllIKeys = api.PB2.ui_wl.V23_ALLI_CATALOG.map(([k]) => k);
@@ -70,18 +83,21 @@ function patchVectors(api) {
             const s35_uhd48 = ((idx >> 1) & 1) === 1;
             const true24_4k = (idx & 1) === 0;
             const ana4k_lg = ((idx >> 2) & 1) === 1;
+            const og24 = ((idx >> 3) & 1) === 1;
             idx++;
             if (pal) {
               const ogPal = (idx & 1) ? {og48: true, og48_fps: '50.00p', og48_bitrate: bitrate} : {};
-              add({...base, ...ogPal});
-              add({...base, ...ogPal, scope24: true, scope24_res, scope24_bitrate: bitrate});
-              add({...base, ...ogPal, scope48: true, scope48_rate: '5000p', scope48_bitrate: bitrate});
-              add({...base, ...ogPal, scope24: true, scope24_res, scope24_bitrate: bitrate,
+              const og25Pick = ((idx >> 1) & 1) ? {og25: true, og25_bitrate: bitrate} : {};
+              add({...base, ...ogPal, ...og25Pick});
+              add({...base, ...ogPal, ...og25Pick, scope24: true, scope24_res, scope24_bitrate: bitrate});
+              add({...base, ...ogPal, ...og25Pick, scope48: true, scope48_rate: '5000p', scope48_bitrate: bitrate});
+              add({...base, ...ogPal, ...og25Pick, scope24: true, scope24_res, scope24_bitrate: bitrate,
                 scope48: true, scope48_rate: '5000p', scope48_bitrate: bitrate});
             } else {
               const b = {
                 ...base, ...ogPick, og48_bitrate: bitrate,
                 s35_uhd48, s35_uhd48_bitrate: bitrate,
+                og24, og24_bitrate: bitrate,
                 true24_4k, ana4k_lg,
                 all_i: alli_keys.length > 0, alli_keys
               };
@@ -96,36 +112,42 @@ function patchVectors(api) {
       }
     }
   }
-  // Exhaustive v2.4 runtime hook-layout matrix (NTSC: scope24 x scope48 x og48 x og60 x s35_uhd48).
+  // Exhaustive v2.6 runtime hook-layout matrix (NTSC: scope24 x scope48 x og48 x og60 x s35_uhd48 x og24).
   for (const scope24 of [false, true]) {
     for (const scope48 of [false, true]) {
       for (const og48 of [false, true]) {
         for (const og60 of [false, true]) {
           for (const s35_uhd48 of [false, true]) {
-            add({
-              res_key: '6k', bitrate: '200m', mode: 'standard', open_gate_true24: true, fhd120: true,
-              true24_4k: true, ana4k_lg: true, all_i: true, alli_keys: allAllIKeys,
-              scope24, ...(scope24 && {scope24_res: '6k_scope', scope24_mode: 'scope_2400', scope24_bitrate: '200m'}),
-              scope48, ...(scope48 && {scope48_rate: '4800p', scope48_exact: true, scope48_bitrate: '150m'}),
-              og48, og60, og48_fps: (og48 && og60) ? 'both' : (og60 ? '59.94p' : '48.00p'), og48_bitrate: '150m',
-              s35_uhd48, s35_uhd48_bitrate: '100m'
-            });
+            for (const og24 of [false, true]) {
+              add({
+                res_key: '6k', bitrate: '200m', mode: 'standard', open_gate_true24: true, fhd120: true,
+                true24_4k: true, ana4k_lg: true, all_i: true, alli_keys: allAllIKeys,
+                scope24, ...(scope24 && {scope24_res: '6k_scope', scope24_mode: 'scope_2400', scope24_bitrate: '200m'}),
+                scope48, ...(scope48 && {scope48_rate: '4800p', scope48_exact: true, scope48_bitrate: '150m'}),
+                og48, og60, og48_fps: (og48 && og60) ? 'both' : (og60 ? '59.94p' : '48.00p'), og48_bitrate: '150m',
+                s35_uhd48, s35_uhd48_bitrate: '100m',
+                og24, og24_bitrate: '150m'
+              });
+            }
           }
         }
       }
     }
   }
-  // Exhaustive PAL hook-layout matrix (scope24 x scope48 x og50) across bitrates.
+  // Exhaustive PAL hook-layout matrix (scope24 x scope48 x og50 x og25) across bitrates.
   for (const scope24 of [false, true]) {
     for (const scope48 of [false, true]) {
       for (const og48 of [false, true]) {
-        for (const br of bitrates) {
-          add({
-            res_key: '6k', bitrate: br, mode: 'pal_standard', fhd120: false,
-            scope24, ...(scope24 && {scope24_res: '4k_scope', scope24_bitrate: br}),
-            scope48, ...(scope48 && {scope48_rate: '5000p', scope48_bitrate: br}),
-            og48, og48_fps: '50.00p', og48_bitrate: br
-          });
+        for (const og25 of [false, true]) {
+          for (const br of bitrates) {
+            add({
+              res_key: '6k', bitrate: br, mode: 'pal_standard', fhd120: false,
+              scope24, ...(scope24 && {scope24_res: '4k_scope', scope24_bitrate: br}),
+              scope48, ...(scope48 && {scope48_rate: '5000p', scope48_bitrate: br}),
+              og48, og48_fps: '50.00p', og48_bitrate: br,
+              og25, og25_bitrate: br
+            });
+          }
         }
       }
     }
@@ -146,6 +168,13 @@ function patchVectors(api) {
       og48: true, og60: true, og48_fps: 'both', og48_bitrate: br,
       s35_uhd48: true, s35_uhd48_bitrate: br});
   }
+  // 3K Open Gate 24p (NTSC) / 25p (PAL) bitrates.
+  for (const br of bitrates) {
+    add({res_key: '6k', bitrate: '200m', mode: 'standard', fhd120: true,
+      og24: true, og24_bitrate: br});
+    add({res_key: '6k', bitrate: '200m', mode: 'pal_standard', fhd120: false,
+      og25: true, og25_bitrate: br});
+  }
   // Granular ALL-I catalog subsets + LongGOP toggles.
   for (const alli_keys of alliSets) {
     for (const true24_4k of [false, true]) {
@@ -164,19 +193,22 @@ function patchVectors(api) {
     scope48: true, scope48_rate: '4800p', scope48_exact: true, scope48_bitrate: '150m',
     og48: true, og60: true, og48_fps: 'both', og48_bitrate: '150m',
     s35_uhd48: true, s35_uhd48_bitrate: '100m',
+    og24: true, og24_bitrate: '150m',
   };
   const maxWithoutAudio24 = api.collectV24Patches({...maxNtscOpts, audio24: false});
   const maxWithAudio24 = api.collectV24Patches({...maxNtscOpts, audio24: true});
   assert(maxWithAudio24.all32.length === maxWithoutAudio24.all32.length + 5, 'audio24 expected +5 u32 entries');
   assert(maxWithAudio24.all16.length === maxWithoutAudio24.all16.length + 3, 'audio24 expected +3 u16 entries');
-  assert((maxWithAudio24.tag & 0x8000) !== 0 && (maxWithoutAudio24.tag & 0x8000) === 0, 'audio24 tag bit mismatch');
+  // v2.6: tag bit 0x8000 is effOg24 upstream, so audio24 sets no tag bit (tag bits are telemetry-only).
+  assert(maxWithAudio24.tag === maxWithoutAudio24.tag, 'audio24 must not alter the v2.6 tag');
   add({...maxNtscOpts, audio24: true});
   add({...baseNtsc, audio24: true});
   add({res_key: '6k', bitrate: '200m', mode: 'pal_standard', fhd120: false, audio24: true});
   add({res_key: '46k', bitrate: '100m', mode: 'pal_standard', cinema: true, hdmi1080: true, audio24: true,
     scope24: true, scope24_res: '4k_scope', scope24_bitrate: '100m',
     scope48: true, scope48_rate: '5000p', scope48_bitrate: '100m',
-    og48: true, og48_fps: '50.00p', og48_bitrate: '100m'});
+    og48: true, og48_fps: '50.00p', og48_bitrate: '100m',
+    og25: true, og25_bitrate: '100m'});
   const bytes = new Uint8Array(hashes.join('').split('').map(c => c.charCodeAt(0)));
   return {count: hashes.length, digest: api.sha256Hex(bytes)};
 }
@@ -202,14 +234,14 @@ async function testFlows() {
     const bytes = api.makeStockPb216k();
     for (let i=0; i<bytes.length; i+=2) put16(0x876E7000+i, bytes[i] | bytes[i+1]<<8);
   }
-  // Verify PB2 image classification for stock and v2.4 16 KiB hybrid images.
+  // Verify PB2 image classification for stock and v2.6 16 KiB hybrid images.
   assert(api.V24_HYBRID_SIZE === 16384, 'Expected 16 KiB PB2 hybrid image size');
   const fullPb2 = new Uint8Array(0x20000); fullPb2.fill(0xFF);
   fullPb2.set(api.makeStockPb216k(), 0);
   assert(api.classifyPb2(fullPb2).kind === 'stock', 'Stock PB2 classification failed');
   fullPb2.fill(0xFF);
   fullPb2.set(api.buildPostboot2V24HybridImage(engine.profile().options, new Uint8Array([0,32,33,240,246,251,136,177])), 0);
-  assert(api.classifyPb2(fullPb2).kind === 'v24_16k', 'v24_16k PB2 classification failed');
+  assert(api.classifyPb2(fullPb2).kind === 'v26_16k', 'v26_16k PB2 classification failed');
   // Emulate the service-mode protocol at its frame boundary.
   const originalNative = native;
   globalThis.native = {
@@ -268,6 +300,7 @@ async function testFlows() {
     } else {
       for (let i=0; i<api.V24_HYBRID_SIZE; i+=2) put16(api.RB_RAM+i,get16(api.SRC_RAM+i));
       put32(api.STATUS_ADDR+8,0); put32(api.STATUS_ADDR+12,0x44414F4C); put32(api.STATUS_ADDR+16,1);
+      put32(api.STATUS_ADDR+20,api.FLASH_DONE_MAGIC);
     }
     put32(api.STATUS_ADDR+0,1); put32(api.STATUS_ADDR+4,0);
     put16(0x866930EA,0xF021); put16(0x866930EC,0xFBF6);
@@ -287,11 +320,12 @@ async function testFlows() {
   const palExtras = terminal.snapshot().rows;
   assert(palExtras.some(r => r.id === 'btnToggleScope24' && r.text.includes('25p')), 'PAL missing CinemaScope 25p');
   assert(palExtras.some(r => r.id === 'btnToggleScope48' && r.text.includes('50p')), 'PAL missing CinemaScope 50p');
+  assert(palExtras.some(r => r.id === 'btnToggleOg24' && r.text.includes('25.00p')), 'PAL missing 3K Open Gate 25p');
   assert(palExtras.some(r => r.id === 'btnToggleOg48' && r.text.includes('50p')), 'PAL missing 3K Open Gate 50p');
   assert(palExtras.some(r => r.id === 'btnToggleAudio24'), 'PAL missing 24-bit audio toggle');
   for (const ntscOnly of ['btnToggleS35_48','btnToggleTrue24_c4k','btnToggleTrue24_4k','btnToggleAna4kLg','btnToggleAllI'])
     assert(!palExtras.some(r => r.id === ntscOnly), 'PAL exposes NTSC option ' + ntscOnly);
-  await click('btnEditScope24'); await click('btnToggleScope48'); await click('btnToggleAudio24'); await click('btnToggleOg48'); await click('og48Br100');
+  await click('btnEditScope24'); await click('btnToggleScope48'); await click('btnToggleAudio24'); await click('btnToggleOg24'); await click('og24Br72'); await click('btnToggleOg48'); await click('og48Br100');
   const palOpen = terminal.snapshot().rows;
   for (const ntscId of ['sc24_2398','sc24_2400','sc48_4795','sc48_4800','sc48_5994','og48Fps48','og48Fps60','og48FpsBoth'])
     assert(!palOpen.some(r => r.id === ntscId), 'PAL exposes NTSC FPS option ' + ntscId);
@@ -300,6 +334,7 @@ async function testFlows() {
   assert(!palOpts.fhd120 && !palOpts.all_i && !palOpts.s35_uhd48 && !palOpts.true24_c4k && !palOpts.true24_4k && !palOpts.ana4k_lg
     && palOpts.audio24 && palOpts.scope24 && palOpts.scope48 && palOpts.scope48_rate === '5000p'
     && palOpts.og48 && !palOpts.og60 && palOpts.og48_fps === '50.00p' && palOpts.og48_bitrate === '100m'
+    && palOpts.og25 && !palOpts.og24 && palOpts.og25_bitrate === '72m'
     && palOpts.bitrate === '72m', 'PAL profile mismatch');
   stock();
   await click('btnUnlockRam'); view('commit');
@@ -307,21 +342,30 @@ async function testFlows() {
   await click('btnCancelCommit'); view('ready');
   assert(get16(0x866930EA) === 0xF021, 'Cancel did not restore hook');
   await click('btnUnlockRam'); runCameraStub(); await click('btnVerify'); view('ram_armed');
+  // v2.5.1 uninstall guard: removing from an unlocked mode offers Remove anyway.
+  put16(0x08CC553A, 0x00F1);
+  await click('btnRestoreRam'); view('ram_armed');
+  assert(terminal.snapshot().rows.some(r => r.id === 'btnForceRestoreRam'), 'Missing Remove-anyway fallback');
+  await click('btnForceRestoreRam'); runCameraStub(); await click('btnVerify'); view('ready');
+  put16(0x08CC553A, 0xFFFF);
+  await click('btnUnlockRam'); runCameraStub(); await click('btnVerify'); view('ram_armed');
   await click('btnRestoreRam'); runCameraStub(); await click('btnVerify'); view('ready');
   const patch = api.collectV24Patches(engine.profile().options);
   for (const [a,s] of patch.all32) assert(get32(a) === s >>> 0, 'RAM restore u32 mismatch');
   for (const [a,s] of patch.all16) assert(get16(a) === (s & 65535), 'RAM restore u16 mismatch');
-  // Exercise NTSC v2.4 features: C4K 24p, CS4K 48.00p, 3K Open Gate 48p+60p, S35 4K 48p, 4K-A 4:3, and granular ALL-I.
+  // Exercise NTSC v2.6 features: C4K 24p, CS4K 48.00p, 3K Open Gate 24p/48p/60p, S35 4K 48p, 4K-A 4:3, and granular ALL-I.
   for (let i = 0; i < 3; i++) await click('btnWizardBack');
   await click('btnRegionNtsc');
   await click('btnNextSize'); await click('btnNextExtras');
   const ntscExtras = terminal.snapshot().rows;
   assert(ntscExtras.some(r => r.id === 'btnToggleScope48' && r.text.includes('48.00p')), 'NTSC missing CS4K 48.00p');
+  assert(ntscExtras.some(r => r.id === 'btnToggleOg24' && r.text.includes('24.00p')), 'NTSC missing 3K Open Gate 24p');
   assert(ntscExtras.some(r => r.id === 'btnToggleOg48' && r.text.includes('48p / 60p')), 'NTSC missing 3K Open Gate 48p/60p');
   assert(ntscExtras.some(r => r.id === 'btnToggleAudio24'), 'NTSC missing 24-bit audio toggle');
   for (const hiddenId of ['sc48_4795','sc48_4800','sc48_5994'])
     assert(!ntscExtras.some(r => r.id === hiddenId), 'Legacy CinemaScope 48p FPS selector visible: ' + hiddenId);
   await click('og48FpsBoth'); await click('og48Br150');
+  await click('og24Br150'); // Already on from the PAL pass; just switch bitrate.
   await click('btnToggleS35_48'); await click('s35Br100');
   await click('btnToggleAna4kLg');
   await click('btnToggleAllI');
@@ -331,10 +375,11 @@ async function testFlows() {
   const ntscOpts = engine.profile().options;
   assert(ntscOpts.fhd120 && ntscOpts.audio24 && ntscOpts.scope48 && ntscOpts.scope48_rate === '4800p' && ntscOpts.scope48_exact
     && ntscOpts.og48 && ntscOpts.og60 && ntscOpts.og48_bitrate === '150m'
+    && ntscOpts.og24 && !ntscOpts.og25 && ntscOpts.og24_bitrate === '150m'
     && ntscOpts.s35_uhd48 && ntscOpts.s35_uhd48_bitrate === '100m'
     && ntscOpts.true24_c4k && ntscOpts.true24_4k && ntscOpts.ana4k_lg && ntscOpts.all_i
     && ntscOpts.alli_keys.join(',') === 'c4k_2398,c4k_2400,4k_2398,4k_2400,4ka_2398,4ka_2400',
-    'NTSC v2.4 profile mismatch');
+    'NTSC v2.6 profile mismatch');
   stock();
   await click('btnUnlockRam'); runCameraStub(); await click('btnVerify'); view('ram_armed');
   await click('btnSwitchToPersistent'); runCameraStub(); await click('btnVerify'); view('ready');
@@ -349,10 +394,23 @@ async function testFlows() {
   await click('btnChangePermOptions'); await review();
   await click('ackInstallFlash'); await click('btnInstallFlash');
   runCameraStub(); await click('btnVerify'); view('persistent_armed');
-  await click('ackUninstallFlash'); await click('btnUninstallFlash');
+  await click('ackUninstallFlash');
+  put16(0x08CC553A, 0x00F1);
+  await click('btnUninstallFlash'); view('persistent_armed'); // Guard blocks uninstall from an unlocked mode.
+  assert(terminal.snapshot().rows.some(r => r.id === 'btnForceUninstallFlash'), 'Missing uninstall Remove-anyway fallback');
+  await click('btnForceUninstallFlash');
   runCameraStub(); await click('btnVerify'); view('uninstalled');
+  put16(0x08CC553A, 0xFFFF);
   await click('btnDoneStartOverUninstall'); stock();
-  await click('btnConnect'); await click('tabModePersistent'); await review();
+  // v2.5.2: SD plugins running on the camera block any change until the card is removed.
+  // Simulate Always On installed (v2.6 image in PB2) with loader telemetry present.
+  const plugImg = api.buildPostboot2V24HybridImage(engine.profile().options, new Uint8Array([0,32,33,240,246,251,136,177]));
+  for (let i = 0; i < plugImg.length; i += 2) put16(0x876E7000 + i, plugImg[i] | plugImg[i + 1] << 8);
+  put32(0x876EA7E0, 1); put32(0x876EA7E4, 0); put32(0x876EA7E8, 1);
+  await click('btnConnect'); view('recovery');
+  assert(elements.get('recoveryLead').textContent.includes('SD plugins'), 'Missing plugin-block recovery');
+  stock(); await click('btnRecoveryReconnect'); view('ready');
+  await click('tabModePersistent'); await review();
   await click('ackInstallFlash'); failWrite = true;
   await click('btnInstallFlash'); view('recovery');
   stock(); await click('btnRecoveryReconnect'); view('ready'); await review();

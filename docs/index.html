@@ -1943,7 +1943,7 @@ SOFTWARE.
         appendBitrate(all32, [db], scope48Bitrate);
         scope48Aspect = lvLetterbox ? (((13 << 16) | 30) >>> 0) : 0;
         if (t4Labels) {
-          const plbl = scope48Bitrate !== '200m' ? `3840x1664,${scope48Bitrate.toUpperCase()},50.00p` : '3840x1664(CS3.8),50.00p';
+          const plbl = scope48Bitrate !== '200m' ? `3840x1664,${scope48Bitrate.toUpperCase()},50.00p` : '3840x1664(3.8K),50.00p';
           all16.push(...utf16DiffU16(T4['4k50'][0], T4['4k50'][1], plbl));
         }
       } else {
